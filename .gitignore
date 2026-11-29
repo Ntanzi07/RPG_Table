@@ -1,0 +1,10 @@
+# dados da campanha (banco, fotos, mapas) — não vão pro git
+server/data/
+
+# binários
+*.exe
+server/rpgtable
+
+# front
+web/node_modules/
+web/dist/
