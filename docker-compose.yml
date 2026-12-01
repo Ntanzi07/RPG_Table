@@ -1,0 +1,55 @@
+# RPG Table — "modo jogo".
+#   cp .env.example .env      (uma vez; troque a senha)
+#   docker compose up -d --build
+#
+# Para desenvolver: suba só o banco (docker compose up -d db) e rode a API com go run.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # os dados sobrevivem a "docker compose down"
+    ports:
+      # Só no localhost: dá para conectar do PC (dev, DBeaver), mas os
+      # primos na rede NÃO enxergam o banco.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build: ./server
+    environment:
+      # "db" é o nome do serviço: o DNS interno do compose resolve para o container.
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
+      PUBLIC_URL: ${PUBLIC_URL}
+    volumes:
+      - uploads:/data/uploads   # fotos (e depois mapas) sobrevivem a rebuilds
+    depends_on:
+      db:
+        condition: service_healthy   # só sobe depois que o banco responde
+    ports:
+      # Só no localhost: para o Vite (npm run dev) falar com a API no PC.
+      # Os primos acessam pelo "web" (nginx), nunca direto aqui.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      # A ÚNICA porta aberta para a rede. Porta 80 ocupada? WEB_PORT=8000 no .env
+      - "${WEB_PORT:-80}:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:

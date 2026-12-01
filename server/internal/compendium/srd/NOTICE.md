@@ -1,0 +1,22 @@
+# Créditos do compêndio
+
+## SRD 5.1 — Wizards of the Coast
+
+This work includes material taken from the System Reference Document 5.1 ("SRD 5.1")
+by Wizards of the Coast LLC and available at
+https://dnd.wizards.com/resources/systems-reference-document.
+The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
+License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+## Dados estruturados — projeto 5e-database
+
+Os dados do SRD em formato JSON vêm do projeto 5e-database
+(https://github.com/5e-bits/5e-database), licença MIT,
+Copyright (c) 2018-2020 Adrian Padua, Christopher Ward.
+Versão incluída: commit a6212beb4b278917c2cff41c2b04c4ef4f3e0d6f (2026-10-02),
+pastas src/2014/en e src/2014/pt-BR.
+
+## Conteúdo da mesa
+
+Entradas com fonte "mesa" são criadas pelos jogadores, para uso privado,
+e nunca são exportadas.

@@ -1,0 +1,554 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "juramento-da-chama-fria",
+      "class": {
+        "index": "paladin",
+        "name": "Paladino",
+        "url": "/api/2014/classes/paladin"
+      },
+      "name": "Juramento da Chama Fria",
+      "subclass_flavor": "Juramento Sagrado",
+      "desc": [
+        "Paladinos que juraram manter a cabeça fria diante do calor de Nysara: nem a raiva, nem o medo, nem as promessas dos senhores da Fenda os desviam. Preceitos: mantenha a calma; não negocie com o mal; vigie sempre."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Canalizar Divindade: Silêncio Gelado",
+          "desc": "Como ação, cada criatura à sua escolha a até 9 m faz uma salvaguarda de Constituição ou fica com deslocamento 0 até o fim do seu próximo turno, coberta de gelo."
+        },
+        {
+          "level": 3,
+          "name": "Canalizar Divindade: Vigília",
+          "desc": "Como ação, por 10 minutos, você e os aliados a até 9 m não podem ser surpreendidos e têm vantagem em salvaguardas contra ser enfeitiçados."
+        },
+        {
+          "level": 7,
+          "name": "Aura de Frescor",
+          "desc": "Você e os aliados a até 3 m de você têm resistência a dano de fogo enquanto você estiver consciente. No 18º nível, o alcance sobe para 9 m."
+        },
+        {
+          "level": 15,
+          "name": "Impassível",
+          "desc": "Você não pode ser enfeitiçado. Quando passa numa salvaguarda de Sabedoria contra o efeito de uma criatura que possa ver, pode usar a sua reação para fazer um ataque com arma contra ela, se estiver ao alcance."
+        },
+        {
+          "level": 20,
+          "name": "Inverno Sagrado",
+          "desc": "Uma vez por descanso longo, como ação, você vira uma tempestade de inverno por 1 minuto: tem resistência a todo dano, exceto psíquico; seus ataques com arma causam 1d8 de dano de frio extra; e cada criatura hostil que comece o turno a até 9 m de você sofre 10 de dano de frio e tem o deslocamento reduzido à metade."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladino 3"
+            }
+          ],
+          "spell": {
+            "index": "protection-from-evil-and-good",
+            "name": "Protection from Evil and Good",
+            "url": "/api/2014/spells/protection-from-evil-and-good"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladino 3"
+            }
+          ],
+          "spell": {
+            "index": "sanctuary",
+            "name": "Sanctuary",
+            "url": "/api/2014/spells/sanctuary"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladino 5"
+            }
+          ],
+          "spell": {
+            "index": "lesser-restoration",
+            "name": "Lesser Restoration",
+            "url": "/api/2014/spells/lesser-restoration"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladino 5"
+            }
+          ],
+          "spell": {
+            "index": "see-invisibility",
+            "name": "See Invisibility",
+            "url": "/api/2014/spells/see-invisibility"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladino 9"
+            }
+          ],
+          "spell": {
+            "index": "sleet-storm",
+            "name": "Sleet Storm",
+            "url": "/api/2014/spells/sleet-storm"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladino 9"
+            }
+          ],
+          "spell": {
+            "index": "magic-circle",
+            "name": "Magic Circle",
+            "url": "/api/2014/spells/magic-circle"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladino 13"
+            }
+          ],
+          "spell": {
+            "index": "ice-storm",
+            "name": "Ice Storm",
+            "url": "/api/2014/spells/ice-storm"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladino 13"
+            }
+          ],
+          "spell": {
+            "index": "banishment",
+            "name": "Banishment",
+            "url": "/api/2014/spells/banishment"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladino 17"
+            }
+          ],
+          "spell": {
+            "index": "cone-of-cold",
+            "name": "Cone of Cold",
+            "url": "/api/2014/spells/cone-of-cold"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladino 17"
+            }
+          ],
+          "spell": {
+            "index": "dispel-evil-and-good",
+            "name": "Dispel Evil and Good",
+            "url": "/api/2014/spells/dispel-evil-and-good"
+          }
+        }
+      ]
+    },
+    {
+      "index": "juramento-da-sentinela-da-fenda",
+      "class": {
+        "index": "paladin",
+        "name": "Paladino",
+        "url": "/api/2014/classes/paladin"
+      },
+      "name": "Juramento da Sentinela da Fenda",
+      "subclass_flavor": "Juramento Sagrado",
+      "desc": [
+        "Os primeiros a chegar quando a Fenda abriu fizeram este juramento: nada atravessa sem permissão. Preceitos: guarde o caminho; proteja quem está atrás de você; feche o que não devia estar aberto."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Canalizar Divindade: Fechar o Caminho",
+          "desc": "Como ação, por 1 minuto, nenhuma criatura a até 9 m de você consegue se teletransportar, e criaturas convocadas ou conjuradas nessa área precisam passar numa salvaguarda de Carisma no início de cada turno ou não podem agir."
+        },
+        {
+          "level": 3,
+          "name": "Canalizar Divindade: Desafio do Guardião",
+          "desc": "Como ação bônus, escolha uma criatura a até 9 m: ela faz uma salvaguarda de Sabedoria ou, por 1 minuto, tem desvantagem em ataques contra alvos que não sejam você."
+        },
+        {
+          "level": 7,
+          "name": "Aura de Âncora",
+          "desc": "Você e os aliados a até 3 m de você não podem ser teletransportados, empurrados ou puxados contra a vontade enquanto você estiver consciente. No 18º nível, o alcance sobe para 9 m."
+        },
+        {
+          "level": 15,
+          "name": "Vigia Eterno",
+          "desc": "Você não precisa dormir: descansar acordado e atento conta como descanso longo. Você enxerga criaturas e objetos invisíveis a até 9 m."
+        },
+        {
+          "level": 20,
+          "name": "Portão Vivo",
+          "desc": "Uma vez por descanso longo, como ação, você vira o próprio portão por 1 minuto: tem resistência a todo dano; aliados a até 9 m podem, no turno deles, gastar 1,5 m de movimento para se teletransportar para um espaço a até 1,5 m de você; e criaturas hostis que comecem o turno a até 3 m de você fazem uma salvaguarda de Força ou ficam com deslocamento 0 até o fim do turno."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladino 3"
+            }
+          ],
+          "spell": {
+            "index": "shield",
+            "name": "Shield",
+            "url": "/api/2014/spells/shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladino 3"
+            }
+          ],
+          "spell": {
+            "index": "alarm",
+            "name": "Alarm",
+            "url": "/api/2014/spells/alarm"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladino 5"
+            }
+          ],
+          "spell": {
+            "index": "misty-step",
+            "name": "Misty Step",
+            "url": "/api/2014/spells/misty-step"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladino 5"
+            }
+          ],
+          "spell": {
+            "index": "hold-person",
+            "name": "Hold Person",
+            "url": "/api/2014/spells/hold-person"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladino 9"
+            }
+          ],
+          "spell": {
+            "index": "counterspell",
+            "name": "Counterspell",
+            "url": "/api/2014/spells/counterspell"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladino 9"
+            }
+          ],
+          "spell": {
+            "index": "blink",
+            "name": "Blink",
+            "url": "/api/2014/spells/blink"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladino 13"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladino 13"
+            }
+          ],
+          "spell": {
+            "index": "guardian-of-faith",
+            "name": "Guardian of Faith",
+            "url": "/api/2014/spells/guardian-of-faith"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladino 17"
+            }
+          ],
+          "spell": {
+            "index": "hold-monster",
+            "name": "Hold Monster",
+            "url": "/api/2014/spells/hold-monster"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladino 17"
+            }
+          ],
+          "spell": {
+            "index": "wall-of-force",
+            "name": "Wall of Force",
+            "url": "/api/2014/spells/wall-of-force"
+          }
+        }
+      ]
+    },
+    {
+      "index": "juramento-do-resgate",
+      "class": {
+        "index": "paladin",
+        "name": "Paladino",
+        "url": "/api/2014/classes/paladin"
+      },
+      "name": "Juramento do Resgate",
+      "subclass_flavor": "Juramento Sagrado",
+      "desc": [
+        "Almas ficam presas em Nysara. Estes paladinos juraram buscá-las — e todos os outros perdidos no caminho. Preceitos: ninguém fica para trás; toda alma pode voltar; cure antes de punir."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Canalizar Divindade: Mão Estendida",
+          "desc": "Como ação, você toca uma criatura com 0 pontos de vida: ela recupera pontos de vida iguais a duas vezes o seu nível de paladino e pode se levantar sem gastar movimento."
+        },
+        {
+          "level": 3,
+          "name": "Canalizar Divindade: Clamor às Almas",
+          "desc": "Como ação, cada morto-vivo e corruptor a até 9 m que possa ouvir você faz uma salvaguarda de Sabedoria ou fica amedrontado por 1 minuto (ou até sofrer dano)."
+        },
+        {
+          "level": 7,
+          "name": "Aura da Esperança Cinzenta",
+          "desc": "Você e os aliados a até 3 m de você têm vantagem em salvaguardas contra a morte. Quando um aliado na aura cai a 0 pontos de vida, você pode usar a sua reação para dar a ele pontos de vida iguais ao seu modificador de Carisma (mínimo 1). No 18º nível, o alcance sobe para 9 m."
+        },
+        {
+          "level": 15,
+          "name": "Ninguém Fica Para Trás",
+          "desc": "Quando usa Cura pelas Mãos, você pode dividir o valor entre até três criaturas que possa ver a até 9 m, sem precisar tocá-las."
+        },
+        {
+          "level": 20,
+          "name": "Resgate Final",
+          "desc": "Uma vez por descanso longo, como ação, até seis criaturas à sua escolha a até 9 m recuperam todos os pontos de vida, e terminam nelas as condições cego, surdo, amedrontado, enfeitiçado, paralisado e envenenado. Uma criatura que morreu desde o início do seu último turno volta à vida com 1 ponto de vida."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladino 3"
+            }
+          ],
+          "spell": {
+            "index": "sanctuary",
+            "name": "Sanctuary",
+            "url": "/api/2014/spells/sanctuary"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladino 3"
+            }
+          ],
+          "spell": {
+            "index": "healing-word",
+            "name": "Healing Word",
+            "url": "/api/2014/spells/healing-word"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladino 5"
+            }
+          ],
+          "spell": {
+            "index": "aid",
+            "name": "Aid",
+            "url": "/api/2014/spells/aid"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladino 5"
+            }
+          ],
+          "spell": {
+            "index": "calm-emotions",
+            "name": "Calm Emotions",
+            "url": "/api/2014/spells/calm-emotions"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladino 9"
+            }
+          ],
+          "spell": {
+            "index": "revivify",
+            "name": "Revivify",
+            "url": "/api/2014/spells/revivify"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladino 9"
+            }
+          ],
+          "spell": {
+            "index": "beacon-of-hope",
+            "name": "Beacon of Hope",
+            "url": "/api/2014/spells/beacon-of-hope"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladino 13"
+            }
+          ],
+          "spell": {
+            "index": "death-ward",
+            "name": "Death Ward",
+            "url": "/api/2014/spells/death-ward"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladino 13"
+            }
+          ],
+          "spell": {
+            "index": "freedom-of-movement",
+            "name": "Freedom of Movement",
+            "url": "/api/2014/spells/freedom-of-movement"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladino 17"
+            }
+          ],
+          "spell": {
+            "index": "greater-restoration",
+            "name": "Greater Restoration",
+            "url": "/api/2014/spells/greater-restoration"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladino 17"
+            }
+          ],
+          "spell": {
+            "index": "raise-dead",
+            "name": "Raise Dead",
+            "url": "/api/2014/spells/raise-dead"
+          }
+        }
+      ]
+    }
+  ]
+}

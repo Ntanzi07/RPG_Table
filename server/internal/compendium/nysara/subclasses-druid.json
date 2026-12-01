@@ -1,0 +1,113 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "circulo-das-cinzas",
+      "class": {
+        "index": "druid",
+        "name": "Druida",
+        "url": "/api/2014/classes/druid"
+      },
+      "name": "Círculo das Cinzas",
+      "subclass_flavor": "Círculo Druídico",
+      "desc": [
+        "Onde Nysara queimou, a vida volta pela cinza. Estes druidas cuidam da terra queimada e sabem que o fogo também é um começo."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Semear Cinzas",
+          "desc": "Como ação bônus, você gasta um uso de Forma Selvagem e cria uma nuvem de cinza quente numa esfera de 3 m de raio centrada num ponto a até 18 m, por 1 minuto. A área fica levemente obscurecida, e cada criatura à sua escolha que comece o turno lá dentro sofre dano de fogo igual ao seu modificador de Sabedoria (mínimo 1)."
+        },
+        {
+          "level": 6,
+          "name": "Renascer das Cinzas",
+          "desc": "Quando você cai a 0 pontos de vida e não morre na hora, pode gastar um uso de Forma Selvagem para ficar com pontos de vida iguais a duas vezes o seu nível de druida. Uma vez por descanso longo."
+        },
+        {
+          "level": 10,
+          "name": "Terra Queimada, Terra Fértil",
+          "desc": "Quando conjura uma magia de druida que restaura pontos de vida, a criatura recupera pontos de vida extras iguais ao seu modificador de Sabedoria."
+        },
+        {
+          "level": 14,
+          "name": "Fênix Cinzenta",
+          "desc": "Você tem imunidade a dano de fogo. Enquanto estiver dentro de uma nuvem do Semear Cinzas, você tem deslocamento de voo de 9 m."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "circulo-da-mare-estelar",
+      "class": {
+        "index": "druid",
+        "name": "Druida",
+        "url": "/api/2014/classes/druid"
+      },
+      "name": "Círculo da Maré Estelar",
+      "subclass_flavor": "Círculo Druídico",
+      "desc": [
+        "Pela Fenda entra uma maré que não é de água: é a gravidade das estrelas do outro lado. Estes druidas aprenderam a surfar nela — e a afogar inimigos nela."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Puxão da Maré",
+          "desc": "Como ação bônus, gaste um uso de Forma Selvagem: por 1 minuto, uma vez por turno, quando uma criatura faz uma salvaguarda contra uma magia de druida sua, você pode empurrá-la ou puxá-la 3 m (depois do efeito da magia)."
+        },
+        {
+          "level": 6,
+          "name": "Queda Leve",
+          "desc": "Você não sofre dano de queda e pode, à vontade, cair devagar (18 m por rodada)."
+        },
+        {
+          "level": 10,
+          "name": "Poço de Gravidade",
+          "desc": "Como ação, você cria uma área de gravidade pesada numa esfera de 6 m de raio a até 36 m, por 1 minuto (concentração). A área é terreno difícil, e cada criatura que entrar nela ou começar o turno lá faz uma salvaguarda de Força (sua CD de magia) ou fica caída. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 14,
+          "name": "Corpo de Vazio",
+          "desc": "Você não precisa respirar e tem resistência a dano de força e de frio."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "circulo-do-enxame-da-fenda",
+      "class": {
+        "index": "druid",
+        "name": "Druida",
+        "url": "/api/2014/classes/druid"
+      },
+      "name": "Círculo do Enxame da Fenda",
+      "subclass_flavor": "Círculo Druídico",
+      "desc": [
+        "A vida que atravessou a Fenda mudou: insetos de vidro, morcegos sem olhos, ratos que pensam juntos. Estes druidas viraram parte do enxame."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Formas Mutantes",
+          "desc": "Você pode usar Forma Selvagem para se transformar num enxame (como Enxame de Insetos ou de Morcegos) com nível de desafio de até metade do seu nível de druida (mínimo 1/2). Nessa forma, seus ataques causam 1d4 de dano de veneno extra."
+        },
+        {
+          "level": 6,
+          "name": "Mente-Colmeia",
+          "desc": "Você consegue se comunicar telepaticamente com bestas e enxames que possa ver a até 18 m, e eles entendem você (mesmo que não respondam com palavras)."
+        },
+        {
+          "level": 10,
+          "name": "Dispersar",
+          "desc": "Quando sofre dano, você pode usar a sua reação para se desfazer em enxame: sofre metade do dano e se teletransporta até 3 m. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 14,
+          "name": "Praga Viva",
+          "desc": "Você tem imunidade a dano de veneno e à condição envenenado. Uma vez por descanso longo, pode conjurar Praga de Insetos sem gastar espaço de magia."
+        }
+      ],
+      "source": "nysara"
+    }
+  ]
+}

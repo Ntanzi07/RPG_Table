@@ -1,0 +1,61 @@
+/* Tokens do DESIGN.md (ai/DESIGN.md). Só variáveis aqui — nenhuma regra.
+   Regra da casa (ADR 0025): fora deste arquivo, cor sempre por var(--…). */
+
+:root {
+  color-scheme: dark;
+
+  /* 1.1 Base (interface) */
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --surface-2: #1e1e22;     /* hover/realce sobre surface — derivado, ainda neutro */
+  --line: #2a2a2f;
+  --line-strong: #3a3a41;   /* borda de campo/botão: um passo acima da linha da grade */
+  --text: #ededed;
+  --text-hi: #ffffff;       /* hover do botão principal */
+  --text-muted: #8a8a93;
+
+  /* 1.2 Arte — SÓ em ilustração, retrato, mapa, detalhe decorativo */
+  --art-pink: #f4a6b0;
+  --art-cobalt: #2f3bd6;
+  --art-teal: #1fa88a;
+  --art-red: #e8434b;
+
+  /* 1.3 Status — SÓ em componente, sempre com ícone ou texto junto */
+  --status-danger: #e5484d;
+  --status-heal: #46a758;
+  --status-magic: #8e4ec6;
+  --status-condition: #ffb224;
+  --status-info: #0090ff;
+
+  /* 2. Tipografia */
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --fs-label: 0.72rem;      /* rótulo mono MAIÚSCULO */
+  --fs-small: 0.85rem;
+  --fs-body: 1rem;
+  --fs-h3: 1.15rem;
+  --fs-h2: 1.5rem;
+  --fs-h1: 2.25rem;
+  --fs-value: 2rem;         /* número grande da ficha técnica */
+
+  /* Espaço (escala de 4px) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-8: 3rem;
+
+  /* "sem cantos muito arredondados" */
+  --radius: 4px;
+  --radius-sm: 2px;
+
+  /* 5. Animação: curta, só opacity/transform */
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --control-h: 2.5rem;      /* 40px; no toque sobe para 44px (base.css) */
+  --nav-h: 3.5rem;
+  --content-w: 1200px;
+}

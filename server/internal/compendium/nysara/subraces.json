@@ -1,0 +1,470 @@
+{
+  "kind": "subraces",
+  "entries": [
+    {
+      "index": "anao-das-forjas-cinzentas",
+      "name": "Anão das Forjas Cinzentas",
+      "race": {
+        "index": "dwarf",
+        "name": "Anão",
+        "url": "/api/2014/races/dwarf"
+      },
+      "desc": "Clãs que cavaram suas forjas na borda de Nysara Hell, onde o chão nunca esfria. Aprenderam a trabalhar o metal com o calor que vem da Fenda — e a não se queimar com ele.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "str",
+            "name": "FOR",
+            "url": "/api/2014/ability-scores/str"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "forjado-na-cinza",
+          "name": "Forjado na Cinza",
+          "url": "/api/2014/traits/forjado-na-cinza"
+        },
+        {
+          "index": "mao-de-ferreiro",
+          "name": "Mão de Ferreiro",
+          "url": "/api/2014/traits/mao-de-ferreiro"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "anao-da-fenda-profunda",
+      "name": "Anão da Fenda Profunda",
+      "race": {
+        "index": "dwarf",
+        "name": "Anão",
+        "url": "/api/2014/races/dwarf"
+      },
+      "desc": "Mineiros que seguiram os veios até onde a rocha começa a 'tremer' entre dois mundos. Dizem que sentem a Fenda nos ossos antes de vê-la.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "wis",
+            "name": "SAB",
+            "url": "/api/2014/ability-scores/wis"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "pes-de-raiz",
+          "name": "Pés de Raiz",
+          "url": "/api/2014/traits/pes-de-raiz"
+        },
+        {
+          "index": "sentido-de-fenda",
+          "name": "Sentido de Fenda",
+          "url": "/api/2014/traits/sentido-de-fenda"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "elfo-estelar",
+      "name": "Elfo Estelar",
+      "race": {
+        "index": "elf",
+        "name": "Elfo",
+        "url": "/api/2014/races/elf"
+      },
+      "desc": "Elfos que viveram sob o céu rasgado da Fenda, onde estrelas mortas ainda brilham. Seus olhos guardam um pouco dessa luz fria.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "wis",
+            "name": "SAB",
+            "url": "/api/2014/ability-scores/wis"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "visao-das-estrelas-mortas",
+          "name": "Visão das Estrelas Mortas",
+          "url": "/api/2014/traits/visao-das-estrelas-mortas"
+        },
+        {
+          "index": "luz-guardada",
+          "name": "Luz Guardada",
+          "url": "/api/2014/traits/luz-guardada"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "elfo-das-cinzas",
+      "name": "Elfo das Cinzas",
+      "race": {
+        "index": "elf",
+        "name": "Elfo",
+        "url": "/api/2014/races/elf"
+      },
+      "desc": "Descendentes de um reino élfico que queimou quando a Fenda se abriu. A cinza nunca saiu de seus cabelos — e às vezes eles se desfazem nela e reaparecem adiante.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "cha",
+            "name": "CAR",
+            "url": "/api/2014/ability-scores/cha"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "passo-de-cinza",
+          "name": "Passo de Cinza",
+          "url": "/api/2014/traits/passo-de-cinza"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "halfling-pes-de-brasa",
+      "name": "Halfling Pés-de-Brasa",
+      "race": {
+        "index": "halfling",
+        "name": "Halfling",
+        "url": "/api/2014/races/halfling"
+      },
+      "desc": "Famílias de mercadores que atravessam os campos de brasa de Nysara descalços — por teimosia, tradição e um pouco de magia no sangue.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "con",
+            "name": "CON",
+            "url": "/api/2014/ability-scores/con"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "sola-calejada",
+          "name": "Sola Calejada",
+          "url": "/api/2014/traits/sola-calejada"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "halfling-errante-da-fenda",
+      "name": "Halfling Errante da Fenda",
+      "race": {
+        "index": "halfling",
+        "name": "Halfling",
+        "url": "/api/2014/races/halfling"
+      },
+      "desc": "Andarilhos que vivem perto das bordas instáveis da Fenda, onde a sorte também é instável — e eles aprenderam a emprestá-la.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "wis",
+            "name": "SAB",
+            "url": "/api/2014/ability-scores/wis"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "sorte-torta",
+          "name": "Sorte Torta",
+          "url": "/api/2014/traits/sorte-torta"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "gnomo-vidreiro",
+      "name": "Gnomo Vidreiro",
+      "race": {
+        "index": "gnome",
+        "name": "Gnomo",
+        "url": "/api/2014/races/gnome"
+      },
+      "desc": "Artesãos que derretem o vidro negro que se forma onde a Fenda tocou a areia. Com ele fazem lentes que mostram mais do que deviam.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "dex",
+            "name": "DES",
+            "url": "/api/2014/ability-scores/dex"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "lente-de-fenda",
+          "name": "Lente de Fenda",
+          "url": "/api/2014/traits/lente-de-fenda"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "gnomo-ecoante",
+      "name": "Gnomo Ecoante",
+      "race": {
+        "index": "gnome",
+        "name": "Gnomo",
+        "url": "/api/2014/races/gnome"
+      },
+      "desc": "Gnomos que brincam com os ecos estranhos da Fenda, onde um som às vezes volta antes de ser dito.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "cha",
+            "name": "CAR",
+            "url": "/api/2014/ability-scores/cha"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "eco-brincalhao",
+          "name": "Eco Brincalhão",
+          "url": "/api/2014/traits/eco-brincalhao"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "draconato-escama-de-cinza",
+      "name": "Draconato Escama-de-Cinza",
+      "race": {
+        "index": "dragonborn",
+        "name": "Draconato",
+        "url": "/api/2014/races/dragonborn"
+      },
+      "desc": "Linhagem cujas escamas escureceram com a fumaça de Nysara. Seu sopro deixa um véu cinzento no ar.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "sopro-fumegante",
+          "name": "Sopro Fumegante",
+          "url": "/api/2014/traits/sopro-fumegante"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "draconato-estelar",
+      "name": "Draconato Estelar",
+      "race": {
+        "index": "dragonborn",
+        "name": "Draconato",
+        "url": "/api/2014/races/dragonborn"
+      },
+      "desc": "Linhagem que diz descender de um dragão que voou pela Fenda e viu as estrelas mortas do outro lado.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "escamas-de-ceu-morto",
+          "name": "Escamas de Céu Morto",
+          "url": "/api/2014/traits/escamas-de-ceu-morto"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "meio-elfo-da-fronteira",
+      "name": "Meio-Elfo da Fronteira",
+      "race": {
+        "index": "half-elf",
+        "name": "Meio-Elfo",
+        "url": "/api/2014/races/half-elf"
+      },
+      "desc": "Crescido entre dois povos e entre dois mundos, nas vilas da borda da Fenda.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "duas-margens",
+          "name": "Duas Margens",
+          "url": "/api/2014/traits/duas-margens"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "meio-elfo-cinzento",
+      "name": "Meio-Elfo Cinzento",
+      "race": {
+        "index": "half-elf",
+        "name": "Meio-Elfo",
+        "url": "/api/2014/races/half-elf"
+      },
+      "desc": "Filhos de quem sobreviveu à queda do reino das cinzas. Já viram o pior e não se assustam fácil.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "sangue-quieto",
+          "name": "Sangue Quieto",
+          "url": "/api/2014/traits/sangue-quieto"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "meio-orc-quebra-correntes",
+      "name": "Meio-Orc Quebra-Correntes",
+      "race": {
+        "index": "half-orc",
+        "name": "Meio-Orc",
+        "url": "/api/2014/races/half-orc"
+      },
+      "desc": "Descendentes de escravos que romperam os grilhões dos senhores de Nysara. Nenhuma corrente os segura por muito tempo.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "pulso-livre",
+          "name": "Pulso Livre",
+          "url": "/api/2014/traits/pulso-livre"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "meio-orc-sangue-de-brasa",
+      "name": "Meio-Orc Sangue-de-Brasa",
+      "race": {
+        "index": "half-orc",
+        "name": "Meio-Orc",
+        "url": "/api/2014/races/half-orc"
+      },
+      "desc": "Uma linhagem que bebeu das fontes quentes da Fenda. Quando quase morrem, o sangue deles pega fogo.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "brasa-teimosa",
+          "name": "Brasa Teimosa",
+          "url": "/api/2014/traits/brasa-teimosa"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "humano-nascido-na-fenda",
+      "name": "Humano Nascido na Fenda",
+      "race": {
+        "index": "human",
+        "name": "Humano",
+        "url": "/api/2014/races/human"
+      },
+      "desc": "Nascido numa noite em que a Fenda brilhou. Parteiras dizem que essas crianças 'escutam o outro lado'.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "marca-da-fenda",
+          "name": "Marca da Fenda",
+          "url": "/api/2014/traits/marca-da-fenda"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "humano-das-cidades-de-cinza",
+      "name": "Humano das Cidades de Cinza",
+      "race": {
+        "index": "human",
+        "name": "Humano",
+        "url": "/api/2014/races/human"
+      },
+      "desc": "Gente das cidades que respiram fumaça desde sempre. Duros, desconfiados e difíceis de derrubar.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "folego-de-cinza",
+          "name": "Fôlego de Cinza",
+          "url": "/api/2014/traits/folego-de-cinza"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "tiferino-da-fenda",
+      "name": "Tiferino da Fenda",
+      "race": {
+        "index": "tiefling",
+        "name": "Tiferino",
+        "url": "/api/2014/races/tiefling"
+      },
+      "desc": "Seus chifres racharam ao atravessar a Fenda, e agora ele enxerga o que vem de outros planos.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "olhar-entre-planos",
+          "name": "Olhar Entre Planos",
+          "url": "/api/2014/traits/olhar-entre-planos"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    },
+    {
+      "index": "tiferino-de-cinza-fria",
+      "name": "Tiferino de Cinza Fria",
+      "race": {
+        "index": "tiefling",
+        "name": "Tiferino",
+        "url": "/api/2014/races/tiefling"
+      },
+      "desc": "O fogo infernal nesta linhagem esfriou ao passar pela Fenda — queima como gelo.",
+      "ability_bonuses": [],
+      "racial_traits": [
+        {
+          "index": "fogo-que-nao-aquece",
+          "name": "Fogo que Não Aquece",
+          "url": "/api/2014/traits/fogo-que-nao-aquece"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "nysara"
+    }
+  ]
+}

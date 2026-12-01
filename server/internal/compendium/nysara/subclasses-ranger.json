@@ -1,0 +1,128 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "rastreador-de-fendas",
+      "class": {
+        "index": "ranger",
+        "name": "Patrulheiro",
+        "url": "/api/2014/classes/ranger"
+      },
+      "name": "Rastreador de Fendas",
+      "subclass_flavor": "Arquétipo de Patrulheiro",
+      "desc": [
+        "Batedores que seguem o que atravessa a Fenda — e o que foge por ela. Para eles, um teletransporte deixa pegadas como qualquer outro passo."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Golpe Desfiador",
+          "desc": "Uma vez em cada um dos seus turnos, quando acerta uma criatura com um ataque com arma, causa 1d8 de dano de força extra, e ela não consegue se teletransportar até o fim do seu próximo turno."
+        },
+        {
+          "level": 3,
+          "name": "Faro de Fenda",
+          "desc": "Você sente onde houve teletransporte ou viagem entre planos nas últimas 24 horas a até 1,5 km, e tem vantagem em testes para seguir quem fez isso."
+        },
+        {
+          "level": 7,
+          "name": "Passo no Rastro",
+          "desc": "Quando uma criatura que você possa ver a até 9 m se teletransporta, você pode usar a sua reação para se teletransportar para um espaço desocupado a até 1,5 m de onde ela chegou. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 11,
+          "name": "Fechar Caminhos",
+          "desc": "Como ação, por 1 minuto (concentração), numa esfera de 6 m de raio a até 36 m, ninguém consegue se teletransportar nem viajar entre planos. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 15,
+          "name": "Âncora Viva",
+          "desc": "Você tem vantagem em salvaguardas contra ser banido ou teletransportado à força, e criaturas hostis a até 3 m de você não conseguem se teletransportar."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "cacador-de-almas",
+      "class": {
+        "index": "ranger",
+        "name": "Patrulheiro",
+        "url": "/api/2014/classes/ranger"
+      },
+      "name": "Caçador de Almas",
+      "subclass_flavor": "Arquétipo de Patrulheiro",
+      "desc": [
+        "Caçadores que perseguem os ladrões de almas de Nysara: corruptores, mortos-vivos e coisas sem nome que se alimentam do que resta de alguém."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Visão de Alma",
+          "desc": "Como ação bônus, por 1 minuto, você vê o brilho das almas: sabe onde estão corruptores, mortos-vivos e aberrações a até 18 m, mesmo invisíveis (mas não através de barreira total)."
+        },
+        {
+          "level": 3,
+          "name": "Golpe Libertador",
+          "desc": "Uma vez em cada um dos seus turnos, quando acerta um ataque com arma, causa 1d6 de dano radiante extra, ou 1d10 se o alvo for corruptor, morto-vivo ou aberração."
+        },
+        {
+          "level": 7,
+          "name": "Alma Firme",
+          "desc": "Você tem vantagem em salvaguardas contra ser amedrontado e contra ser possuído, e seu máximo de pontos de vida não pode ser reduzido."
+        },
+        {
+          "level": 11,
+          "name": "Libertar",
+          "desc": "Quando você reduz um corruptor, morto-vivo ou aberração a 0 pontos de vida, você ou um aliado a até 9 m recupera pontos de vida iguais ao seu nível de patrulheiro. Uma vez por turno."
+        },
+        {
+          "level": 15,
+          "name": "Selar a Alma",
+          "desc": "Uma vez por descanso longo, quando acerta um ataque com arma, você pode obrigar o alvo a fazer uma salvaguarda de Carisma (sua CD de magia). Se falhar, por 1 minuto ele não pode recuperar pontos de vida, mudar de forma nem se teletransportar."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "batedor-das-cinzas",
+      "class": {
+        "index": "ranger",
+        "name": "Patrulheiro",
+        "url": "/api/2014/classes/ranger"
+      },
+      "name": "Batedor das Cinzas",
+      "subclass_flavor": "Arquétipo de Patrulheiro",
+      "desc": [
+        "Os campos de cinza de Nysara escondem tudo — inclusive quem nasceu neles. Estes batedores andam dentro da fumaça como peixes na água."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Manto de Cinza",
+          "desc": "Você tem vantagem em testes de Destreza (Furtividade) em áreas com fumaça, cinza ou neblina. Como ação bônus, você solta uma nuvem de cinza numa esfera de 3 m de raio centrada em você, que fica levemente obscurecida até o fim do seu próximo turno. Usos: seu bônus de proficiência por descanso longo."
+        },
+        {
+          "level": 3,
+          "name": "Tiro na Fumaça",
+          "desc": "Áreas obscurecidas por fumaça ou cinza não dão desvantagem aos seus ataques. Uma vez por turno, você causa 1d6 de dano extra a uma criatura que esteja numa área obscurecida."
+        },
+        {
+          "level": 7,
+          "name": "Pulmões de Cinza",
+          "desc": "Você tem resistência a dano de fogo e imunidade a efeitos de fumaça e gases que dependem de respirar."
+        },
+        {
+          "level": 11,
+          "name": "Tempestade de Cinza",
+          "desc": "Como ação, você cria uma tempestade de cinza numa esfera de 6 m de raio a até 36 m, por 1 minuto (concentração). A área fica fortemente obscurecida para todos menos você. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 15,
+          "name": "Fantasma das Cinzas",
+          "desc": "Quando é atingido por um ataque enquanto está numa área obscurecida, você pode usar a sua reação para sofrer metade do dano e se mover até metade do seu deslocamento sem provocar ataques de oportunidade."
+        }
+      ],
+      "source": "nysara"
+    }
+  ]
+}

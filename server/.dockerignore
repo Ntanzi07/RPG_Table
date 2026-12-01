@@ -1,0 +1,4 @@
+# não mandar para o contexto do build
+*.exe
+data/
+.env

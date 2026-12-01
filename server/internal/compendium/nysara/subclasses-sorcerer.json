@@ -1,0 +1,113 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "sangue-da-fenda",
+      "class": {
+        "index": "sorcerer",
+        "name": "Feiticeiro",
+        "url": "/api/2014/classes/sorcerer"
+      },
+      "name": "Sangue da Fenda",
+      "subclass_flavor": "Origem de Feitiçaria",
+      "desc": [
+        "Alguém da sua família estava perto demais quando a Fenda se abriu. A magia que corre no seu sangue não fica parada — nem você."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Corpo Instável",
+          "desc": "Quando você rola iniciativa, pode se teletransportar até 3 m para um espaço desocupado que possa ver. Você entende instintivamente a direção de portais e fendas a até 18 m."
+        },
+        {
+          "level": 6,
+          "name": "Fenda Pessoal",
+          "desc": "Quando conjura uma magia de 1º nível ou maior, você pode gastar 1 ponto de feitiçaria para se teletransportar até 9 m, antes ou depois de conjurar."
+        },
+        {
+          "level": 14,
+          "name": "Desdobrar",
+          "desc": "Como ação bônus, gaste 3 pontos de feitiçaria: por 1 minuto, um eco seu fica num espaço a até 9 m. Você pode conjurar magias como se estivesse no lugar do eco, e trocar de lugar com ele como ação bônus."
+        },
+        {
+          "level": 18,
+          "name": "Rasgo",
+          "desc": "Uma vez por descanso longo, como ação, você rasga o espaço: cada criatura à sua escolha numa esfera de 9 m de raio centrada em você faz uma salvaguarda de Carisma (sua CD de magia), sofrendo 6d10 de dano de força e sendo teletransportada até 9 m numa direção que você escolhe se falhar, ou metade do dano se passar."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "alma-de-brasa",
+      "class": {
+        "index": "sorcerer",
+        "name": "Feiticeiro",
+        "url": "/api/2014/classes/sorcerer"
+      },
+      "name": "Alma de Brasa",
+      "subclass_flavor": "Origem de Feitiçaria",
+      "desc": [
+        "Uma brasa de Nysara caiu na sua alma e não apagou. Ela pede para ser alimentada — e quanto mais você queima, mais forte ela fica."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Brasa Interior",
+          "desc": "Você tem resistência a dano de fogo e conhece o truque Raio de Fogo (não conta no seu limite de truques)."
+        },
+        {
+          "level": 6,
+          "name": "Alimentar a Chama",
+          "desc": "Quando você reduz uma criatura a 0 pontos de vida com uma magia que causa dano de fogo, recupera 1 ponto de feitiçaria (uma vez por turno)."
+        },
+        {
+          "level": 14,
+          "name": "Pele de Carvão",
+          "desc": "Como ação bônus, gaste 2 pontos de feitiçaria: por 1 minuto, você emite luz plena em 3 m, e uma criatura que acerte você com um ataque corpo a corpo sofre 1d10 de dano de fogo."
+        },
+        {
+          "level": 18,
+          "name": "Cinzas e Renascimento",
+          "desc": "Uma vez por descanso longo, quando você cai a 0 pontos de vida e não morre na hora, explode em fogo: cada criatura à sua escolha a até 6 m sofre 8d6 de dano de fogo (salvaguarda de Destreza para metade), e você fica com metade dos seus pontos de vida máximos."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "coracao-estelar",
+      "class": {
+        "index": "sorcerer",
+        "name": "Feiticeiro",
+        "url": "/api/2014/classes/sorcerer"
+      },
+      "name": "Coração Estelar",
+      "subclass_flavor": "Origem de Feitiçaria",
+      "desc": [
+        "Você nasceu sob a luz de uma estrela que já morreu. O coração dela bate no seu peito: pesado, brilhante, e puxando tudo para perto."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Pulso Estelar",
+          "desc": "Você conhece o truque Luz. Uma vez por descanso curto ou longo, quando conjura uma magia de 1º nível ou maior, você ou um aliado a até 9 m recupera 1d8 + seu nível de feiticeiro em pontos de vida."
+        },
+        {
+          "level": 6,
+          "name": "Gravidade",
+          "desc": "Quando uma criatura falha numa salvaguarda contra uma magia sua, você pode gastar 1 ponto de feitiçaria para derrubá-la ou reduzir o deslocamento dela à metade até o fim do próximo turno dela."
+        },
+        {
+          "level": 14,
+          "name": "Órbita",
+          "desc": "Como ação bônus, gaste 2 pontos de feitiçaria: por 1 minuto, o chão a até 3 m de você é terreno difícil para criaturas hostis."
+        },
+        {
+          "level": 18,
+          "name": "Colapso Estelar",
+          "desc": "Uma vez por descanso longo, como ação, você escolhe um ponto a até 45 m: cada criatura numa esfera de 9 m de raio faz uma salvaguarda de Constituição (sua CD de magia), sofrendo 10d10 de dano de força e sendo puxada até o centro se falhar, ou metade do dano se passar."
+        }
+      ],
+      "source": "nysara"
+    }
+  ]
+}

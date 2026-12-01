@@ -1,0 +1,120 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "ladrao-de-ecos",
+      "class": {
+        "index": "rogue",
+        "name": "Ladino",
+        "url": "/api/2014/classes/rogue"
+      },
+      "name": "Ladrão de Ecos",
+      "subclass_flavor": "Arquétipo Ladino",
+      "desc": [
+        "Na Fenda, cada pessoa deixa um eco. Estes ladinos aprenderam a roubá-lo: um pedaço da memória, da voz, do jeito de andar — e às vezes do nome."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Roubar o Eco",
+          "desc": "Quando causa dano de Ataque Furtivo, você rouba um eco do alvo: até o fim do seu próximo turno ele não consegue fazer ataques de oportunidade contra você, e você descobre uma lembrança superficial dele (o mestre escolhe)."
+        },
+        {
+          "level": 9,
+          "name": "Ecos Guardados",
+          "desc": "Você guarda até três ecos roubados (até um descanso longo). Gaste um para ter vantagem num teste de Carisma para se passar pela criatura dona do eco, imitando voz e jeito."
+        },
+        {
+          "level": 13,
+          "name": "Eco Distorcido",
+          "desc": "Quando uma criatura que você possa ver ataca você, você pode usar a sua reação para deixar um eco seu no lugar: o ataque tem desvantagem. Usos: seu modificador de Destreza (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 17,
+          "name": "Roubar o Nome",
+          "desc": "Uma vez por descanso longo, quando causa dano de Ataque Furtivo, você pode obrigar o alvo a fazer uma salvaguarda de Sabedoria (CD 8 + proficiência + Destreza). Se falhar, esquece quem é e fica atordoado até o fim do seu próximo turno."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "contrabandista-da-fenda",
+      "class": {
+        "index": "rogue",
+        "name": "Ladino",
+        "url": "/api/2014/classes/rogue"
+      },
+      "name": "Contrabandista da Fenda",
+      "subclass_flavor": "Arquétipo Ladino",
+      "desc": [
+        "Tudo que é proibido em Nysara atravessa a Fenda em algum bolso. Estes ladinos conhecem as rotas escondidas — e carregam um pedaço de outro plano na roupa."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Bolso de Fenda",
+          "desc": "Você tem um espaço extradimensional pessoal (até 30 cm de cada lado, 15 kg) que só você acessa. Guardar ou pegar algo dele é uma ação bônus. Quando usa Ação Ardilosa para Desengajar, você pode se teletransportar até 3 m."
+        },
+        {
+          "level": 9,
+          "name": "Rota Escondida",
+          "desc": "Uma vez por descanso curto ou longo, ao tocar uma porta ou passagem, você a liga a outra que tenha visto nas últimas 24 horas a até 30 m. Até o fim do seu próximo turno, quem atravessar uma sai pela outra."
+        },
+        {
+          "level": 13,
+          "name": "Mercadoria Quente",
+          "desc": "Você não pode ser rastreado nem localizado por magia de adivinhação, e tem vantagem em salvaguardas contra ela."
+        },
+        {
+          "level": 17,
+          "name": "Fuga Perfeita",
+          "desc": "Uma vez por descanso longo, quando sofre dano, você pode usar a sua reação para se teletransportar até 18 m para um espaço que possa ver e ficar invisível até o fim do seu próximo turno."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "cobrador",
+      "class": {
+        "index": "rogue",
+        "name": "Ladino",
+        "url": "/api/2014/classes/rogue"
+      },
+      "name": "Cobrador",
+      "subclass_flavor": "Arquétipo Ladino",
+      "desc": [
+        "Em Nysara, dívidas passam de pai para filho — e alguém precisa cobrá-las. O Cobrador escolhe quem deve e não desiste até receber."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Promissória",
+          "desc": "Como ação bônus, você declara uma dívida contra uma criatura que possa ver a até 18 m (dura 1 minuto). Contra ela, você pode usar Ataque Furtivo sem precisar de vantagem nem de aliado perto (mas não com desvantagem). Você também ganha proficiência em Intimidação. Usos: seu bônus de proficiência por descanso longo."
+        },
+        {
+          "level": 9,
+          "name": "Juros",
+          "desc": "Cada vez que a devedora causa dano a você, seu próximo Ataque Furtivo contra ela causa 1d6 de dano extra (acumula até 3d6; zera quando usado)."
+        },
+        {
+          "level": 13,
+          "name": "Ninguém Foge",
+          "desc": "Enquanto persegue a devedora, seu deslocamento aumenta em 3 m, e você tem vantagem em testes para encontrá-la ou segui-la."
+        },
+        {
+          "level": 17,
+          "name": "Cobrança Completa",
+          "desc": "Seus ataques contra a devedora são acertos críticos com 19 ou 20 no d20. Quando você acerta um crítico nela, ela faz uma salvaguarda de Constituição (CD 8 + proficiência + Destreza) ou fica atordoada até o fim do seu próximo turno."
+        }
+      ],
+      "source": "nysara",
+      "proficiencies": [
+        {
+          "index": "skill-intimidation",
+          "name": "Skill: Intimidation",
+          "url": "/api/2014/proficiencies/skill-intimidation"
+        }
+      ]
+    }
+  ]
+}

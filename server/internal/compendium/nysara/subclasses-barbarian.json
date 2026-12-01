@@ -1,0 +1,113 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "caminho-da-brasa-fria",
+      "class": {
+        "index": "barbarian",
+        "name": "Bárbaro",
+        "url": "/api/2014/classes/barbarian"
+      },
+      "name": "Caminho da Brasa Fria",
+      "subclass_flavor": "Caminho Primal",
+      "desc": [
+        "Em Nysara Hell o fogo nasceu do outro lado da Fenda e chegou frio. Estes bárbaros carregam essa chama gelada na fúria: quanto mais raiva, mais o ar à volta deles congela."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Fúria Gélida",
+          "desc": "Enquanto está em fúria, o primeiro ataque corpo a corpo que você acerta em cada turno causa 1d6 de dano de frio extra. O dano extra sobe para 2d6 no 10º nível."
+        },
+        {
+          "level": 6,
+          "name": "Pele de Cinza",
+          "desc": "Você tem resistência a dano de fogo e de frio."
+        },
+        {
+          "level": 10,
+          "name": "Geada que Prende",
+          "desc": "Quando você causa o dano extra da Fúria Gélida, o deslocamento do alvo é reduzido em 3 m até o início do seu próximo turno."
+        },
+        {
+          "level": 14,
+          "name": "Coração de Inverno Infernal",
+          "desc": "Enquanto está em fúria, cada criatura à sua escolha que comece o turno a até 1,5 m de você sofre dano de frio igual ao seu modificador de Constituição (mínimo 1)."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "caminho-das-correntes",
+      "class": {
+        "index": "barbarian",
+        "name": "Bárbaro",
+        "url": "/api/2014/classes/barbarian"
+      },
+      "name": "Caminho das Correntes",
+      "subclass_flavor": "Caminho Primal",
+      "desc": [
+        "Os senhores de Nysara prendiam almas com correntes. Estes guerreiros arrancaram as correntes — e agora a fúria delas os obedece: elos espectrais saem dos braços e puxam os inimigos."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Correntes do Pacto",
+          "desc": "Enquanto está em fúria, você pode tentar agarrar criaturas a até 3 m de você, e uma vez por turno, como ação bônus, pode puxar uma criatura a até 3 m: ela faz uma salvaguarda de Força (CD 8 + proficiência + Força) ou é puxada até ficar adjacente a você."
+        },
+        {
+          "level": 6,
+          "name": "Elo Inquebrável",
+          "desc": "Você não pode ser empurrado nem derrubado contra a sua vontade enquanto não estiver incapacitado."
+        },
+        {
+          "level": 10,
+          "name": "Âncora",
+          "desc": "Uma criatura agarrada por você não pode se teletransportar nem mudar de plano, e tem desvantagem em ataques contra criaturas que não sejam você."
+        },
+        {
+          "level": 14,
+          "name": "Grilhões do Inferno",
+          "desc": "Uma vez em cada fúria, quando acerta um ataque corpo a corpo, você pode obrigar o alvo a fazer uma salvaguarda de Força (mesma CD). Se falhar, fica impedido até o fim do seu próximo turno."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "caminho-do-eco-da-fenda",
+      "class": {
+        "index": "barbarian",
+        "name": "Bárbaro",
+        "url": "/api/2014/classes/barbarian"
+      },
+      "name": "Caminho do Eco da Fenda",
+      "subclass_flavor": "Caminho Primal",
+      "desc": [
+        "Alguns que atravessaram a Fenda voltaram 'fora do lugar'. Na fúria, o corpo deles pisca entre dois mundos — um passo aqui, o próximo três metros adiante."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Passo Partido",
+          "desc": "Uma vez por turno, enquanto está em fúria, você pode trocar até 3 m do seu movimento por um teletransporte para um espaço desocupado que possa ver dentro dessa distância."
+        },
+        {
+          "level": 6,
+          "name": "Sentidos da Fenda",
+          "desc": "Você sente portais, fendas e magias de teletransporte ativas a até 18 m. Criaturas invisíveis a até 3 m de você não ganham vantagem em ataques contra você."
+        },
+        {
+          "level": 10,
+          "name": "Golpe Deslocado",
+          "desc": "Uma vez em cada fúria, quando acerta um ataque corpo a corpo, você pode obrigar o alvo a fazer uma salvaguarda de Carisma (CD 8 + proficiência + Constituição). Se falhar, você o teletransporta para um espaço desocupado que possa ver a até 4,5 m."
+        },
+        {
+          "level": 14,
+          "name": "Fúria Entre Mundos",
+          "desc": "Enquanto está em fúria, ataques contra você feitos por criaturas a mais de 3 m têm desvantagem: seu corpo não fica parado no mesmo mundo tempo suficiente para ser mirado."
+        }
+      ],
+      "source": "nysara"
+    }
+  ]
+}

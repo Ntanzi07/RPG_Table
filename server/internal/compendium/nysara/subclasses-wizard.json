@@ -1,0 +1,125 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "escola-da-cartografia-planar",
+      "class": {
+        "index": "wizard",
+        "name": "Mago",
+        "url": "/api/2014/classes/wizard"
+      },
+      "name": "Escola da Cartografia Planar",
+      "subclass_flavor": "Tradição Arcana",
+      "desc": [
+        "Magos que desenham mapas do que não tem chão: os caminhos entre os mundos que passam pela Fenda. Para eles, distância é só um erro de cálculo."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Mapa Vivo",
+          "desc": "Você ganha proficiência com ferramentas de cartógrafo. O ouro e o tempo para copiar magias de conjuração no seu grimório caem pela metade."
+        },
+        {
+          "level": 2,
+          "name": "Passo Calculado",
+          "desc": "Como ação bônus, você se teletransporta até 3 m para um espaço desocupado que possa ver. Usos: seu modificador de Inteligência (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 6,
+          "name": "Atalho",
+          "desc": "Quando conjura uma magia que teletransporta você, pode levar junto uma criatura voluntária que esteja a até 1,5 m, mesmo que a magia normalmente não permita."
+        },
+        {
+          "level": 10,
+          "name": "Fenda Controlada",
+          "desc": "Como ação, você abre dois portais de 1,5 m em pontos a até 18 m, ligados entre si até o fim do seu próximo turno: quem entra num sai pelo outro. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 14,
+          "name": "Mestre dos Caminhos",
+          "desc": "Você sempre tem Círculo de Teletransporte preparado (não conta no limite) e pode conjurá-lo uma vez por descanso longo sem gastar espaço de magia. Suas magias de teletransporte nunca erram o destino."
+        }
+      ],
+      "source": "nysara",
+      "proficiencies": [
+        {
+          "index": "cartographers-tools",
+          "name": "Cartographer's Tools",
+          "url": "/api/2014/proficiencies/cartographers-tools"
+        }
+      ]
+    },
+    {
+      "index": "escola-da-vinculacao",
+      "class": {
+        "index": "wizard",
+        "name": "Mago",
+        "url": "/api/2014/classes/wizard"
+      },
+      "name": "Escola da Vinculação",
+      "subclass_flavor": "Tradição Arcana",
+      "desc": [
+        "Em Nysara, o que tem nome verdadeiro pode ser preso. Estes magos estudam selos, círculos e contratos — e prendem o que atravessa a Fenda."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Selo Protetor",
+          "desc": "O ouro e o tempo para copiar magias de abjuração no seu grimório caem pela metade. Quando conjura uma magia de 1º nível ou maior, um aliado a até 9 m ganha pontos de vida temporários iguais a duas vezes o nível da magia."
+        },
+        {
+          "level": 6,
+          "name": "Círculo Firme",
+          "desc": "Corruptores, celestiais, fadas, elementais e aberrações têm desvantagem em salvaguardas contra as suas magias de abjuração."
+        },
+        {
+          "level": 10,
+          "name": "Selo Duplo",
+          "desc": "Quando conjura Banimento, Imobilizar Pessoa ou Imobilizar Monstro, você pode mirar uma criatura a mais do que a magia permite. Uma vez por descanso longo."
+        },
+        {
+          "level": 14,
+          "name": "Nome Verdadeiro",
+          "desc": "Uma vez por descanso longo, como ação, você fala o nome verdadeiro de uma criatura a até 18 m: ela faz uma salvaguarda de Carisma (sua CD de magia) ou fica enfeitiçada por você por 1 minuto (concentração) e não pode atacar você."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "escola-do-vidro-de-fenda",
+      "class": {
+        "index": "wizard",
+        "name": "Mago",
+        "url": "/api/2014/classes/wizard"
+      },
+      "name": "Escola do Vidro de Fenda",
+      "subclass_flavor": "Tradição Arcana",
+      "desc": [
+        "Onde a Fenda tocou a areia nasceu um vidro negro que prende luz e força. Estes magos o lapidam em escudos, lentes e prismas que dobram magias."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Escudo de Vidro",
+          "desc": "Como ação bônus, você cria um escudo de vidro: +2 na sua CA até o início do seu próximo turno. Usos: seu modificador de Inteligência (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 6,
+          "name": "Refração",
+          "desc": "Quando você erra uma jogada de ataque de magia, pode usar a sua reação para repetir o ataque contra outra criatura a até 3 m do alvo original. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 10,
+          "name": "Prisma",
+          "desc": "Quando conjura uma magia de mago que causa dano radiante ou de força, você soma seu modificador de Inteligência a uma das rolagens de dano."
+        },
+        {
+          "level": 14,
+          "name": "Catedral de Vidro",
+          "desc": "Uma vez por descanso longo, como ação, você ergue uma cúpula de vidro de 6 m de raio centrada em você por 1 minuto (concentração): você e os aliados lá dentro têm resistência a dano de magias."
+        }
+      ],
+      "source": "nysara"
+    }
+  ]
+}

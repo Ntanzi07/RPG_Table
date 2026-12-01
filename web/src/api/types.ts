@@ -1,0 +1,234 @@
+// Tipos espelhando o que o backend devolve (server/internal/httpapi).
+// Se mudar lá, mude aqui.
+
+export type Health = {
+  status: string
+  db: string
+  setupNeeded: boolean
+  publicUrl: string
+  lanIps: string[] | null // IPs de rede do servidor (vazio no Docker)
+  inContainer: boolean
+}
+
+export type User = { id: string; username: string; isAdmin: boolean; isMaster: boolean }
+
+// ---------- compêndio ----------
+export type KindCount = { kind: string; total: number }
+
+export type EntrySummary = {
+  id: string
+  kind: string
+  slug: string
+  name: string
+  namePt: string | null
+  source: string
+  meta: Record<string, unknown>
+}
+
+export type Entry = EntrySummary & {
+  data: Record<string, unknown>
+  dataPt: Record<string, unknown> | null
+  private: boolean
+}
+
+export type SearchResult = { total: number; items: EntrySummary[] }
+
+// Referência dentro dos dados do SRD: {index, name, url: "/api/2014/{kind}/{slug}"}
+export type Ref = { index: string; name: string; url?: string }
+
+// ---------- fichas ----------
+export type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'
+export type Abilities = Partial<Record<Ability, number>>
+export type ClassLevel = { class: string; subclass: string; level: number }
+export type Item = { kind: 'equipment' | 'magic-items'; slug: string; name?: string; qty: number; equipped: boolean; notes?: string }
+export type SpellRef = { slug: string; prepared: boolean }
+export type AbilityMethod = 'rolled' | 'point-buy' | 'standard-array'
+
+export type Choices = { raceAbilities: Ability[]; proficiencies: string[]; languages: string[] }
+
+// O que o PUT/POST recebe (e o que vem em "sheet").
+export type Sheet = {
+  name: string
+  race: string
+  subrace: string
+  background: string
+  classes: ClassLevel[]
+  abilityMethod: AbilityMethod
+  abilities: Abilities
+  abilityAdjust: Abilities
+  skills: string[]
+  inventory: Item[]
+  spells: SpellRef[]
+  hpMaxOverride: number | null
+  acBonus: number
+  choices: Choices
+  alignment: string
+  xp: number
+  currency: Record<string, number>
+  hpCurrent: number | null
+  hpTemp: number
+  story: string
+  appearance: string
+  personality: string
+  notes: string
+}
+
+export type Computed = {
+  level: number
+  proficiencyBonus: number
+  abilities: Record<Ability, { base: number; racial: number; adjust: number; score: number; mod: number }>
+  saves: Record<Ability, { mod: number; proficient: boolean }>
+  skills: { slug: string; name: string; ability: Ability; mod: number; proficient: boolean }[]
+  passivePerception: number
+  initiative: number
+  speed: number
+  hpMax: number
+  hitDice: string[]
+  ac: number
+  acSource: string
+  attacks: {
+    slug: string
+    name: string
+    attackBonus: number
+    damage: string
+    twoHanded?: string
+    damageType: string
+    range: string
+    properties: string[]
+    proficient: boolean
+  }[]
+  spellcasting: { class: string; ability: Ability; saveDc: number; attackBonus: number; cantripsKnown: number; slots: Record<string, number>
+    subclassSpells?: { slug: string; name: string }[] // domínio/juramento/patrono: sempre preparadas
+  }[]
+  proficiencies: string[]
+  languages: string[]
+  features: { kind: string; slug: string; name: string; level: number; from: string }[]
+  warnings: string[]
+}
+
+export type CharacterPublic = {
+  id: string
+  ownerId: string
+  ownerName: string
+  name: string
+  photo: string
+  race: string
+  raceName: string
+  subrace: string
+  background: string
+  classes: ClassLevel[]
+  classSummary: string
+  level: number
+  story?: string
+  appearance?: string
+  canEdit: boolean
+}
+
+export type CharacterFull = CharacterPublic & { sheet: Sheet; computed: Computed }
+
+export function isFull(c: CharacterPublic | CharacterFull): c is CharacterFull {
+  return 'sheet' in c
+}
+
+export function emptySheet(): Sheet {
+  return {
+    name: '', race: '', subrace: '', background: '',
+    classes: [{ class: '', subclass: '', level: 1 }],
+    abilityMethod: 'point-buy',
+    abilities: { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 },
+    abilityAdjust: {}, skills: [], inventory: [], spells: [],
+    hpMaxOverride: null, acBonus: 0, alignment: '', xp: 0, currency: {},
+    choices: { raceAbilities: [], proficiencies: [], languages: [] },
+    hpCurrent: null, hpTemp: 0, story: '', appearance: '', personality: '', notes: '',
+  }
+}
+
+// ---------- criador guiado: GET /api/builder/options (server/internal/rules/builder.go) ----------
+export type Option = { slug: string; name: string; equip?: boolean }
+export type Pick = { desc: string; choose: number; target: 'skills' | 'proficiencies' | 'languages'; options: Option[] }
+export type ItemQty = { slug: string; name: string; qty: number; equip?: boolean }
+export type EquipPick = { desc: string; choose: number; options: Option[] }
+export type EquipSlot = { item?: ItemQty; pick?: EquipPick }
+export type EquipChoice = { desc: string; alternatives: { label: string; slots: EquipSlot[] }[] }
+export type StartingEquipment = { fixed: ItemQty[]; choices: EquipChoice[] }
+
+export type BuilderOptions = {
+  race: { abilityBonus: { choose: number; options: { ability: Ability; bonus: number }[] } | null; picks: Pick[] }
+  class: { hitDie: number; saves: Ability[]; picks: Pick[]; equipment: StartingEquipment }
+  background: { picks: Pick[]; equipment: StartingEquipment; gold: number }
+  grantedSkills: string[]
+}
+
+// ---------- mapas (ADR 0018) ----------
+export type MapView = { cx: number; cy: number; zoom: number }
+export type MapData = {
+  id: string
+  name: string
+  image: string
+  imageUrl: string
+  width: number
+  height: number
+  gridSize: number
+  gridOffsetX: number
+  gridOffsetY: number
+  showGrid: boolean
+  feetPerCell: number
+  diagonal: '5e' | 'alt'
+  view: Partial<MapView>
+  state: Record<string, unknown>
+  fogEnabled: boolean
+  fog: FogRun[] // quadrados REVELADOS (ADR 0021)
+}
+// Faixa revelada da névoa: [linha, colunaInicial, colunaFinal]
+export type FogRun = [number, number, number]
+export type FogRect = { c1: number; r1: number; c2: number; r2: number }
+export type FogOp =
+  | { op: 'enable' | 'disable' | 'reveal-all' | 'cover-all' }
+  | { op: 'reveal' | 'cover'; rect: FogRect }
+// Token no mapa (ADR 0020). Posição em quadrados; size = quadrados ocupados (Grande = 2).
+export type Token = {
+  id: string
+  mapId: string
+  kind: 'character' | 'monster' | 'marker'
+  characterId?: string
+  monsterSlug?: string
+  monsterSource?: string
+  label: string
+  size: number
+  col: number
+  row: number
+  hidden: boolean
+  photoUrl?: string
+}
+export type Cell = { col: number; row: number }
+export type MapDetail = MapData & { tokens: Token[] }
+export type TableState = { map: MapData | null; tokens: Token[] }
+export type NewToken =
+  | { kind: 'character'; characterId: string; col: number; row: number; hidden?: boolean }
+  | { kind: 'monster'; monsterSlug: string; monsterSource: string; col: number; row: number; hidden?: boolean }
+  | { kind: 'marker'; label: string; col: number; row: number; hidden?: boolean }
+// (por extenso: o "Pick" do criador guiado esconde o Pick<> do TypeScript)
+export type TokenPatch = { label?: string; size?: number; col?: number; row?: number; hidden?: boolean }
+
+export type MapListItem = { id: string; name: string; imageUrl: string; width: number; height: number; active: boolean }
+// (escrito por extenso: o tipo "Pick" do criador guiado, acima, esconde o Pick<> do TypeScript)
+export type MapSettings = {
+  name: string; gridSize: number; gridOffsetX: number; gridOffsetY: number
+  showGrid: boolean; feetPerCell: number; diagonal: '5e' | 'alt'
+}
+
+// ---------- mundo (ADR 0023) ----------
+export type WorldKind = 'place' | 'faction' | 'npc' | 'event' | 'lore'
+export type WorldRef = { slug: string; title: string; kind: WorldKind; revealed: boolean }
+export type WorldItem = WorldRef & { id: string; summary: string; imageUrl?: string; parentId?: string }
+export type WorldEntry = WorldItem & {
+  body: string
+  ancestors: WorldRef[]
+  children: WorldItem[]
+  backlinks: WorldRef[]
+  master?: { notes: string; mapId?: string; monsterSlug?: string; monsterSource?: string } // só o mestre recebe
+}
+export type WorldInput = {
+  kind: WorldKind; title: string; summary: string; body: string; masterNotes: string
+  parentId: string; mapId: string; monsterSlug: string; monsterSource: string; revealed: boolean
+}

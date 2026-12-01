@@ -1,0 +1,24 @@
+# Configuração do sqlc: gera código Go a partir do SQL.
+# Rodar (dentro de server/):  sqlc generate
+# O código gerado é commitado, então o Docker não precisa do sqlc instalado.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/db/migrations   # entende as anotações do goose (ignora o Down)
+    queries: internal/db/queries
+    gen:
+      go:
+        package: sqlc
+        out: internal/db/sqlc
+        sql_package: pgx/v5
+        emit_json_tags: true
+        json_tags_case_style: camel   # isMaster em vez de is_master no JSON
+        emit_empty_slices: true
+        overrides:
+          # jsonb vira json.RawMessage: o JSON do banco vai direto para a
+          # resposta HTTP, sem decodificar e recodificar.
+          - db_type: jsonb
+            go_type: encoding/json.RawMessage
+          - db_type: jsonb
+            nullable: true
+            go_type: encoding/json.RawMessage

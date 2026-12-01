@@ -1,3 +1,6 @@
+# segredos locais
+.env
+
 # dados da campanha (banco, fotos, mapas) — não vão pro git
 server/data/
 

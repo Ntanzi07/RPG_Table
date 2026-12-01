@@ -1,0 +1,566 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "dominio-da-brasa",
+      "class": {
+        "index": "cleric",
+        "name": "Clérigo",
+        "url": "/api/2014/classes/cleric"
+      },
+      "name": "Domínio da Brasa",
+      "subclass_flavor": "Domínio Divino",
+      "desc": [
+        "Os sacerdotes da Brasa acreditam que o fogo de Nysara pode purificar o que corrompe. Queimam o mal — e aprendem a não ser queimados."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Bênção da Brasa",
+          "desc": "Você conhece o truque Produzir Chama (não conta no seu limite de truques) e tem resistência a dano de fogo."
+        },
+        {
+          "level": 2,
+          "name": "Canalizar Divindade: Labareda Expiatória",
+          "desc": "Como ação, você libera fogo sagrado. Cada criatura à sua escolha a até 9 m faz uma salvaguarda de Destreza: sofre 2d10 + seu nível de clérigo de dano de fogo se falhar, ou metade se passar."
+        },
+        {
+          "level": 6,
+          "name": "Calor Protetor",
+          "desc": "Quando uma criatura que você possa ver a até 9 m sofre dano de fogo ou frio, você pode usar sua reação para reduzir esse dano em duas vezes o seu nível de clérigo."
+        },
+        {
+          "level": 8,
+          "name": "Conjuração Potente",
+          "desc": "Você soma seu modificador de Sabedoria ao dano que causa com qualquer truque de clérigo."
+        },
+        {
+          "level": 17,
+          "name": "Coração da Fornalha",
+          "desc": "Você tem imunidade a dano de fogo, e o dano de fogo das suas magias ignora resistência."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-1",
+              "type": "level",
+              "name": "Clérigo 1"
+            }
+          ],
+          "spell": {
+            "index": "burning-hands",
+            "name": "Burning Hands",
+            "url": "/api/2014/spells/burning-hands"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-1",
+              "type": "level",
+              "name": "Clérigo 1"
+            }
+          ],
+          "spell": {
+            "index": "command",
+            "name": "Command",
+            "url": "/api/2014/spells/command"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-3",
+              "type": "level",
+              "name": "Clérigo 3"
+            }
+          ],
+          "spell": {
+            "index": "heat-metal",
+            "name": "Heat Metal",
+            "url": "/api/2014/spells/heat-metal"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-3",
+              "type": "level",
+              "name": "Clérigo 3"
+            }
+          ],
+          "spell": {
+            "index": "scorching-ray",
+            "name": "Scorching Ray",
+            "url": "/api/2014/spells/scorching-ray"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-5",
+              "type": "level",
+              "name": "Clérigo 5"
+            }
+          ],
+          "spell": {
+            "index": "fireball",
+            "name": "Fireball",
+            "url": "/api/2014/spells/fireball"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-5",
+              "type": "level",
+              "name": "Clérigo 5"
+            }
+          ],
+          "spell": {
+            "index": "protection-from-energy",
+            "name": "Protection From Energy",
+            "url": "/api/2014/spells/protection-from-energy"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-7",
+              "type": "level",
+              "name": "Clérigo 7"
+            }
+          ],
+          "spell": {
+            "index": "fire-shield",
+            "name": "Fire Shield",
+            "url": "/api/2014/spells/fire-shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-7",
+              "type": "level",
+              "name": "Clérigo 7"
+            }
+          ],
+          "spell": {
+            "index": "wall-of-fire",
+            "name": "Wall of Fire",
+            "url": "/api/2014/spells/wall-of-fire"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-9",
+              "type": "level",
+              "name": "Clérigo 9"
+            }
+          ],
+          "spell": {
+            "index": "flame-strike",
+            "name": "Flame Strike",
+            "url": "/api/2014/spells/flame-strike"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-9",
+              "type": "level",
+              "name": "Clérigo 9"
+            }
+          ],
+          "spell": {
+            "index": "dispel-evil-and-good",
+            "name": "Dispel Evil and Good",
+            "url": "/api/2014/spells/dispel-evil-and-good"
+          }
+        }
+      ]
+    },
+    {
+      "index": "dominio-do-limiar",
+      "class": {
+        "index": "cleric",
+        "name": "Clérigo",
+        "url": "/api/2014/classes/cleric"
+      },
+      "name": "Domínio do Limiar",
+      "subclass_flavor": "Domínio Divino",
+      "desc": [
+        "Guardiões de portas, pontes e passagens — e, acima de tudo, da Fenda. Eles decidem o que entra e o que sai."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Proficiência Adicional",
+          "desc": "Você ganha proficiência com armaduras pesadas."
+        },
+        {
+          "level": 1,
+          "name": "Guardião da Porta",
+          "desc": "Quando uma criatura que você possa ver entra num espaço a até 1,5 m de você, você pode usar a sua reação para reduzir o deslocamento dela a 0 até o fim do turno. Usos: seu modificador de Sabedoria (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 2,
+          "name": "Canalizar Divindade: Fechar a Fenda",
+          "desc": "Como ação, você apresenta seu símbolo sagrado. Cada corruptor, celestial, fada, elemental ou aberração a até 9 m que possa ver você faz uma salvaguarda de Carisma; se falhar, é expulso como em Expulsar Mortos-Vivos (foge de você por 1 minuto ou até sofrer dano)."
+        },
+        {
+          "level": 6,
+          "name": "Passo do Limiar",
+          "desc": "Quando usa Canalizar Divindade, você pode trocar de lugar com um aliado voluntário que possa ver a até 9 m (teletransporte)."
+        },
+        {
+          "level": 8,
+          "name": "Golpe Divino",
+          "desc": "Uma vez em cada um dos seus turnos, quando acerta um ataque com arma, você causa 1d8 de dano de força extra. No 14º nível, o dano sobe para 2d8."
+        },
+        {
+          "level": 17,
+          "name": "Portal Sagrado",
+          "desc": "Você não pode ser teletransportado nem banido contra a sua vontade. Uma vez por descanso longo, pode conjurar Círculo de Teletransporte sem gastar espaço de magia nem componentes materiais."
+        }
+      ],
+      "source": "nysara",
+      "proficiencies": [
+        {
+          "index": "heavy-armor",
+          "name": "Heavy Armor",
+          "url": "/api/2014/proficiencies/heavy-armor"
+        }
+      ],
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-1",
+              "type": "level",
+              "name": "Clérigo 1"
+            }
+          ],
+          "spell": {
+            "index": "sanctuary",
+            "name": "Sanctuary",
+            "url": "/api/2014/spells/sanctuary"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-1",
+              "type": "level",
+              "name": "Clérigo 1"
+            }
+          ],
+          "spell": {
+            "index": "protection-from-evil-and-good",
+            "name": "Protection from Evil and Good",
+            "url": "/api/2014/spells/protection-from-evil-and-good"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-3",
+              "type": "level",
+              "name": "Clérigo 3"
+            }
+          ],
+          "spell": {
+            "index": "arcane-lock",
+            "name": "Arcane Lock",
+            "url": "/api/2014/spells/arcane-lock"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-3",
+              "type": "level",
+              "name": "Clérigo 3"
+            }
+          ],
+          "spell": {
+            "index": "misty-step",
+            "name": "Misty Step",
+            "url": "/api/2014/spells/misty-step"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-5",
+              "type": "level",
+              "name": "Clérigo 5"
+            }
+          ],
+          "spell": {
+            "index": "magic-circle",
+            "name": "Magic Circle",
+            "url": "/api/2014/spells/magic-circle"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-5",
+              "type": "level",
+              "name": "Clérigo 5"
+            }
+          ],
+          "spell": {
+            "index": "blink",
+            "name": "Blink",
+            "url": "/api/2014/spells/blink"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-7",
+              "type": "level",
+              "name": "Clérigo 7"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-7",
+              "type": "level",
+              "name": "Clérigo 7"
+            }
+          ],
+          "spell": {
+            "index": "banishment",
+            "name": "Banishment",
+            "url": "/api/2014/spells/banishment"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-9",
+              "type": "level",
+              "name": "Clérigo 9"
+            }
+          ],
+          "spell": {
+            "index": "teleportation-circle",
+            "name": "Teleportation Circle",
+            "url": "/api/2014/spells/teleportation-circle"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-9",
+              "type": "level",
+              "name": "Clérigo 9"
+            }
+          ],
+          "spell": {
+            "index": "wall-of-force",
+            "name": "Wall of Force",
+            "url": "/api/2014/spells/wall-of-force"
+          }
+        }
+      ]
+    },
+    {
+      "index": "dominio-da-ultima-estrela",
+      "class": {
+        "index": "cleric",
+        "name": "Clérigo",
+        "url": "/api/2014/classes/cleric"
+      },
+      "name": "Domínio da Última Estrela",
+      "subclass_flavor": "Domínio Divino",
+      "desc": [
+        "Do outro lado da Fenda resta uma última estrela que ainda não morreu. Seus fiéis acreditam que enquanto ela brilhar há esperança — e carregam essa luz para o escuro."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Brilho de Esperança",
+          "desc": "Quando uma magia sua de 1º nível ou maior restaura pontos de vida de uma criatura, ela também ganha pontos de vida temporários iguais ao seu modificador de Sabedoria (mínimo 1)."
+        },
+        {
+          "level": 2,
+          "name": "Canalizar Divindade: Pequena Supernova",
+          "desc": "Como ação, você brilha como uma estrela. Cada criatura hostil a até 9 m que possa ver você faz uma salvaguarda de Constituição ou fica cega até o fim do seu próximo turno. Cada aliado a até 9 m ganha pontos de vida temporários iguais ao seu nível de clérigo."
+        },
+        {
+          "level": 6,
+          "name": "Estrela-Guia",
+          "desc": "Quando uma criatura que você possa ver a até 9 m faz uma salvaguarda, você pode usar a sua reação para somar seu modificador de Sabedoria (mínimo +1) ao resultado. Usos: seu modificador de Sabedoria (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 8,
+          "name": "Conjuração Potente",
+          "desc": "Você soma seu modificador de Sabedoria ao dano que causa com qualquer truque de clérigo."
+        },
+        {
+          "level": 17,
+          "name": "Luz que Não Morre",
+          "desc": "Quando você cairia a 0 pontos de vida e não morreria na hora, pode ficar com 1 ponto de vida e explodir em luz: cada criatura à sua escolha a até 9 m recupera pontos de vida iguais ao seu nível de clérigo. Uma vez por descanso longo."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-1",
+              "type": "level",
+              "name": "Clérigo 1"
+            }
+          ],
+          "spell": {
+            "index": "guiding-bolt",
+            "name": "Guiding Bolt",
+            "url": "/api/2014/spells/guiding-bolt"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-1",
+              "type": "level",
+              "name": "Clérigo 1"
+            }
+          ],
+          "spell": {
+            "index": "faerie-fire",
+            "name": "Faerie Fire",
+            "url": "/api/2014/spells/faerie-fire"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-3",
+              "type": "level",
+              "name": "Clérigo 3"
+            }
+          ],
+          "spell": {
+            "index": "moonbeam",
+            "name": "Moonbeam",
+            "url": "/api/2014/spells/moonbeam"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-3",
+              "type": "level",
+              "name": "Clérigo 3"
+            }
+          ],
+          "spell": {
+            "index": "see-invisibility",
+            "name": "See Invisibility",
+            "url": "/api/2014/spells/see-invisibility"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-5",
+              "type": "level",
+              "name": "Clérigo 5"
+            }
+          ],
+          "spell": {
+            "index": "daylight",
+            "name": "Daylight",
+            "url": "/api/2014/spells/daylight"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-5",
+              "type": "level",
+              "name": "Clérigo 5"
+            }
+          ],
+          "spell": {
+            "index": "beacon-of-hope",
+            "name": "Beacon of Hope",
+            "url": "/api/2014/spells/beacon-of-hope"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-7",
+              "type": "level",
+              "name": "Clérigo 7"
+            }
+          ],
+          "spell": {
+            "index": "guardian-of-faith",
+            "name": "Guardian of Faith",
+            "url": "/api/2014/spells/guardian-of-faith"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-7",
+              "type": "level",
+              "name": "Clérigo 7"
+            }
+          ],
+          "spell": {
+            "index": "death-ward",
+            "name": "Death Ward",
+            "url": "/api/2014/spells/death-ward"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-9",
+              "type": "level",
+              "name": "Clérigo 9"
+            }
+          ],
+          "spell": {
+            "index": "greater-restoration",
+            "name": "Greater Restoration",
+            "url": "/api/2014/spells/greater-restoration"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "cleric-9",
+              "type": "level",
+              "name": "Clérigo 9"
+            }
+          ],
+          "spell": {
+            "index": "mass-cure-wounds",
+            "name": "Mass Cure Wounds",
+            "url": "/api/2014/spells/mass-cure-wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

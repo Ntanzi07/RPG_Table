@@ -1,0 +1,120 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "caminho-da-mao-vazia",
+      "class": {
+        "index": "monk",
+        "name": "Monge",
+        "url": "/api/2014/classes/monk"
+      },
+      "name": "Caminho da Mão Vazia",
+      "subclass_flavor": "Tradição Monástica",
+      "desc": [
+        "Monges que meditaram na borda da Fenda até entenderem o vazio entre os mundos. Um golpe deles empurra o inimigo para um lugar que não existe — por um instante."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Toque do Vazio",
+          "desc": "Seus golpes desarmados podem causar dano de força. Quando acerta uma criatura com um ataque da Rajada de Golpes, você pode gastar 1 ponto de ki: ela faz uma salvaguarda de Força (sua CD de ki) ou é empurrada 4,5 m ou puxada 3 m (você escolhe)."
+        },
+        {
+          "level": 6,
+          "name": "Passo pelo Vazio",
+          "desc": "Como ação bônus, você gasta 2 pontos de ki para se teletransportar até 9 m para um espaço desocupado que possa ver."
+        },
+        {
+          "level": 11,
+          "name": "Nada a Acertar",
+          "desc": "Quando uma criatura que você possa ver faz um ataque contra você, você pode usar a sua reação e gastar 2 pontos de ki para impor desvantagem. Se o ataque errar, você se teletransporta até 3 m."
+        },
+        {
+          "level": 17,
+          "name": "Abraço do Vazio",
+          "desc": "Como ação, você toca uma criatura e gasta 4 pontos de ki: ela faz uma salvaguarda de Carisma (sua CD de ki). Se falhar, some no vazio entre os mundos até o fim do seu próximo turno e volta sofrendo 8d10 de dano de força; se passar, sofre metade e não some."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "caminho-das-cinzas-dancantes",
+      "class": {
+        "index": "monk",
+        "name": "Monge",
+        "url": "/api/2014/classes/monk"
+      },
+      "name": "Caminho das Cinzas Dançantes",
+      "subclass_flavor": "Tradição Monástica",
+      "desc": [
+        "A dança dos monges das cinzas parece um incêndio vista de longe: brasas giram em volta deles, e quem chega perto se queima."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Punhos de Brasa",
+          "desc": "Quando acerta com um ataque da Rajada de Golpes, o golpe causa 1d4 de dano de fogo extra."
+        },
+        {
+          "level": 6,
+          "name": "Dança na Fumaça",
+          "desc": "Quando usa Passo do Vento, você fica envolto em cinza até o início do seu próximo turno: ataques contra você feitos por criaturas a mais de 1,5 m têm desvantagem."
+        },
+        {
+          "level": 11,
+          "name": "Turbilhão de Brasas",
+          "desc": "Como ação, você gasta 3 pontos de ki e gira: cada criatura à sua escolha a até 3 m faz uma salvaguarda de Destreza (sua CD de ki), sofrendo 4d8 de dano de fogo se falhar, ou metade se passar."
+        },
+        {
+          "level": 17,
+          "name": "Corpo de Cinza",
+          "desc": "Você tem imunidade a dano de fogo. Quando uma criatura acerta você com um ataque corpo a corpo, você pode usar a sua reação e gastar 1 ponto de ki para causar 2d10 de dano de fogo nela."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "caminho-do-silencio-entre-mundos",
+      "class": {
+        "index": "monk",
+        "name": "Monge",
+        "url": "/api/2014/classes/monk"
+      },
+      "name": "Caminho do Silêncio Entre Mundos",
+      "subclass_flavor": "Tradição Monástica",
+      "desc": [
+        "Entre um mundo e outro não há som. Estes monges levam esse silêncio com eles: chegam sem barulho, calam inimigos e somem no meio do passo."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Mãos Silenciosas",
+          "desc": "Você ganha proficiência em Furtividade, e seus passos não fazem som. Você pode gastar 2 pontos de ki para conjurar Silêncio sem componentes."
+        },
+        {
+          "level": 6,
+          "name": "Golpe Mudo",
+          "desc": "Quando acerta uma criatura com um golpe desarmado, você pode gastar 1 ponto de ki: ela faz uma salvaguarda de Constituição (sua CD de ki) ou fica surda e sem conseguir falar (e portanto sem conjurar magias com componente verbal) até o fim do seu próximo turno."
+        },
+        {
+          "level": 11,
+          "name": "Ausência",
+          "desc": "Como ação bônus, você gasta 2 pontos de ki e fica invisível até o início do seu próximo turno ou até atacar ou conjurar uma magia."
+        },
+        {
+          "level": 17,
+          "name": "O Espaço Entre",
+          "desc": "Uma vez por descanso longo, como ação bônus, você fica meio fora do mundo por 1 minuto: tem resistência a todo dano, exceto de força, e pode atravessar criaturas e objetos como se fossem terreno difícil (sofre 1d10 de dano de força se terminar o turno dentro de um)."
+        }
+      ],
+      "source": "nysara",
+      "proficiencies": [
+        {
+          "index": "skill-stealth",
+          "name": "Skill: Stealth",
+          "url": "/api/2014/proficiencies/skill-stealth"
+        }
+      ]
+    }
+  ]
+}

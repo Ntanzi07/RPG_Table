@@ -1,0 +1,7 @@
+/* Estilo do app (ADR 0025): CSS puro com os tokens do ai/DESIGN.md.
+   A ordem importa: tokens → base → componentes → moldura → telas. */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/components.css';
+@import './styles/layout.css';
+@import './styles/screens.css';

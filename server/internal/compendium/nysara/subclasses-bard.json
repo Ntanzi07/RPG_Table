@@ -1,0 +1,127 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "colegio-dos-lamentos",
+      "class": {
+        "index": "bard",
+        "name": "Bardo",
+        "url": "/api/2014/classes/bard"
+      },
+      "name": "Colégio dos Lamentos",
+      "subclass_flavor": "Colégio de Bardo",
+      "desc": [
+        "Bardos que aprenderam as canções das almas presas em Nysara. Não cantam para alegrar: cantam para lembrar aos vivos do que os espera — e o medo é a sua arma."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Canção Fúnebre",
+          "desc": "Como ação bônus, você gasta um uso de Inspiração de Bardo e escolhe uma criatura que possa ouvir você a até 18 m. Ela sofre dano psíquico igual a uma rolagem do dado de Inspiração e faz uma salvaguarda de Sabedoria (sua CD de magia); se falhar, fica amedrontada até o fim do seu próximo turno."
+        },
+        {
+          "level": 3,
+          "name": "Voz dos Perdidos",
+          "desc": "Você ganha proficiência em Intimidação, e sua voz pode soar como vinda de qualquer ponto a até 9 m."
+        },
+        {
+          "level": 6,
+          "name": "Coro dos Perdidos",
+          "desc": "Criaturas amedrontadas por você têm desvantagem em salvaguardas contra as suas magias de bardo."
+        },
+        {
+          "level": 14,
+          "name": "Réquiem",
+          "desc": "Como ação, você canta o lamento completo. Cada criatura à sua escolha a até 9 m faz uma salvaguarda de Sabedoria: se falhar, sofre 6d8 de dano psíquico e fica amedrontada por 1 minuto (repete a salvaguarda no fim de cada turno); se passar, sofre metade e não fica amedrontada. Uma vez por descanso longo."
+        }
+      ],
+      "source": "nysara",
+      "proficiencies": [
+        {
+          "index": "skill-intimidation",
+          "name": "Skill: Intimidation",
+          "url": "/api/2014/proficiencies/skill-intimidation"
+        }
+      ]
+    },
+    {
+      "index": "colegio-do-vidro-estelar",
+      "class": {
+        "index": "bard",
+        "name": "Bardo",
+        "url": "/api/2014/classes/bard"
+      },
+      "name": "Colégio do Vidro Estelar",
+      "subclass_flavor": "Colégio de Bardo",
+      "desc": [
+        "Do outro lado da Fenda há estrelas mortas cuja luz ainda viaja. Estes bardos a prendem em vidro e a tocam como música: uma luz que inspira aliados e cega inimigos."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Lampejo Estelar",
+          "desc": "Uma criatura com um dado de Inspiração de Bardo seu pode, ao acertar um ataque, rolar o dado e somar o resultado ao dano como dano radiante. Você também conhece o truque Luzes Dançantes."
+        },
+        {
+          "level": 6,
+          "name": "Brilho Ofuscante",
+          "desc": "Quando conjura uma magia de bardo de 1º nível ou maior, você pode escolher uma criatura a até 9 m: ela faz uma salvaguarda de Constituição (sua CD de magia) ou fica cega até o fim do seu próximo turno. Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 14,
+          "name": "Céu de Estrelas Mortas",
+          "desc": "Suas magias de bardo que causam dano radiante ignoram resistência a esse dano. Além disso, uma vez por descanso longo, como ação, você enche uma esfera de 6 m de raio a até 36 m de luz estelar por 1 minuto (concentração): criaturas hostis lá dentro têm desvantagem em jogadas de ataque."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "colegio-dos-pactos",
+      "class": {
+        "index": "bard",
+        "name": "Bardo",
+        "url": "/api/2014/classes/bard"
+      },
+      "name": "Colégio dos Pactos",
+      "subclass_flavor": "Colégio de Bardo",
+      "desc": [
+        "Em Nysara tudo tem preço e tudo vira contrato. Estes bardos são advogados, negociadores e enganadores: palavras deles prendem tanto quanto correntes."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Língua de Contrato",
+          "desc": "Você ganha proficiência em Intuição e Persuasão (ou, se já tiver, soma o dobro do bônus de proficiência nelas)."
+        },
+        {
+          "level": 3,
+          "name": "Cláusula",
+          "desc": "Como ação bônus, gaste um uso de Inspiração de Bardo e escolha uma criatura que possa ouvir você a até 18 m. Na primeira vez antes do início do seu próximo turno em que ela atacar alguém que não seja você, sofre dano psíquico igual a duas rolagens do dado de Inspiração."
+        },
+        {
+          "level": 6,
+          "name": "Selo do Pacto",
+          "desc": "Você pode conjurar Comando sem gastar espaço de magia. Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 14,
+          "name": "Dívida Cobrada",
+          "desc": "Quando uma criatura passa numa salvaguarda contra uma magia de encantamento sua, você pode usar sua reação para obrigá-la a rolar de novo e usar o novo resultado. Uma vez por descanso curto ou longo."
+        }
+      ],
+      "source": "nysara",
+      "proficiencies": [
+        {
+          "index": "skill-insight",
+          "name": "Skill: Insight",
+          "url": "/api/2014/proficiencies/skill-insight"
+        },
+        {
+          "index": "skill-persuasion",
+          "name": "Skill: Persuasion",
+          "url": "/api/2014/proficiencies/skill-persuasion"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,539 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "o-credor-cinzento",
+      "class": {
+        "index": "warlock",
+        "name": "Bruxo",
+        "url": "/api/2014/classes/warlock"
+      },
+      "name": "O Credor Cinzento",
+      "subclass_flavor": "Patrono Transcendental",
+      "desc": [
+        "Seu patrono é quem guarda os contratos de Nysara: uma figura de cinza que nunca esquece uma dívida. Você cobra em nome dele — e ele sempre recebe."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Cobrar Juros",
+          "desc": "Como ação bônus, você marca uma criatura que possa ver a até 18 m por 1 minuto. Uma vez por turno, quando você a acerta com um ataque ou magia, causa dano extra igual ao seu bônus de proficiência; e quando ela causa dano a você, sofre dano psíquico igual ao seu modificador de Carisma (mínimo 1). Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 6,
+          "name": "Cláusula de Fuga",
+          "desc": "Quando você sofre dano, pode usar a sua reação para reduzi-lo à metade. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 10,
+          "name": "Contrato Blindado",
+          "desc": "Você tem vantagem em salvaguardas contra ser enfeitiçado e amedrontado, e ninguém lê seus pensamentos sem a sua permissão."
+        },
+        {
+          "level": 14,
+          "name": "Execução da Dívida",
+          "desc": "Uma vez por descanso longo, como ação, a criatura marcada por Cobrar Juros faz uma salvaguarda de Carisma (sua CD de magia): sofre 10d10 de dano psíquico e fica enfeitiçada por você até o fim do seu próximo turno se falhar, ou metade do dano se passar."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Bruxo 1"
+            }
+          ],
+          "spell": {
+            "index": "command",
+            "name": "Command",
+            "url": "/api/2014/spells/command"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Bruxo 1"
+            }
+          ],
+          "spell": {
+            "index": "charm-person",
+            "name": "Charm Person",
+            "url": "/api/2014/spells/charm-person"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Bruxo 3"
+            }
+          ],
+          "spell": {
+            "index": "suggestion",
+            "name": "Suggestion",
+            "url": "/api/2014/spells/suggestion"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Bruxo 3"
+            }
+          ],
+          "spell": {
+            "index": "zone-of-truth",
+            "name": "Zone of Truth",
+            "url": "/api/2014/spells/zone-of-truth"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Bruxo 5"
+            }
+          ],
+          "spell": {
+            "index": "bestow-curse",
+            "name": "Bestow Curse",
+            "url": "/api/2014/spells/bestow-curse"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Bruxo 5"
+            }
+          ],
+          "spell": {
+            "index": "magic-circle",
+            "name": "Magic Circle",
+            "url": "/api/2014/spells/magic-circle"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Bruxo 7"
+            }
+          ],
+          "spell": {
+            "index": "compulsion",
+            "name": "Compulsion",
+            "url": "/api/2014/spells/compulsion"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Bruxo 7"
+            }
+          ],
+          "spell": {
+            "index": "banishment",
+            "name": "Banishment",
+            "url": "/api/2014/spells/banishment"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Bruxo 9"
+            }
+          ],
+          "spell": {
+            "index": "geas",
+            "name": "Geas",
+            "url": "/api/2014/spells/geas"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Bruxo 9"
+            }
+          ],
+          "spell": {
+            "index": "dominate-person",
+            "name": "Dominate Person",
+            "url": "/api/2014/spells/dominate-person"
+          }
+        }
+      ]
+    },
+    {
+      "index": "a-fenda-faminta",
+      "class": {
+        "index": "warlock",
+        "name": "Bruxo",
+        "url": "/api/2014/classes/warlock"
+      },
+      "name": "A Fenda Faminta",
+      "subclass_flavor": "Patrono Transcendental",
+      "desc": [
+        "Seu patrono não tem rosto: é a própria Fenda, que tem fome de tudo que existe deste lado. Ela empresta poder a quem lhe dá de comer."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Boca da Fenda",
+          "desc": "Como ação bônus, você abre uma pequena fenda ao lado de uma criatura que possa ver a até 9 m: ela faz uma salvaguarda de Força (sua CD de magia) ou é puxada 3 m em direção à fenda e sofre 1d10 de dano de força. Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+        },
+        {
+          "level": 6,
+          "name": "Estômago da Fenda",
+          "desc": "Você tem resistência a dano de força e necrótico."
+        },
+        {
+          "level": 10,
+          "name": "Vazio Interior",
+          "desc": "Quando sofre dano de uma criatura que possa ver, você pode usar a sua reação para se teletransportar até 9 m, e ela sofre 2d10 de dano de força. Uma vez por descanso curto ou longo."
+        },
+        {
+          "level": 14,
+          "name": "Engolir",
+          "desc": "Uma vez por descanso longo, como ação, uma criatura a até 18 m faz uma salvaguarda de Carisma (sua CD de magia). Se falhar, a Fenda a engole até o fim do seu próximo turno e ela volta sofrendo 8d10 de dano de força; se passar, sofre metade e não é engolida."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Bruxo 1"
+            }
+          ],
+          "spell": {
+            "index": "false-life",
+            "name": "False Life",
+            "url": "/api/2014/spells/false-life"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Bruxo 1"
+            }
+          ],
+          "spell": {
+            "index": "shield",
+            "name": "Shield",
+            "url": "/api/2014/spells/shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Bruxo 3"
+            }
+          ],
+          "spell": {
+            "index": "blindness-deafness",
+            "name": "Blindness/Deafness",
+            "url": "/api/2014/spells/blindness-deafness"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Bruxo 3"
+            }
+          ],
+          "spell": {
+            "index": "web",
+            "name": "Web",
+            "url": "/api/2014/spells/web"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Bruxo 5"
+            }
+          ],
+          "spell": {
+            "index": "blink",
+            "name": "Blink",
+            "url": "/api/2014/spells/blink"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Bruxo 5"
+            }
+          ],
+          "spell": {
+            "index": "slow",
+            "name": "Slow",
+            "url": "/api/2014/spells/slow"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Bruxo 7"
+            }
+          ],
+          "spell": {
+            "index": "arcane-eye",
+            "name": "Arcane Eye",
+            "url": "/api/2014/spells/arcane-eye"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Bruxo 7"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Bruxo 9"
+            }
+          ],
+          "spell": {
+            "index": "contact-other-plane",
+            "name": "Contact Other Plane",
+            "url": "/api/2014/spells/contact-other-plane"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Bruxo 9"
+            }
+          ],
+          "spell": {
+            "index": "wall-of-force",
+            "name": "Wall of Force",
+            "url": "/api/2014/spells/wall-of-force"
+          }
+        }
+      ]
+    },
+    {
+      "index": "a-estrela-moribunda",
+      "class": {
+        "index": "warlock",
+        "name": "Bruxo",
+        "url": "/api/2014/classes/warlock"
+      },
+      "name": "A Estrela Moribunda",
+      "subclass_flavor": "Patrono Transcendental",
+      "desc": [
+        "Do outro lado da Fenda, uma estrela está morrendo há mil anos. Ela fala com poucos, e o que oferece é a sua última luz: fria, pesada e linda."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Luz que Fere",
+          "desc": "Quando acerta uma criatura com um truque que causa dano, você pode trocar o tipo de dano para radiante; o alvo então brilha e não pode se beneficiar de estar invisível até o fim do seu próximo turno."
+        },
+        {
+          "level": 6,
+          "name": "Calor Moribundo",
+          "desc": "Você tem resistência a dano radiante e de frio."
+        },
+        {
+          "level": 10,
+          "name": "Peso da Estrela",
+          "desc": "Uma vez por turno, quando conjura uma magia de bruxo de 1º nível ou maior, cada criatura à sua escolha a até 3 m faz uma salvaguarda de Força (sua CD de magia) ou fica caída."
+        },
+        {
+          "level": 14,
+          "name": "Supernova",
+          "desc": "Uma vez por descanso longo, como ação, cada criatura à sua escolha a até 9 m faz uma salvaguarda de Constituição (sua CD de magia): sofre 8d8 de dano radiante e fica cega por 1 minuto (repete a salvaguarda no fim de cada turno) se falhar, ou metade do dano sem ficar cega se passar."
+        }
+      ],
+      "source": "nysara",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Bruxo 1"
+            }
+          ],
+          "spell": {
+            "index": "faerie-fire",
+            "name": "Faerie Fire",
+            "url": "/api/2014/spells/faerie-fire"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Bruxo 1"
+            }
+          ],
+          "spell": {
+            "index": "color-spray",
+            "name": "Color Spray",
+            "url": "/api/2014/spells/color-spray"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Bruxo 3"
+            }
+          ],
+          "spell": {
+            "index": "moonbeam",
+            "name": "Moonbeam",
+            "url": "/api/2014/spells/moonbeam"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Bruxo 3"
+            }
+          ],
+          "spell": {
+            "index": "see-invisibility",
+            "name": "See Invisibility",
+            "url": "/api/2014/spells/see-invisibility"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Bruxo 5"
+            }
+          ],
+          "spell": {
+            "index": "fireball",
+            "name": "Fireball",
+            "url": "/api/2014/spells/fireball"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Bruxo 5"
+            }
+          ],
+          "spell": {
+            "index": "hypnotic-pattern",
+            "name": "Hypnotic Pattern",
+            "url": "/api/2014/spells/hypnotic-pattern"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Bruxo 7"
+            }
+          ],
+          "spell": {
+            "index": "fire-shield",
+            "name": "Fire Shield",
+            "url": "/api/2014/spells/fire-shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Bruxo 7"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Bruxo 9"
+            }
+          ],
+          "spell": {
+            "index": "cone-of-cold",
+            "name": "Cone of Cold",
+            "url": "/api/2014/spells/cone-of-cold"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Bruxo 9"
+            }
+          ],
+          "spell": {
+            "index": "scrying",
+            "name": "Scrying",
+            "url": "/api/2014/spells/scrying"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "guardiao-do-limiar",
+      "class": {
+        "index": "fighter",
+        "name": "Guerreiro",
+        "url": "/api/2014/classes/fighter"
+      },
+      "name": "Guardião do Limiar",
+      "subclass_flavor": "Arquétipo Marcial",
+      "desc": [
+        "Soldados que juraram ficar na frente: entre o grupo e o perigo, entre o mundo e a Fenda. Ninguém passa por eles sem pagar."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Postura do Limiar",
+          "desc": "Como ação bônus, você assume a postura até o início do seu próximo turno: criaturas hostis a até 1,5 m de você têm desvantagem em ataques contra alvos que não sejam você. Quando você acerta um ataque de oportunidade, o deslocamento do alvo vira 0 até o fim do turno."
+        },
+        {
+          "level": 7,
+          "name": "Olhos na Porta",
+          "desc": "Você tem vantagem nas jogadas de iniciativa."
+        },
+        {
+          "level": 10,
+          "name": "Sempre de Guarda",
+          "desc": "No início de cada um dos seus turnos, você ganha uma reação extra que só pode usar para ataques de oportunidade."
+        },
+        {
+          "level": 15,
+          "name": "Inabalável",
+          "desc": "Você tem vantagem em salvaguardas de Força e de Constituição."
+        },
+        {
+          "level": 18,
+          "name": "Último de Pé",
+          "desc": "Quando você cairia a 0 pontos de vida e não morreria na hora, pode ficar com pontos de vida iguais ao seu nível de guerreiro. Uma vez por descanso longo."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "cacador-de-pactos",
+      "class": {
+        "index": "fighter",
+        "name": "Guerreiro",
+        "url": "/api/2014/classes/fighter"
+      },
+      "name": "Caçador de Pactos",
+      "subclass_flavor": "Arquétipo Marcial",
+      "desc": [
+        "Mercenários que caçam quem fez pactos com os senhores de Nysara — e quem cobra esses pactos. Sabem achar o elo entre a vítima e o credor, e cortá-lo."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Marca do Credor",
+          "desc": "Como ação bônus, você marca uma criatura que possa ver a até 18 m por 1 minuto. Uma vez por turno, quando a acerta com um ataque com arma, causa 1d8 de dano extra. Se ela cair a 0 pontos de vida, você pode mover a marca para outra criatura com uma ação bônus. Usos: seu bônus de proficiência por descanso longo."
+        },
+        {
+          "level": 7,
+          "name": "Ler o Contrato",
+          "desc": "Você tem vantagem em salvaguardas contra ser enfeitiçado. Como ação, sabe se uma criatura que possa ver está enfeitiçada, possuída ou presa a um pacto."
+        },
+        {
+          "level": 10,
+          "name": "Quebrar o Elo",
+          "desc": "Quando você acerta a criatura marcada e ela está concentrada numa magia, ela tem desvantagem na salvaguarda para manter a concentração."
+        },
+        {
+          "level": 15,
+          "name": "Cobrança Final",
+          "desc": "Seus ataques com arma contra a criatura marcada são acertos críticos com 19 ou 20 no d20."
+        },
+        {
+          "level": 18,
+          "name": "Dívida Impagável",
+          "desc": "O dano extra da Marca do Credor sobe para 2d8. Quando a criatura marcada cai a 0 pontos de vida, você ganha pontos de vida temporários iguais ao seu nível de guerreiro."
+        }
+      ],
+      "source": "nysara"
+    },
+    {
+      "index": "arauto-da-brasa",
+      "class": {
+        "index": "fighter",
+        "name": "Guerreiro",
+        "url": "/api/2014/classes/fighter"
+      },
+      "name": "Arauto da Brasa",
+      "subclass_flavor": "Arquétipo Marcial",
+      "desc": [
+        "Guerreiros que aqueceram as armas nas forjas da borda de Nysara até o aço lembrar do fogo. A lâmina deles acende no meio da luta — e explode quando derruba alguém."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Arma Incandescente",
+          "desc": "Como ação bônus, uma arma que você empunha fica em brasa por 1 minuto: emite luz plena em 3 m, conta como mágica e, no primeiro acerto em cada turno, causa 1d6 de dano de fogo extra. Usos: seu bônus de proficiência por descanso longo."
+        },
+        {
+          "level": 7,
+          "name": "Calor do Aço",
+          "desc": "Você tem resistência a dano de fogo. Enquanto sua arma está em brasa, uma criatura que acerte você com um ataque corpo a corpo sofre dano de fogo igual ao seu modificador de Constituição (mínimo 1)."
+        },
+        {
+          "level": 10,
+          "name": "Rastro de Brasa",
+          "desc": "Quando você reduz uma criatura a 0 pontos de vida com a arma em brasa, ela explode: cada criatura à sua escolha a até 3 m dela faz uma salvaguarda de Destreza (CD 8 + proficiência + Força ou Destreza) ou sofre 2d6 de dano de fogo."
+        },
+        {
+          "level": 15,
+          "name": "Chama que Não Apaga",
+          "desc": "Quando você rola iniciativa sem nenhum uso de Arma Incandescente, recupera um uso."
+        },
+        {
+          "level": 18,
+          "name": "Avatar da Fornalha",
+          "desc": "Uma vez por descanso longo, como ação bônus, você vira fogo vivo por 1 minuto: o dano extra da Arma Incandescente sobe para 2d6, e cada criatura à sua escolha que comece o turno a até 3 m de você sofre 2d6 de dano de fogo."
+        }
+      ],
+      "source": "nysara"
+    }
+  ]
+}

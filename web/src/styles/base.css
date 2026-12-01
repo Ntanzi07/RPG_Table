@@ -1,0 +1,66 @@
+/* Reset + tipografia + foco. Vale para o app inteiro. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 var(--sp-3);
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--fs-h1); font-weight: 300; letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-h2); font-weight: 300; }
+h3 { font-size: var(--fs-h3); font-weight: 500; }
+h4 { font-size: var(--fs-body); font-weight: 500; }
+p { margin: 0 0 var(--sp-3); text-wrap: pretty; }
+small { font-size: var(--fs-small); }
+strong { font-weight: 500; }
+
+a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur) var(--ease);
+}
+a:hover { text-decoration-color: var(--text); }
+
+code, pre, kbd { font-family: var(--font-mono); font-size: 0.9em; }
+pre { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-3); overflow-x: auto; }
+hr { border: 0; border-top: 1px solid var(--line); margin: var(--sp-5) 0; }
+img { max-width: 100%; }
+
+::selection { background: var(--text); color: var(--bg); }
+
+/* Foco visível só no teclado; anel neutro e grosso o bastante para o monitor da mesa. */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Rolagem discreta no tema escuro */
+* { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+
+/* Números que mudam não "pulam" (DESIGN.md §2) */
+.num, .stat strong, .ability strong, td { font-variant-numeric: tabular-nums; }
+
+/* Celular: alvos de toque com 44px */
+@media (pointer: coarse) {
+  :root { --control-h: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
