@@ -15,7 +15,7 @@ services:
       - pgdata:/var/lib/postgresql/data   # os dados sobrevivem a "docker compose down"
     ports:
       # Só no localhost: dá para conectar do PC (dev, DBeaver), mas os
-      # primos na rede NÃO enxergam o banco.
+      # usuários na rede NÃO enxergam o banco.
       - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -37,7 +37,7 @@ services:
         condition: service_healthy   # só sobe depois que o banco responde
     ports:
       # Só no localhost: para o Vite (npm run dev) falar com a API no PC.
-      # Os primos acessam pelo "web" (nginx), nunca direto aqui.
+      # Os usuários acessam pelo "web" (nginx), nunca direto aqui.
       - "127.0.0.1:8080:8080"
     restart: unless-stopped
 

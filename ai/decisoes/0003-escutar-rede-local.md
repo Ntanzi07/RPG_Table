@@ -4,7 +4,7 @@
 - **Data:** 2026-11-29
 
 ## Contexto
-Os primos acessam pelo Wi-Fi de casa. `localhost:8080` só aceita o próprio PC.
+Os jogadores acessam pelo Wi-Fi de casa. `localhost:8080` só aceita o próprio PC.
 
 ## Decisão
 Padrão `-addr :8080`. Ao subir, o servidor imprime os IPs IPv4 da máquina.

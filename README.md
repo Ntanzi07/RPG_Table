@@ -1,6 +1,6 @@
 # RPG Table
 
-Gerenciador de mesa de D&D para jogar com os primos na rede de casa:
+Gerenciador de mesa de D&D para jogar com os amigos na rede de casa:
 fichas com foto e história, e um mapa da mesa (grid, tokens, névoa de guerra,
 distância de movimento) exibido num monitor.
 

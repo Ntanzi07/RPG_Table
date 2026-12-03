@@ -36,7 +36,7 @@ sessão vão para `/login?next=...`; logado em `/login` volta para `/`.
 | `/campanhas/:cid/nova`, `…/e/:slug/editar`* | Editar entrada | tipo (com modelo), título, dentro de (sugeridos por tipo), resumo, quando (evento/lore), texto + prévia, só o mestre (revelada, notas, mapa, ficha), imagem = banner | `POST/PUT/DELETE /api/world…?campaign=` | ✅ |
 | `/mundo`, `/mundo/:slug`, `/mestre/campanhas` | (antigos) | redirecionam para a campanha ativa / Campanhas | — | ✅ |
 | `/conta` | Minha conta | papel atual, trocar senha | `PUT /api/me/password` | ✅ |
-| `/convidar` | Convidar | QR code + endereço para o próximo primo; como instalar o app | `GET /api/health` | ✅ |
+| `/convidar` | Convidar | QR code + endereço para o próximo jogador; como instalar o app | `GET /api/health` | ✅ |
 | `/creditos` | Créditos | atribuição CC-BY do SRD + MIT do 5e-database | `GET /api/compendium/credits` | ✅ |
 | `/mestre`* | Painel da sessão (ADR 0030) | heróis da campanha ativa (PV, condições, descanso individual e do grupo, subir de nível, conectado); na mesa agora + cenários (lugares do Mundo com imagem) / mapas de batalha com um clique; conectados e telas abertas; atalhos de preparo. `/mestre/jogo` redireciona | `GET /api/game`, `GET /api/maps`, `GET /api/table/scenes`, `PUT /api/table/active`, `PATCH /api/characters/{id}/session`, `POST /api/characters/{id}/level-up`, WS | ✅ |
 | `/mestre/conteudo`* | Conteúdo da mesa | lista do que a mesa cadastrou + "novo" por tipo | `GET /api/compendium?source=mesa` | ✅ |
@@ -53,4 +53,4 @@ sessão vão para `/login?next=...`; logado em `/login` volta para `/`.
 
 | Rota | Tela | Tem | Precisa | Estado |
 |---|---|---|---|---|
-| `/mesa` | Tela da mesa | cenário (lugar do Mundo): só a ilustração, sem grade; mapa ativo em tela cheia na câmera do mestre; tokens visíveis e régua quando o mestre arrasta; névoa opaca (tokens na névoa nem chegam); sem mapa: QR code + endereço para os primos; tecla Q = QR por cima do mapa; duplo clique = tela cheia | `GET /api/table` + `WS /api/ws` (tempo real; aviso "sem conexão" e reconexão automática) | 🟡 |
+| `/mesa` | Tela da mesa | cenário (lugar do Mundo): só a ilustração, sem grade; mapa ativo em tela cheia na câmera do mestre; tokens visíveis e régua quando o mestre arrasta; névoa opaca (tokens na névoa nem chegam); sem mapa: QR code + endereço para os jogadores; tecla Q = QR por cima do mapa; duplo clique = tela cheia | `GET /api/table` + `WS /api/ws` (tempo real; aviso "sem conexão" e reconexão automática) | 🟡 |

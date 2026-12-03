@@ -4,7 +4,7 @@
 - **Data:** 2026-11-29
 
 ## Contexto
-Os primos precisam entrar fácil pelo celular. Surgiu a ideia de um app para baixar via QR code.
+Os jogadores precisam entrar fácil pelo celular. Surgiu a ideia de um app para baixar via QR code.
 
 ## Opções consideradas
 - **App nativo (APK/React Native):** Android exige liberar fontes desconhecidas;

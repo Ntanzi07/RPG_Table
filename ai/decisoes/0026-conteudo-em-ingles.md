@@ -29,7 +29,7 @@ tradutor depois.
   **continuam no banco** e a busca ainda acha por eles ("anão" encontra Dwarf).
 
 ## Consequências
-- Primos que não leem inglês dependem do tradutor (próxima ADR quando for feito). Ideia: tabela de
+- Jogadores que não leem inglês dependem do tradutor (próxima ADR quando for feito). Ideia: tabela de
   traduções por `kind/slug` (nome + texto), preenchida aos poucos, com o `name_pt` do SRD como base,
   e um seletor de idioma do conteúdo.
 - Teste `TestNysaraSubclassRules`: descrição mínima caiu de 40 para 30 caracteres (inglês é mais curto).

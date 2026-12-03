@@ -18,7 +18,7 @@ import (
 )
 
 type Server struct {
-	PublicURL  string // endereço para os primos (QR code da mesa)
+	PublicURL  string // endereço para os usuários (QR code da mesa)
 	pool       *pgxpool.Pool
 	queries    *sqlc.Queries
 	catalog    *rules.Catalog

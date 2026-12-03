@@ -28,7 +28,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("DATABASE_URL inválida: %w", err)
 	}
-	cfg.MaxConns = 10 // 10 primos não precisam de mais que isso
+	cfg.MaxConns = 10 // 10 usuários não precisam de mais que isso
 
 	deadline := time.Now().Add(30 * time.Second)
 	for attempt := 1; ; attempt++ {

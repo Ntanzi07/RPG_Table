@@ -4,7 +4,7 @@ import { useHealth } from '../api/hooks'
 //   1. PUBLIC_URL do .env (o mestre configurou → é a verdade)
 //   2. o endereço pelo qual ESTA tela foi aberta, se não for localhost
 //   3. os IPs de rede que o servidor enxerga (modo dev, sem Docker)
-// "localhost" no celular do primo é o próprio celular — nunca serve.
+// "localhost" no celular do usuário é o próprio celular — nunca serve.
 
 const isLocal = (host: string) => /^(localhost|127\.|\[?::1\]?$|0\.0\.0\.0)/.test(host)
 

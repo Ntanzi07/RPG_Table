@@ -4,7 +4,7 @@
 - **Data:** 2026-11-29
 
 ## Contexto
-As contas servem para cada primo controlar a própria ficha. O Nathan deixou claro:
+As contas servem para cada jogador controlar a própria ficha. O Nathan deixou claro:
 **não é para gastar muito com segurança** — rede local, entre família.
 Ele também quer poder trocar o mestre no futuro e reaproveitar o sistema.
 
@@ -34,7 +34,7 @@ Ele também quer poder trocar o mestre no futuro e reaproveitar o sistema.
 | Mestre | quem estiver mestrando; **no máximo um**; pode não haver nenhum | conteúdo do jogo (mapas, névoa, editar qualquer ficha) |
 | Jogador | todos | a própria ficha |
 
-- **Admin não tem poder de mestre.** Se outro primo mestrar, o Nathan não vê spoilers.
+- **Admin não tem poder de mestre.** Se outro usuário mestrar, o Nathan não vê spoilers.
 - Troca de mestre (`PUT /api/master`) numa **transação** (`ClearMaster` + `SetMaster`):
   se o alvo não existir, rollback e o mestre anterior continua.
 - Unicidade garantida no banco: índices únicos parciais `users_single_admin_idx`

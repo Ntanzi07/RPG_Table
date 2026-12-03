@@ -11,7 +11,7 @@ e o mestre quer que a mesa "siga" a câmera dele enquanto arrasta.
 
 ## Decisões
 - **Biblioteca `github.com/coder/websocket`** (sucessora mantida do nhooyr): API com `context`,
-  confere a **Origin** por padrão (bloqueia CSWSH: outro site abrindo WS com o cookie do primo).
+  confere a **Origin** por padrão (bloqueia CSWSH: outro site abrindo WS com o cookie do usuário).
   Alternativa descartada: gorilla/websocket (mais antiga, Origin e escrita concorrente na mão).
 - **Uma rota** `GET /api/ws?screen=mesa|controle` atrás do `requireUser` — o upgrade é uma
   requisição HTTP normal, então o **cookie de sessão autentica** sem nada novo.

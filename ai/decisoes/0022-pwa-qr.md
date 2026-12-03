@@ -4,7 +4,7 @@
 - **Data:** 2026-11-30
 
 ## Contexto
-Os primos entram pelo celular na rede de casa: `http://192.168.x.x`. PWA "completo" (service
+Os jogadores entram pelo celular na rede de casa: `http://192.168.x.x`. PWA "completo" (service
 worker + "Instalar app" do Chrome) exige **contexto seguro** (https ou localhost).
 
 ## Decisões

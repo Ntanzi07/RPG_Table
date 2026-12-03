@@ -8,7 +8,7 @@ O Nathan perguntou se poderia colocar o conteúdo dos livros que ele tem.
 Ter o livro dá direito de ler, não de copiar o texto; não ter fins de venda não
 torna a cópia legal. Mas a Lei 9.610/98, art. 8º, II, exclui da proteção as
 "regras para realizar (...) jogos": **a mecânica é livre; o texto, não.**
-O objetivo é brincar com os primos, não seguir à risca.
+O objetivo é brincar com os jogadores, não seguir à risca.
 
 ## Decisões
 1. **SRD 5.1** (CC-BY-4.0) — importado automaticamente. ✅ feito.

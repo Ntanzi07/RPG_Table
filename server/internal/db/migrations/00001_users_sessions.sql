@@ -1,6 +1,6 @@
 -- +goose Up
 
--- Usuários: o mestre e os primos.
+-- Usuários: o mestre e os jogadores.
 CREATE TABLE users (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     username      text        NOT NULL CHECK (length(username) BETWEEN 2 AND 32),

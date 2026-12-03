@@ -118,7 +118,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
 	// Accept confere a Origin: só aceita conexões vindas de páginas do próprio
 	// site (mesmo host). Sem isso, qualquer site aberto no navegador de um
-	// primo poderia abrir um WS com o cookie dele (CSWSH).
+	// usuário poderia abrir um WS com o cookie dele (CSWSH).
 	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		return // Accept já respondeu o erro HTTP

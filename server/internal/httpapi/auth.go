@@ -13,7 +13,7 @@ import (
 	"rpgtable/internal/db/sqlc"
 )
 
-const sessionTTL = 30 * 24 * time.Hour // um mês logado: é entre primos
+const sessionTTL = 30 * 24 * time.Hour // um mês logado: a mesa é entre conhecidos
 
 type credentials struct {
 	Username string `json:"username"`

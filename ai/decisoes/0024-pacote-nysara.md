@@ -4,7 +4,7 @@
 - **Data:** 2026-11-30
 
 ## Contexto
-O SRD só tem 4 sub-raças e 1 subclasse por classe: pouca escolha para os primos. Nathan pediu
+O SRD só tem 4 sub-raças e 1 subclasse por classe: pouca escolha para os jogadores. Nathan pediu
 "algo parecido com D&D, com as nossas diferenças" (ADR 0012: mecânica sim, texto do livro não;
 nomes e lore próprios; clima de Nysara Hell = **um inferno nascido de uma Fenda entre dimensões**).
 Escolhas dele: sub-raças + subclasses (não raças/classes novas), **3 subclasses por classe**,

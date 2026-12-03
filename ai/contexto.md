@@ -1,12 +1,12 @@
 # Contexto do projeto
 
 ## O que é
-Gerenciador de mesa de **D&D 5e** para o Nathan (mestre) jogar com os primos.
+Gerenciador de mesa de **D&D 5e** para o Nathan (mestre) jogar com os jogadores da mesa.
 Uso pessoal, por diversão — mas deve ficar **completo e bem feito**.
 
 ## Como é usado
 - Roda no **PC do Nathan (Windows)**.
-- Os primos acessam pelo **navegador do celular/PC, no mesmo Wi-Fi** (rede local).
+- Os jogadores acessam pelo **navegador do celular/PC, no mesmo Wi-Fi** (rede local).
   Não é exposto à internet.
 - Um **monitor** ligado ao PC mostra o **mapa da mesa** em tela cheia (rota `/mesa`).
 

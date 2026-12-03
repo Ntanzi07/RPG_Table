@@ -27,7 +27,7 @@ ficam para depois**. Stack (React + Vite + TS) já estava em `ai/contexto.md`.
   `web/nginx.conf` com SPA fallback, proxy de `/api` (com headers de WebSocket, timeout 1h)
   e `/uploads`, cache imutável de `/assets`, `client_max_body_size 25m`.
 - **Compose:** `web` publica `${WEB_PORT:-80}`; `api` agora só em `127.0.0.1:8080` (para o Vite no
-  dev). Primos acessam só pelo nginx.
+  dev). Os usuários acessam só pelo nginx.
 
 ## Ajustes no backend feitos nesta parte
 - `meta` de sub-raças/subclasses ganhou `raceSlug`/`classSlug` (filtrar selects).

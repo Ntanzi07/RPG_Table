@@ -12,7 +12,7 @@ import (
 type Config struct {
 	Addr        string // onde a API escuta, ex.: ":8080"
 	DatabaseURL string // ex.: postgres://rpg:rpg@localhost:5432/rpg?sslmode=disable
-	PublicURL   string // endereço que os primos usam (vai no QR code); opcional
+	PublicURL   string // endereço que os usuários usam (vai no QR code); opcional
 	UploadDir   string // onde ficam fotos e mapas (no Docker: um volume)
 }
 

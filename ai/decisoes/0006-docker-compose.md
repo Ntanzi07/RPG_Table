@@ -5,7 +5,7 @@
 - **Substitui:** 0004
 
 ## Contexto
-O servidor vai rodar num **notebook Linux** que o Nathan leva para a casa dos primos.
+O servidor vai rodar num **notebook Linux** que o Nathan leva para o lugar do jogo.
 Ele quer front, back e banco como serviços separados (aprendizado de backend/infra).
 
 ## Decisão

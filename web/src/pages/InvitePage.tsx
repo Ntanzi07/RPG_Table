@@ -1,7 +1,7 @@
 import { Page } from '../components/common'
 import { InstallCard, InviteCard } from '../components/invite'
 
-// /convidar — mostra o QR no SEU celular para o próximo primo escanear.
+// /convidar — mostra o QR no SEU celular para o próximo jogador escanear.
 export function InvitePage() {
   return (
     <Page title="📱 Convidar alguém">
