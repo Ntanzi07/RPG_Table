@@ -8,6 +8,16 @@ export function CreditsPage() {
   return (
     <Page title="Créditos e licenças">
       {isLoading ? <Loading /> : <pre className="pre card">{data}</pre>}
+      {/* Ícones do jogo (DESIGN.md §4): CC BY 3.0 exige atribuição. */}
+      <section className="card">
+        <h3>Ícones</h3>
+        <p>
+          Ícones do jogo de <a href="https://game-icons.net" target="_blank" rel="noreferrer">game-icons.net</a>,
+          por Lorc, Delapouite e colaboradores, sob licença{' '}
+          <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>.
+          Ícones de interface: <a href="https://lucide.dev" target="_blank" rel="noreferrer">Lucide</a> (ISC).
+        </p>
+      </section>
     </Page>
   )
 }

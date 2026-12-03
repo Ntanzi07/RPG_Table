@@ -1,7 +1,7 @@
-import { BookOpen, Crown, Globe, House, LogOut, Monitor, ScrollText, ShieldUser, UserRound } from 'lucide-react'
+import { BookOpen, Castle, Crown, Flag, House, LogOut, Monitor, ScrollText, ShieldUser, UserRound } from 'lucide-react'
 import { GiDiceTwentyFacesTwenty } from 'react-icons/gi'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { useLogout, useMe } from '../api/hooks'
+import { useActiveCampaign, useLogout, useMe } from '../api/hooks'
 
 // Marca do app. O d20 é "coisa do jogo", por isso vem do Game Icons (DESIGN.md §4).
 function Brand() {
@@ -17,6 +17,7 @@ function Brand() {
 // .mainnav fica no topo no computador e vira barra de baixo no celular (layout.css).
 export function AppLayout() {
   const { data: me } = useMe()
+  const campaign = useActiveCampaign()
   const logout = useLogout()
   const nav = useNavigate()
   const role = me?.isAdmin ? 'admin' : me?.isMaster ? 'mestre' : 'jogador'
@@ -29,10 +30,16 @@ export function AppLayout() {
           <NavLink to="/" end><House aria-hidden /><span>Início</span></NavLink>
           <NavLink to="/fichas"><ScrollText aria-hidden /><span>Fichas</span></NavLink>
           <NavLink to="/compendio"><BookOpen aria-hidden /><span>Compêndio</span></NavLink>
-          <NavLink to="/mundo"><Globe aria-hidden /><span>Mundo</span></NavLink>
+          <NavLink to="/campanhas"><Castle aria-hidden /><span>Campanhas</span></NavLink>
           {me?.isMaster && <NavLink to="/mestre"><Crown aria-hidden /><span>Mestre</span></NavLink>}
         </nav>
         <span className="spacer" />
+        {/* campanha ativa (ADR 0028): atalho para o mundo dela */}
+        {campaign && (
+          <NavLink to={`/campanhas/${campaign.id}`} className="campaign-chip" title={`Campanha ativa: ${campaign.name}`}>
+            <Flag aria-hidden /><span>{campaign.name}</span>
+          </NavLink>
+        )}
         <nav className="toolnav" aria-label="Conta e mesa">
           {me?.isAdmin && (
             <NavLink to="/admin" title="Admin" aria-label="Admin">
@@ -67,8 +74,8 @@ export function AuthLayout() {
     <div className="auth">
       <aside className="auth-side">
         <Brand />
-        <h1>Mesa de D&amp;D da família.</h1>
-        <p className="label">Fichas · compêndio · mundo · mapa da mesa</p>
+        <h1>D&amp;D Table</h1>
+        <p className="label">Fichas · compêndio · campanhas · mapa da mesa</p>
       </aside>
       <div className="auth-main">
         <Outlet />

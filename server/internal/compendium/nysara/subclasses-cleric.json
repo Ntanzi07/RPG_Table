@@ -2,42 +2,42 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "dominio-da-brasa",
+      "index": "ember-domain",
       "class": {
         "index": "cleric",
-        "name": "Clérigo",
+        "name": "Cleric",
         "url": "/api/2014/classes/cleric"
       },
-      "name": "Domínio da Brasa",
-      "subclass_flavor": "Domínio Divino",
+      "name": "Ember Domain",
+      "subclass_flavor": "Divine Domain",
       "desc": [
-        "Os sacerdotes da Brasa acreditam que o fogo de Nysara pode purificar o que corrompe. Queimam o mal — e aprendem a não ser queimados."
+        "Priests of the Ember believe the fire of Nysara can purify what corrupts. They burn evil — and learn not to be burned."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Bênção da Brasa",
-          "desc": "Você conhece o truque Produzir Chama (não conta no seu limite de truques) e tem resistência a dano de fogo."
+          "name": "Blessing of the Ember",
+          "desc": "You know the produce flame cantrip (it doesn't count against your number of cantrips known) and you have resistance to fire damage."
         },
         {
           "level": 2,
-          "name": "Canalizar Divindade: Labareda Expiatória",
-          "desc": "Como ação, você libera fogo sagrado. Cada criatura à sua escolha a até 9 m faz uma salvaguarda de Destreza: sofre 2d10 + seu nível de clérigo de dano de fogo se falhar, ou metade se passar."
+          "name": "Channel Divinity: Atoning Blaze",
+          "desc": "As an action, you release sacred fire. Each creature of your choice within 30 feet must make a Dexterity saving throw, taking 2d10 + your cleric level fire damage on a failed save, or half as much on a successful one."
         },
         {
           "level": 6,
-          "name": "Calor Protetor",
-          "desc": "Quando uma criatura que você possa ver a até 9 m sofre dano de fogo ou frio, você pode usar sua reação para reduzir esse dano em duas vezes o seu nível de clérigo."
+          "name": "Protective Warmth",
+          "desc": "When a creature you can see within 30 feet takes fire or cold damage, you can use your reaction to reduce that damage by twice your cleric level."
         },
         {
           "level": 8,
-          "name": "Conjuração Potente",
-          "desc": "Você soma seu modificador de Sabedoria ao dano que causa com qualquer truque de clérigo."
+          "name": "Potent Spellcasting",
+          "desc": "You add your Wisdom modifier to the damage you deal with any cleric cantrip."
         },
         {
           "level": 17,
-          "name": "Coração da Fornalha",
-          "desc": "Você tem imunidade a dano de fogo, e o dano de fogo das suas magias ignora resistência."
+          "name": "Heart of the Furnace",
+          "desc": "You have immunity to fire damage, and the fire damage of your spells ignores resistance."
         }
       ],
       "source": "nysara",
@@ -47,7 +47,7 @@
             {
               "index": "cleric-1",
               "type": "level",
-              "name": "Clérigo 1"
+              "name": "Cleric 1"
             }
           ],
           "spell": {
@@ -61,7 +61,7 @@
             {
               "index": "cleric-1",
               "type": "level",
-              "name": "Clérigo 1"
+              "name": "Cleric 1"
             }
           ],
           "spell": {
@@ -75,7 +75,7 @@
             {
               "index": "cleric-3",
               "type": "level",
-              "name": "Clérigo 3"
+              "name": "Cleric 3"
             }
           ],
           "spell": {
@@ -89,7 +89,7 @@
             {
               "index": "cleric-3",
               "type": "level",
-              "name": "Clérigo 3"
+              "name": "Cleric 3"
             }
           ],
           "spell": {
@@ -103,7 +103,7 @@
             {
               "index": "cleric-5",
               "type": "level",
-              "name": "Clérigo 5"
+              "name": "Cleric 5"
             }
           ],
           "spell": {
@@ -117,7 +117,7 @@
             {
               "index": "cleric-5",
               "type": "level",
-              "name": "Clérigo 5"
+              "name": "Cleric 5"
             }
           ],
           "spell": {
@@ -131,7 +131,7 @@
             {
               "index": "cleric-7",
               "type": "level",
-              "name": "Clérigo 7"
+              "name": "Cleric 7"
             }
           ],
           "spell": {
@@ -145,7 +145,7 @@
             {
               "index": "cleric-7",
               "type": "level",
-              "name": "Clérigo 7"
+              "name": "Cleric 7"
             }
           ],
           "spell": {
@@ -159,7 +159,7 @@
             {
               "index": "cleric-9",
               "type": "level",
-              "name": "Clérigo 9"
+              "name": "Cleric 9"
             }
           ],
           "spell": {
@@ -173,7 +173,7 @@
             {
               "index": "cleric-9",
               "type": "level",
-              "name": "Clérigo 9"
+              "name": "Cleric 9"
             }
           ],
           "spell": {
@@ -185,47 +185,47 @@
       ]
     },
     {
-      "index": "dominio-do-limiar",
+      "index": "threshold-domain",
       "class": {
         "index": "cleric",
-        "name": "Clérigo",
+        "name": "Cleric",
         "url": "/api/2014/classes/cleric"
       },
-      "name": "Domínio do Limiar",
-      "subclass_flavor": "Domínio Divino",
+      "name": "Threshold Domain",
+      "subclass_flavor": "Divine Domain",
       "desc": [
-        "Guardiões de portas, pontes e passagens — e, acima de tudo, da Fenda. Eles decidem o que entra e o que sai."
+        "Keepers of doors, bridges, and passages — and above all, of the Rift. They decide what comes in and what goes out."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Proficiência Adicional",
-          "desc": "Você ganha proficiência com armaduras pesadas."
+          "name": "Bonus Proficiency",
+          "desc": "You gain proficiency with heavy armor."
         },
         {
           "level": 1,
-          "name": "Guardião da Porta",
-          "desc": "Quando uma criatura que você possa ver entra num espaço a até 1,5 m de você, você pode usar a sua reação para reduzir o deslocamento dela a 0 até o fim do turno. Usos: seu modificador de Sabedoria (mínimo 1) por descanso longo."
+          "name": "Doorwarden",
+          "desc": "When a creature you can see enters a space within 5 feet of you, you can use your reaction to reduce its speed to 0 until the end of the turn. Uses: your Wisdom modifier (minimum of 1) per long rest."
         },
         {
           "level": 2,
-          "name": "Canalizar Divindade: Fechar a Fenda",
-          "desc": "Como ação, você apresenta seu símbolo sagrado. Cada corruptor, celestial, fada, elemental ou aberração a até 9 m que possa ver você faz uma salvaguarda de Carisma; se falhar, é expulso como em Expulsar Mortos-Vivos (foge de você por 1 minuto ou até sofrer dano)."
+          "name": "Channel Divinity: Seal the Rift",
+          "desc": "As an action, you present your holy symbol. Each fiend, celestial, fey, elemental, or aberration within 30 feet that can see you must make a Charisma saving throw; on a failure, it is turned as by Turn Undead (it flees from you for 1 minute or until it takes damage)."
         },
         {
           "level": 6,
-          "name": "Passo do Limiar",
-          "desc": "Quando usa Canalizar Divindade, você pode trocar de lugar com um aliado voluntário que possa ver a até 9 m (teletransporte)."
+          "name": "Threshold Step",
+          "desc": "When you use Channel Divinity, you can swap places with a willing ally you can see within 30 feet (teleportation)."
         },
         {
           "level": 8,
-          "name": "Golpe Divino",
-          "desc": "Uma vez em cada um dos seus turnos, quando acerta um ataque com arma, você causa 1d8 de dano de força extra. No 14º nível, o dano sobe para 2d8."
+          "name": "Divine Strike",
+          "desc": "Once on each of your turns when you hit with a weapon attack, you deal an extra 1d8 force damage. At 14th level, the extra damage increases to 2d8."
         },
         {
           "level": 17,
-          "name": "Portal Sagrado",
-          "desc": "Você não pode ser teletransportado nem banido contra a sua vontade. Uma vez por descanso longo, pode conjurar Círculo de Teletransporte sem gastar espaço de magia nem componentes materiais."
+          "name": "Sacred Portal",
+          "desc": "You can't be teleported or banished against your will. Once per long rest, you can cast teleportation circle without expending a spell slot or material components."
         }
       ],
       "source": "nysara",
@@ -242,7 +242,7 @@
             {
               "index": "cleric-1",
               "type": "level",
-              "name": "Clérigo 1"
+              "name": "Cleric 1"
             }
           ],
           "spell": {
@@ -256,7 +256,7 @@
             {
               "index": "cleric-1",
               "type": "level",
-              "name": "Clérigo 1"
+              "name": "Cleric 1"
             }
           ],
           "spell": {
@@ -270,7 +270,7 @@
             {
               "index": "cleric-3",
               "type": "level",
-              "name": "Clérigo 3"
+              "name": "Cleric 3"
             }
           ],
           "spell": {
@@ -284,7 +284,7 @@
             {
               "index": "cleric-3",
               "type": "level",
-              "name": "Clérigo 3"
+              "name": "Cleric 3"
             }
           ],
           "spell": {
@@ -298,7 +298,7 @@
             {
               "index": "cleric-5",
               "type": "level",
-              "name": "Clérigo 5"
+              "name": "Cleric 5"
             }
           ],
           "spell": {
@@ -312,7 +312,7 @@
             {
               "index": "cleric-5",
               "type": "level",
-              "name": "Clérigo 5"
+              "name": "Cleric 5"
             }
           ],
           "spell": {
@@ -326,7 +326,7 @@
             {
               "index": "cleric-7",
               "type": "level",
-              "name": "Clérigo 7"
+              "name": "Cleric 7"
             }
           ],
           "spell": {
@@ -340,7 +340,7 @@
             {
               "index": "cleric-7",
               "type": "level",
-              "name": "Clérigo 7"
+              "name": "Cleric 7"
             }
           ],
           "spell": {
@@ -354,7 +354,7 @@
             {
               "index": "cleric-9",
               "type": "level",
-              "name": "Clérigo 9"
+              "name": "Cleric 9"
             }
           ],
           "spell": {
@@ -368,7 +368,7 @@
             {
               "index": "cleric-9",
               "type": "level",
-              "name": "Clérigo 9"
+              "name": "Cleric 9"
             }
           ],
           "spell": {
@@ -380,42 +380,42 @@
       ]
     },
     {
-      "index": "dominio-da-ultima-estrela",
+      "index": "domain-of-the-last-star",
       "class": {
         "index": "cleric",
-        "name": "Clérigo",
+        "name": "Cleric",
         "url": "/api/2014/classes/cleric"
       },
-      "name": "Domínio da Última Estrela",
-      "subclass_flavor": "Domínio Divino",
+      "name": "Domain of the Last Star",
+      "subclass_flavor": "Divine Domain",
       "desc": [
-        "Do outro lado da Fenda resta uma última estrela que ainda não morreu. Seus fiéis acreditam que enquanto ela brilhar há esperança — e carregam essa luz para o escuro."
+        "On the other side of the Rift, one last star has not yet died. Its faithful believe that as long as it shines there is hope — and they carry that light into the dark."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Brilho de Esperança",
-          "desc": "Quando uma magia sua de 1º nível ou maior restaura pontos de vida de uma criatura, ela também ganha pontos de vida temporários iguais ao seu modificador de Sabedoria (mínimo 1)."
+          "name": "Glimmer of Hope",
+          "desc": "When a spell of 1st level or higher that you cast restores hit points to a creature, it also gains temporary hit points equal to your Wisdom modifier (minimum of 1)."
         },
         {
           "level": 2,
-          "name": "Canalizar Divindade: Pequena Supernova",
-          "desc": "Como ação, você brilha como uma estrela. Cada criatura hostil a até 9 m que possa ver você faz uma salvaguarda de Constituição ou fica cega até o fim do seu próximo turno. Cada aliado a até 9 m ganha pontos de vida temporários iguais ao seu nível de clérigo."
+          "name": "Channel Divinity: Little Supernova",
+          "desc": "As an action, you shine like a star. Each hostile creature within 30 feet that can see you must succeed on a Constitution saving throw or be blinded until the end of your next turn. Each ally within 30 feet gains temporary hit points equal to your cleric level."
         },
         {
           "level": 6,
-          "name": "Estrela-Guia",
-          "desc": "Quando uma criatura que você possa ver a até 9 m faz uma salvaguarda, você pode usar a sua reação para somar seu modificador de Sabedoria (mínimo +1) ao resultado. Usos: seu modificador de Sabedoria (mínimo 1) por descanso longo."
+          "name": "Guiding Star",
+          "desc": "When a creature you can see within 30 feet makes a saving throw, you can use your reaction to add your Wisdom modifier (minimum of +1) to the result. Uses: your Wisdom modifier (minimum of 1) per long rest."
         },
         {
           "level": 8,
-          "name": "Conjuração Potente",
-          "desc": "Você soma seu modificador de Sabedoria ao dano que causa com qualquer truque de clérigo."
+          "name": "Potent Spellcasting",
+          "desc": "You add your Wisdom modifier to the damage you deal with any cleric cantrip."
         },
         {
           "level": 17,
-          "name": "Luz que Não Morre",
-          "desc": "Quando você cairia a 0 pontos de vida e não morreria na hora, pode ficar com 1 ponto de vida e explodir em luz: cada criatura à sua escolha a até 9 m recupera pontos de vida iguais ao seu nível de clérigo. Uma vez por descanso longo."
+          "name": "Light That Does Not Die",
+          "desc": "When you would drop to 0 hit points and not die outright, you can drop to 1 hit point instead and burst into light: each creature of your choice within 30 feet regains hit points equal to your cleric level. Once per long rest."
         }
       ],
       "source": "nysara",
@@ -425,7 +425,7 @@
             {
               "index": "cleric-1",
               "type": "level",
-              "name": "Clérigo 1"
+              "name": "Cleric 1"
             }
           ],
           "spell": {
@@ -439,7 +439,7 @@
             {
               "index": "cleric-1",
               "type": "level",
-              "name": "Clérigo 1"
+              "name": "Cleric 1"
             }
           ],
           "spell": {
@@ -453,7 +453,7 @@
             {
               "index": "cleric-3",
               "type": "level",
-              "name": "Clérigo 3"
+              "name": "Cleric 3"
             }
           ],
           "spell": {
@@ -467,7 +467,7 @@
             {
               "index": "cleric-3",
               "type": "level",
-              "name": "Clérigo 3"
+              "name": "Cleric 3"
             }
           ],
           "spell": {
@@ -481,7 +481,7 @@
             {
               "index": "cleric-5",
               "type": "level",
-              "name": "Clérigo 5"
+              "name": "Cleric 5"
             }
           ],
           "spell": {
@@ -495,7 +495,7 @@
             {
               "index": "cleric-5",
               "type": "level",
-              "name": "Clérigo 5"
+              "name": "Cleric 5"
             }
           ],
           "spell": {
@@ -509,7 +509,7 @@
             {
               "index": "cleric-7",
               "type": "level",
-              "name": "Clérigo 7"
+              "name": "Cleric 7"
             }
           ],
           "spell": {
@@ -523,7 +523,7 @@
             {
               "index": "cleric-7",
               "type": "level",
-              "name": "Clérigo 7"
+              "name": "Cleric 7"
             }
           ],
           "spell": {
@@ -537,7 +537,7 @@
             {
               "index": "cleric-9",
               "type": "level",
-              "name": "Clérigo 9"
+              "name": "Cleric 9"
             }
           ],
           "spell": {
@@ -551,7 +551,7 @@
             {
               "index": "cleric-9",
               "type": "level",
-              "name": "Clérigo 9"
+              "name": "Cleric 9"
             }
           ],
           "spell": {

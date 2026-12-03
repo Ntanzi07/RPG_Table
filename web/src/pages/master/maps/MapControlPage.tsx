@@ -34,6 +34,7 @@ function MapControl({ m }: { m: MapDetail }) {
   const [view, setView] = useState<View | null>(null) // null = caber na tela
   const [aligning, setAligning] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [limitMove, setLimitMove] = useState(true) // arraste para no deslocamento (Alt solta)
   const tokenActions = useTokenActions(m.id)
   const selected = m.tokens.find((t) => t.id === selectedId) ?? null
   // névoa: ferramenta de retângulo + "prévia da mesa"
@@ -109,13 +110,14 @@ function MapControl({ m }: { m: MapDetail }) {
           {fogOn && <FogLayer fog={m.fog} grid={grid} width={m.width} height={m.height}
             mode={asTable ? 'table' : 'master'} preview={fogDrag && fogTool ? { rect: fogDrag, reveal: fogTool === 'reveal' } : null} />}
           <TokenLayer tokens={shownTokens} grid={grid} feetPerCell={s.feetPerCell} diagonal={s.diagonal}
-            editable={!fogTool} selectedId={selectedId} onSelect={(t) => setSelectedId(t.id)}
+            editable={!fogTool} limit={limitMove} selectedId={selectedId} onSelect={(t) => setSelectedId(t.id)}
             onMove={(t, to) => tokenActions.update.mutate({ id: t.id, patch: to })}
             onDragCell={(t, to) => active && sock.sendDrag(t.id, to)} />
         </MapStage>
 
         <aside className="editor-preview">
-          <TokenPanel mapId={m.id} tokens={m.tokens} selected={selected} onSelect={setSelectedId} place={place} />
+          <TokenPanel mapId={m.id} tokens={m.tokens} selected={selected} onSelect={setSelectedId} place={place}
+            limit={limitMove} onLimit={setLimitMove} />
           <FogPanel enabled={fogOn} revealedCells={revealed.size} tool={fogTool}
             onTool={(t) => { setFogTool(t); setAligning(false) }} asTable={asTable} onAsTable={setAsTable} action={fogAction} />
           <fieldset>

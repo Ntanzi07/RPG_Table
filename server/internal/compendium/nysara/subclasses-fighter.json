@@ -2,124 +2,124 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "guardiao-do-limiar",
+      "index": "threshold-guardian",
       "class": {
         "index": "fighter",
-        "name": "Guerreiro",
+        "name": "Fighter",
         "url": "/api/2014/classes/fighter"
       },
-      "name": "Guardião do Limiar",
-      "subclass_flavor": "Arquétipo Marcial",
+      "name": "Threshold Guardian",
+      "subclass_flavor": "Martial Archetype",
       "desc": [
-        "Soldados que juraram ficar na frente: entre o grupo e o perigo, entre o mundo e a Fenda. Ninguém passa por eles sem pagar."
+        "Soldiers who swore to stand in front: between the party and danger, between the world and the Rift. No one gets past them without paying."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Postura do Limiar",
-          "desc": "Como ação bônus, você assume a postura até o início do seu próximo turno: criaturas hostis a até 1,5 m de você têm desvantagem em ataques contra alvos que não sejam você. Quando você acerta um ataque de oportunidade, o deslocamento do alvo vira 0 até o fim do turno."
+          "name": "Threshold Stance",
+          "desc": "As a bonus action, you take up this stance until the start of your next turn: hostile creatures within 5 feet of you have disadvantage on attack rolls against targets other than you. When you hit with an opportunity attack, the target's speed becomes 0 until the end of the turn."
         },
         {
           "level": 7,
-          "name": "Olhos na Porta",
-          "desc": "Você tem vantagem nas jogadas de iniciativa."
+          "name": "Eyes on the Door",
+          "desc": "You have advantage on initiative rolls."
         },
         {
           "level": 10,
-          "name": "Sempre de Guarda",
-          "desc": "No início de cada um dos seus turnos, você ganha uma reação extra que só pode usar para ataques de oportunidade."
+          "name": "Always on Guard",
+          "desc": "At the start of each of your turns, you gain an extra reaction that you can use only for opportunity attacks."
         },
         {
           "level": 15,
-          "name": "Inabalável",
-          "desc": "Você tem vantagem em salvaguardas de Força e de Constituição."
+          "name": "Unshakable",
+          "desc": "You have advantage on Strength and Constitution saving throws."
         },
         {
           "level": 18,
-          "name": "Último de Pé",
-          "desc": "Quando você cairia a 0 pontos de vida e não morreria na hora, pode ficar com pontos de vida iguais ao seu nível de guerreiro. Uma vez por descanso longo."
+          "name": "Last One Standing",
+          "desc": "When you would drop to 0 hit points and not die outright, you can instead have hit points equal to your fighter level. Once per long rest."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "cacador-de-pactos",
+      "index": "pact-hunter",
       "class": {
         "index": "fighter",
-        "name": "Guerreiro",
+        "name": "Fighter",
         "url": "/api/2014/classes/fighter"
       },
-      "name": "Caçador de Pactos",
-      "subclass_flavor": "Arquétipo Marcial",
+      "name": "Pact Hunter",
+      "subclass_flavor": "Martial Archetype",
       "desc": [
-        "Mercenários que caçam quem fez pactos com os senhores de Nysara — e quem cobra esses pactos. Sabem achar o elo entre a vítima e o credor, e cortá-lo."
+        "Mercenaries who hunt those who made pacts with the lords of Nysara — and those who collect on those pacts. They know how to find the link between victim and creditor, and how to cut it."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Marca do Credor",
-          "desc": "Como ação bônus, você marca uma criatura que possa ver a até 18 m por 1 minuto. Uma vez por turno, quando a acerta com um ataque com arma, causa 1d8 de dano extra. Se ela cair a 0 pontos de vida, você pode mover a marca para outra criatura com uma ação bônus. Usos: seu bônus de proficiência por descanso longo."
+          "name": "Creditor's Mark",
+          "desc": "As a bonus action, you mark a creature you can see within 60 feet for 1 minute. Once per turn, when you hit it with a weapon attack, you deal an extra 1d8 damage. If it drops to 0 hit points, you can move the mark to another creature as a bonus action. Uses: your proficiency bonus per long rest."
         },
         {
           "level": 7,
-          "name": "Ler o Contrato",
-          "desc": "Você tem vantagem em salvaguardas contra ser enfeitiçado. Como ação, sabe se uma criatura que possa ver está enfeitiçada, possuída ou presa a um pacto."
+          "name": "Read the Contract",
+          "desc": "You have advantage on saving throws against being charmed. As an action, you learn whether a creature you can see is charmed, possessed, or bound by a pact."
         },
         {
           "level": 10,
-          "name": "Quebrar o Elo",
-          "desc": "Quando você acerta a criatura marcada e ela está concentrada numa magia, ela tem desvantagem na salvaguarda para manter a concentração."
+          "name": "Break the Link",
+          "desc": "When you hit the marked creature while it is concentrating on a spell, it has disadvantage on the saving throw to maintain concentration."
         },
         {
           "level": 15,
-          "name": "Cobrança Final",
-          "desc": "Seus ataques com arma contra a criatura marcada são acertos críticos com 19 ou 20 no d20."
+          "name": "Final Collection",
+          "desc": "Your weapon attacks against the marked creature score a critical hit on a roll of 19 or 20 on the d20."
         },
         {
           "level": 18,
-          "name": "Dívida Impagável",
-          "desc": "O dano extra da Marca do Credor sobe para 2d8. Quando a criatura marcada cai a 0 pontos de vida, você ganha pontos de vida temporários iguais ao seu nível de guerreiro."
+          "name": "Unpayable Debt",
+          "desc": "The extra damage of Creditor's Mark increases to 2d8. When the marked creature drops to 0 hit points, you gain temporary hit points equal to your fighter level."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "arauto-da-brasa",
+      "index": "ember-herald",
       "class": {
         "index": "fighter",
-        "name": "Guerreiro",
+        "name": "Fighter",
         "url": "/api/2014/classes/fighter"
       },
-      "name": "Arauto da Brasa",
-      "subclass_flavor": "Arquétipo Marcial",
+      "name": "Ember Herald",
+      "subclass_flavor": "Martial Archetype",
       "desc": [
-        "Guerreiros que aqueceram as armas nas forjas da borda de Nysara até o aço lembrar do fogo. A lâmina deles acende no meio da luta — e explode quando derruba alguém."
+        "Warriors who heated their weapons in the forges on the edge of Nysara until the steel remembered the fire. Their blade ignites in the middle of a fight — and bursts when it brings someone down."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Arma Incandescente",
-          "desc": "Como ação bônus, uma arma que você empunha fica em brasa por 1 minuto: emite luz plena em 3 m, conta como mágica e, no primeiro acerto em cada turno, causa 1d6 de dano de fogo extra. Usos: seu bônus de proficiência por descanso longo."
+          "name": "Glowing Weapon",
+          "desc": "As a bonus action, a weapon you are wielding turns red-hot for 1 minute: it sheds bright light in a 10-foot radius, counts as magical, and on the first hit each turn deals an extra 1d6 fire damage. Uses: your proficiency bonus per long rest."
         },
         {
           "level": 7,
-          "name": "Calor do Aço",
-          "desc": "Você tem resistência a dano de fogo. Enquanto sua arma está em brasa, uma criatura que acerte você com um ataque corpo a corpo sofre dano de fogo igual ao seu modificador de Constituição (mínimo 1)."
+          "name": "Heat of Steel",
+          "desc": "You have resistance to fire damage. While your weapon is red-hot, a creature that hits you with a melee attack takes fire damage equal to your Constitution modifier (minimum of 1)."
         },
         {
           "level": 10,
-          "name": "Rastro de Brasa",
-          "desc": "Quando você reduz uma criatura a 0 pontos de vida com a arma em brasa, ela explode: cada criatura à sua escolha a até 3 m dela faz uma salvaguarda de Destreza (CD 8 + proficiência + Força ou Destreza) ou sofre 2d6 de dano de fogo."
+          "name": "Ember Trail",
+          "desc": "When you reduce a creature to 0 hit points with your red-hot weapon, it bursts: each creature of your choice within 10 feet of it must succeed on a Dexterity saving throw (DC 8 + your proficiency bonus + your Strength or Dexterity modifier) or take 2d6 fire damage."
         },
         {
           "level": 15,
-          "name": "Chama que Não Apaga",
-          "desc": "Quando você rola iniciativa sem nenhum uso de Arma Incandescente, recupera um uso."
+          "name": "Flame That Won't Go Out",
+          "desc": "When you roll initiative and have no uses of Glowing Weapon left, you regain one use."
         },
         {
           "level": 18,
-          "name": "Avatar da Fornalha",
-          "desc": "Uma vez por descanso longo, como ação bônus, você vira fogo vivo por 1 minuto: o dano extra da Arma Incandescente sobe para 2d6, e cada criatura à sua escolha que comece o turno a até 3 m de você sofre 2d6 de dano de fogo."
+          "name": "Avatar of the Furnace",
+          "desc": "Once per long rest, as a bonus action, you become living fire for 1 minute: the extra damage of Glowing Weapon increases to 2d6, and each creature of your choice that starts its turn within 10 feet of you takes 2d6 fire damage."
         }
       ],
       "source": "nysara"

@@ -17,6 +17,9 @@ import (
 
 // Mundo da campanha (ADR 0023). Mesma regra da névoa: quem não é mestre só
 // recebe o que foi revelado — e o que é segredo nem "existe" (404, não 403).
+//
+// Toda rota aceita ?campaign=<id> (ADR 0029): a tela de campanhas abre o mundo
+// de qualquer campanha. Sem o parâmetro vale a campanha ativa.
 
 var worldKinds = map[string]bool{"place": true, "faction": true, "npc": true, "event": true, "lore": true}
 
@@ -33,6 +36,11 @@ type worldItem struct {
 	Summary  string `json:"summary"`
 	ImageURL string `json:"imageUrl,omitempty"`
 	ParentID string `json:"parentId,omitempty"`
+	Position int32  `json:"position"`
+	Period   string `json:"period,omitempty"` // "quando", na linha do tempo
+	// Links: slugs das entradas citadas com [[...]] que QUEM LÊ pode ver
+	// (só na lista; a linha do tempo mostra "quem e onde" de cada evento).
+	Links []string `json:"links,omitempty"`
 }
 
 type worldOut struct {
@@ -66,10 +74,42 @@ func uuidStr(u pgtype.UUID) string {
 	return ""
 }
 
-// GET /api/world?kind=&q=
+// worldCampaign lê ?campaign=; vazio = a campanha ativa. Campanha que não
+// existe = 404 (e a função já respondeu).
+func (s *Server) worldCampaign(w http.ResponseWriter, r *http.Request) (pgtype.UUID, bool) {
+	raw := r.URL.Query().Get("campaign")
+	if raw == "" {
+		c, err := s.queries.GetActiveCampaign(r.Context())
+		if err != nil {
+			internalError(w, err)
+			return pgtype.UUID{}, false
+		}
+		return c.ID, true
+	}
+	id, ok := parseUUID(raw)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "campanha inválida")
+		return id, false
+	}
+	if _, err := s.queries.GetCampaign(r.Context(), id); errors.Is(err, pgx.ErrNoRows) {
+		writeError(w, http.StatusNotFound, "campanha não encontrada")
+		return id, false
+	} else if err != nil {
+		internalError(w, err)
+		return id, false
+	}
+	return id, true
+}
+
+// GET /api/world?campaign=&kind=&q=
 func (s *Server) handleListWorld(w http.ResponseWriter, r *http.Request) {
+	cid, ok := s.worldCampaign(w, r)
+	if !ok {
+		return
+	}
 	q := r.URL.Query()
 	rows, err := s.queries.ListWorld(r.Context(), sqlc.ListWorldParams{
+		CampaignID:   cid,
 		OnlyRevealed: !currentUser(r).IsMaster,
 		Kind:         optText(q.Get("kind")),
 		Q:            optText(strings.TrimSpace(q.Get("q"))),
@@ -78,12 +118,28 @@ func (s *Server) handleListWorld(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
+	// Um link [[...]] vale pelo slug ou pelo título atual. A lista já vem
+	// filtrada, então um link para segredo simplesmente não resolve (não vaza).
+	target := map[string]string{}
+	for _, e := range rows {
+		target[e.Slug] = e.Slug
+		target[slugify(e.Title)] = e.Slug
+	}
 	out := make([]worldItem, 0, len(rows))
 	for _, e := range rows {
-		out = append(out, worldItem{
+		item := worldItem{
 			worldRef: worldRef{Slug: e.Slug, Title: e.Title, Kind: e.Kind, Revealed: e.Revealed},
 			ID:       e.ID.String(), Summary: e.Summary, ImageURL: imageURL(e.Image), ParentID: uuidStr(e.ParentID),
-		})
+			Position: e.Position, Period: e.Period,
+		}
+		seen := map[string]bool{}
+		for _, l := range e.Links {
+			if t, ok := target[l]; ok && t != e.Slug && !seen[t] {
+				seen[t] = true
+				item.Links = append(item.Links, t)
+			}
+		}
+		out = append(out, item)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -101,6 +157,7 @@ func (s *Server) handleGetWorld(w http.ResponseWriter, r *http.Request) {
 		worldItem: worldItem{
 			worldRef: worldRef{Slug: e.Slug, Title: e.Title, Kind: e.Kind, Revealed: e.Revealed},
 			ID:       e.ID.String(), Summary: e.Summary, ImageURL: imageURL(e.Image), ParentID: uuidStr(e.ParentID),
+			Position: e.Position, Period: e.Period,
 		},
 		Body: e.Body, Ancestors: []worldRef{}, Children: []worldItem{}, Backlinks: []worldRef{},
 	}
@@ -125,11 +182,12 @@ func (s *Server) handleGetWorld(w http.ResponseWriter, r *http.Request) {
 		out.Children = append(out.Children, worldItem{
 			worldRef: worldRef{Slug: c.Slug, Title: c.Title, Kind: c.Kind, Revealed: c.Revealed},
 			ID:       c.ID.String(), Summary: c.Summary, ImageURL: imageURL(c.Image),
+			Position: c.Position, Period: c.Period,
 		})
 	}
 
 	back, err := s.queries.WorldBacklinks(ctx, sqlc.WorldBacklinksParams{
-		Keys: []string{e.Slug, slugify(e.Title)}, Self: e.ID, OnlyRevealed: !master,
+		CampaignID: e.CampaignID, Keys: []string{e.Slug, slugify(e.Title)}, Self: e.ID, OnlyRevealed: !master,
 	})
 	if err != nil {
 		internalError(w, err)
@@ -157,13 +215,19 @@ type worldIn struct {
 	MonsterSlug   string `json:"monsterSlug"`
 	MonsterSource string `json:"monsterSource"`
 	Revealed      bool   `json:"revealed"`
+	Period        string `json:"period"`
 }
 
 // validateWorld converte e confere a entrada. self = id da entrada sendo editada
-// (inválido na criação). Devolve a mensagem de erro para o usuário, se houver.
-func (s *Server) validateWorld(r *http.Request, in *worldIn, self pgtype.UUID) (p sqlc.CreateWorldEntryParams, msg string, err error) {
+// (inválido na criação); cid = a campanha dela (pai e mapa têm de ser da mesma).
+// Devolve a mensagem de erro para o usuário, se houver.
+func (s *Server) validateWorld(r *http.Request, in *worldIn, self, cid pgtype.UUID) (p sqlc.CreateWorldEntryParams, msg string, err error) {
 	ctx := r.Context()
 	in.Title = strings.TrimSpace(in.Title)
+	in.Period = strings.TrimSpace(in.Period)
+	if utf8.RuneCountInString(in.Period) > 80 {
+		return p, "o \"quando\" pode ter até 80 letras", nil
+	}
 	if !worldKinds[in.Kind] {
 		return p, "tipo inválido", nil
 	}
@@ -176,6 +240,7 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self pgtype.UUID) (
 	p = sqlc.CreateWorldEntryParams{
 		Kind: in.Kind, Title: in.Title, Summary: strings.TrimSpace(in.Summary), Body: in.Body,
 		MasterNotes: in.MasterNotes, Revealed: in.Revealed, Links: extractLinks(in.Body),
+		Period: in.Period, CampaignID: cid,
 	}
 
 	if in.ParentID != "" {
@@ -196,8 +261,8 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self pgtype.UUID) (
 				return p, "isso criaria um ciclo: o novo \"dentro de\" já está dentro desta entrada", nil
 			}
 		}
-		if _, err := s.queries.GetWorldEntryByID(ctx, pid); errors.Is(err, pgx.ErrNoRows) {
-			return p, "\"dentro de\" não encontrado", nil
+		if parent, err := s.queries.GetWorldEntryByID(ctx, pid); errors.Is(err, pgx.ErrNoRows) || (err == nil && parent.CampaignID != cid) {
+			return p, "\"dentro de\" não encontrado nesta campanha", nil
 		} else if err != nil {
 			return p, "", err
 		}
@@ -208,8 +273,8 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self pgtype.UUID) (
 		if !ok {
 			return p, "mapa inválido", nil
 		}
-		if _, err := s.queries.GetMap(ctx, mid); errors.Is(err, pgx.ErrNoRows) {
-			return p, "mapa não encontrado", nil
+		if m, err := s.queries.GetMap(ctx, mid); errors.Is(err, pgx.ErrNoRows) || (err == nil && m.CampaignID != cid) {
+			return p, "mapa não encontrado nesta campanha", nil
 		} else if err != nil {
 			return p, "", err
 		}
@@ -228,11 +293,15 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self pgtype.UUID) (
 
 // POST /api/world
 func (s *Server) handleCreateWorld(w http.ResponseWriter, r *http.Request) {
+	cid, ok := s.worldCampaign(w, r)
+	if !ok {
+		return
+	}
 	var in worldIn
 	if !readJSON(w, r, &in) {
 		return
 	}
-	p, msg, err := s.validateWorld(r, &in, pgtype.UUID{})
+	p, msg, err := s.validateWorld(r, &in, pgtype.UUID{}, cid)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -244,7 +313,7 @@ func (s *Server) handleCreateWorld(w http.ResponseWriter, r *http.Request) {
 	base := slugify(in.Title)
 	p.Slug = base
 	for i := 2; ; i++ {
-		exists, err := s.queries.WorldSlugExists(r.Context(), p.Slug)
+		exists, err := s.queries.WorldSlugExists(r.Context(), sqlc.WorldSlugExistsParams{Slug: p.Slug, CampaignID: cid})
 		if err != nil {
 			internalError(w, err)
 			return
@@ -272,7 +341,7 @@ func (s *Server) handleUpdateWorld(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in) {
 		return
 	}
-	p, msg, err := s.validateWorld(r, &in, e.ID)
+	p, msg, err := s.validateWorld(r, &in, e.ID, e.CampaignID)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -280,10 +349,10 @@ func (s *Server) handleUpdateWorld(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
-	_, err = s.queries.UpdateWorldEntry(r.Context(), sqlc.UpdateWorldEntryParams{
+	err = s.queries.UpdateWorldEntry(r.Context(), sqlc.UpdateWorldEntryParams{
 		ID: e.ID, Kind: p.Kind, Title: p.Title, Summary: p.Summary, Body: p.Body, MasterNotes: p.MasterNotes,
 		ParentID: p.ParentID, MapID: p.MapID, MonsterSlug: p.MonsterSlug, MonsterSource: p.MonsterSource,
-		Revealed: p.Revealed, Links: p.Links,
+		Revealed: p.Revealed, Links: p.Links, Period: p.Period,
 	})
 	if err != nil {
 		internalError(w, err)
@@ -294,13 +363,17 @@ func (s *Server) handleUpdateWorld(w http.ResponseWriter, r *http.Request) {
 
 // PATCH /api/world/{slug} {"revealed": bool} — o botão rápido "revelar".
 func (s *Server) handleRevealWorld(w http.ResponseWriter, r *http.Request) {
+	cid, ok := s.worldCampaign(w, r)
+	if !ok {
+		return
+	}
 	var in struct {
 		Revealed bool `json:"revealed"`
 	}
 	if !readJSON(w, r, &in) {
 		return
 	}
-	n, err := s.queries.SetWorldRevealed(r.Context(), sqlc.SetWorldRevealedParams{Slug: r.PathValue("slug"), Revealed: in.Revealed})
+	n, err := s.queries.SetWorldRevealed(r.Context(), sqlc.SetWorldRevealedParams{Slug: r.PathValue("slug"), Revealed: in.Revealed, CampaignID: cid})
 	if err != nil {
 		internalError(w, err)
 		return
@@ -313,7 +386,11 @@ func (s *Server) handleRevealWorld(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteWorld(w http.ResponseWriter, r *http.Request) {
-	img, err := s.queries.DeleteWorldEntry(r.Context(), r.PathValue("slug"))
+	cid, ok := s.worldCampaign(w, r)
+	if !ok {
+		return
+	}
+	img, err := s.queries.DeleteWorldEntry(r.Context(), sqlc.DeleteWorldEntryParams{Slug: r.PathValue("slug"), CampaignID: cid})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "entrada não encontrada")
 		return
@@ -363,7 +440,11 @@ func (s *Server) handleWorldImage(w http.ResponseWriter, r *http.Request) {
 // loadWorld busca pelo slug. Para quem não é mestre, entrada secreta = 404:
 // a resposta é IGUAL à de uma entrada que não existe (não vaza que existe).
 func (s *Server) loadWorld(w http.ResponseWriter, r *http.Request) (sqlc.WorldEntry, bool) {
-	e, err := s.queries.GetWorldEntry(r.Context(), r.PathValue("slug"))
+	cid, ok := s.worldCampaign(w, r)
+	if !ok {
+		return sqlc.WorldEntry{}, false
+	}
+	e, err := s.queries.GetWorldEntry(r.Context(), sqlc.GetWorldEntryParams{Slug: r.PathValue("slug"), CampaignID: cid})
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && !e.Revealed && !currentUser(r).IsMaster) {
 		writeError(w, http.StatusNotFound, "entrada não encontrada")
 		return e, false
@@ -372,6 +453,59 @@ func (s *Server) loadWorld(w http.ResponseWriter, r *http.Request) (sqlc.WorldEn
 		return e, false
 	}
 	return e, true
+}
+
+// POST /api/world/{slug}/move {"dir": -1|1} — sobe ou desce a entrada entre os
+// irmãos (mesmo tipo, mesmo "dentro de"): é a ordem da linha do tempo.
+// Renumera todos os irmãos 1..n na mesma transação, então buracos e empates
+// (entradas antigas com a mesma posição) se resolvem sozinhos.
+func (s *Server) handleMoveWorld(w http.ResponseWriter, r *http.Request) {
+	e, ok := s.loadWorld(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		Dir int `json:"dir"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if in.Dir != -1 && in.Dir != 1 {
+		writeError(w, http.StatusBadRequest, "dir precisa ser -1 (subir) ou 1 (descer)")
+		return
+	}
+	err := s.inTx(r.Context(), func(q *sqlc.Queries) error {
+		ids, err := q.WorldSiblings(r.Context(), sqlc.WorldSiblingsParams{CampaignID: e.CampaignID, Kind: e.Kind, ParentID: e.ParentID})
+		if err != nil {
+			return err
+		}
+		ids = moveID(ids, e.ID, in.Dir)
+		for i, id := range ids {
+			if err := q.SetWorldPosition(r.Context(), sqlc.SetWorldPositionParams{ID: id, Position: int32(i + 1)}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// moveID troca o item de lugar com o vizinho (dir -1 = antes, 1 = depois).
+// Nas pontas não faz nada.
+func moveID(ids []pgtype.UUID, id pgtype.UUID, dir int) []pgtype.UUID {
+	for i := range ids {
+		if ids[i] == id {
+			if j := i + dir; j >= 0 && j < len(ids) {
+				ids[i], ids[j] = ids[j], ids[i]
+			}
+			break
+		}
+	}
+	return ids
 }
 
 // [[Cidadela de Vorn]] ou [[cidadela-de-vorn|a cidadela]] → "cidadela-de-vorn"

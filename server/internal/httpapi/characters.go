@@ -49,6 +49,8 @@ type characterPublic struct {
 	Story        string             `json:"story,omitempty"`
 	Appearance   string             `json:"appearance,omitempty"`
 	CanEdit      bool               `json:"canEdit"`
+	CampaignID   pgtype.UUID        `json:"campaignId"` // null = fora de campanha (ADR 0028)
+	CampaignName string             `json:"campaignName"`
 }
 
 // characterFull: dono e mestre veem tudo, mais o que o motor calculou.
@@ -59,6 +61,7 @@ type characterFull struct {
 	characterPublic
 	Sheet    characterInput `json:"sheet"`
 	Computed rules.Computed `json:"computed"`
+	Session  rules.Session  `json:"session"` // painel de sessão (PV ficam em sheet)
 }
 
 func (s *Server) canEdit(u User, owner pgtype.UUID) bool {
@@ -78,8 +81,10 @@ func (s *Server) handleListCharacters(w http.ResponseWriter, r *http.Request) {
 	for _, c := range rows {
 		var classes []rules.ClassLevel
 		_ = json.Unmarshal(c.Classes, &classes)
-		out = append(out, s.publicView(c.ID, c.OwnerID, c.OwnerName, c.Name, c.Photo.String,
-			c.Race, c.Subrace, c.Background, classes, s.canEdit(me, c.OwnerID)))
+		pub := s.publicView(c.ID, c.OwnerID, c.OwnerName, c.Name, c.Photo.String,
+			c.Race, c.Subrace, c.Background, classes, s.canEdit(me, c.OwnerID))
+		pub.CampaignID, pub.CampaignName = c.CampaignID, c.CampaignName
+		out = append(out, pub)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -93,12 +98,13 @@ func (s *Server) handleGetCharacter(w http.ResponseWriter, r *http.Request) {
 	me := currentUser(r)
 	pub := s.publicView(c.ID, c.OwnerID, c.OwnerName, c.Name, c.Photo.String,
 		c.Race, c.Subrace, c.Background, in.Classes, s.canEdit(me, c.OwnerID))
+	pub.CampaignID, pub.CampaignName = c.CampaignID, c.CampaignName
 	if !pub.CanEdit {
 		pub.Story, pub.Appearance = c.Story, c.Appearance
 		writeJSON(w, http.StatusOK, pub)
 		return
 	}
-	writeJSON(w, http.StatusOK, characterFull{pub, in, s.catalog.Compute(in.Sheet)})
+	writeJSON(w, http.StatusOK, characterFull{pub, in, s.catalog.Compute(in.Sheet), parseSession(c.Session)})
 }
 
 func (s *Server) handleCreateCharacter(w http.ResponseWriter, r *http.Request) {
@@ -138,11 +144,15 @@ func (s *Server) handleUpdateCharacter(w http.ResponseWriter, r *http.Request) {
 	}
 	p := toParams(in)
 	p.ID = c.ID
+	// PV atuais/temporários são da sessão (PATCH …/session, subir de nível): o PUT da ficha
+	// inteira mantém os do banco, para um rascunho aberto há tempo não desfazer o dano do mestre.
+	p.HpCurrent, p.HpTemp = c.HpCurrent, c.HpTemp
 	if _, err := s.queries.UpdateCharacter(r.Context(), p); err != nil {
 		internalError(w, err)
 		return
 	}
 	s.publishTable(r.Context()) // nome/foto do token na mesa acompanham a ficha
+	s.publishHero(c.ID)         // tela de jogo e fichas abertas
 	writeJSON(w, http.StatusOK, map[string]any{"computed": s.catalog.Compute(in.Sheet)})
 }
 
@@ -330,6 +340,18 @@ func normalizeChoices(c *rules.Choices) {
 func (s *Server) handleBuilderOptions(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	writeJSON(w, http.StatusOK, s.catalog.BuilderOptions(q.Get("race"), q.Get("subrace"), q.Get("class"), q.Get("background")))
+}
+
+// GET /api/builder/progression?class=&subclass=
+// Tabela nível 1–20 da classe (e da subclasse, se vier) — ver rules/progression.go.
+func (s *Server) handleBuilderProgression(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	p, ok := s.catalog.Progression(q.Get("class"), q.Get("subclass"))
+	if !ok {
+		writeError(w, http.StatusNotFound, "classe não encontrada")
+		return
+	}
+	writeJSON(w, http.StatusOK, p)
 }
 
 func toParams(in characterInput) sqlc.UpdateCharacterParams {

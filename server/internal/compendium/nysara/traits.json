@@ -2,397 +2,201 @@
   "kind": "traits",
   "entries": [
     {
-      "index": "forjado-na-cinza",
+      "index": "stoneborn-armor-training",
       "races": [],
       "subraces": [
         {
-          "index": "anao-das-forjas-cinzentas",
-          "name": "Anão das Forjas Cinzentas",
-          "url": "/api/2014/subraces/anao-das-forjas-cinzentas"
+          "index": "stoneborn-dwarf",
+          "name": "Stoneborn Dwarf",
+          "url": "/api/2014/subraces/stoneborn-dwarf"
         }
       ],
-      "name": "Forjado na Cinza",
+      "name": "Stoneborn Armor Training",
       "desc": [
-        "Você tem resistência a dano de fogo."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "mao-de-ferreiro",
-      "races": [],
-      "subraces": [
-        {
-          "index": "anao-das-forjas-cinzentas",
-          "name": "Anão das Forjas Cinzentas",
-          "url": "/api/2014/subraces/anao-das-forjas-cinzentas"
-        }
-      ],
-      "name": "Mão de Ferreiro",
-      "desc": [
-        "Você tem proficiência com ferramentas de ferreiro. Quando faz um teste de Inteligência (História) sobre a origem de uma arma ou armadura de metal, adiciona o dobro do seu bônus de proficiência."
+        "You have proficiency with light and medium armor."
       ],
       "proficiencies": [
         {
-          "index": "smiths-tools",
-          "name": "Smith's Tools",
-          "url": "/api/2014/proficiencies/smiths-tools"
+          "index": "light-armor",
+          "name": "Light Armor",
+          "url": "/api/2014/proficiencies/light-armor"
+        },
+        {
+          "index": "medium-armor",
+          "name": "Medium Armor",
+          "url": "/api/2014/proficiencies/medium-armor"
         }
-      ]
+      ],
+      "source": "nysara"
     },
     {
-      "index": "pes-de-raiz",
+      "index": "swift-stride",
       "races": [],
       "subraces": [
         {
-          "index": "anao-da-fenda-profunda",
-          "name": "Anão da Fenda Profunda",
-          "url": "/api/2014/subraces/anao-da-fenda-profunda"
+          "index": "sylvan-elf",
+          "name": "Sylvan Elf",
+          "url": "/api/2014/subraces/sylvan-elf"
         }
       ],
-      "name": "Pés de Raiz",
+      "name": "Swift Stride",
       "desc": [
-        "Você tem vantagem em salvaguardas e testes para não ser empurrado, derrubado ou teletransportado contra a sua vontade."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "sentido-de-fenda",
-      "races": [],
-      "subraces": [
-        {
-          "index": "anao-da-fenda-profunda",
-          "name": "Anão da Fenda Profunda",
-          "url": "/api/2014/subraces/anao-da-fenda-profunda"
-        }
-      ],
-      "name": "Sentido de Fenda",
-      "desc": [
-        "Você sente a direção de qualquer portal, fenda ou magia de teletransporte ativa a até 18 m, mesmo através de paredes de pedra."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "visao-das-estrelas-mortas",
-      "races": [],
-      "subraces": [
-        {
-          "index": "elfo-estelar",
-          "name": "Elfo Estelar",
-          "url": "/api/2014/subraces/elfo-estelar"
-        }
-      ],
-      "name": "Visão das Estrelas Mortas",
-      "desc": [
-        "Sua visão no escuro alcança 36 m em vez de 18 m."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "luz-guardada",
-      "races": [],
-      "subraces": [
-        {
-          "index": "elfo-estelar",
-          "name": "Elfo Estelar",
-          "url": "/api/2014/subraces/elfo-estelar"
-        }
-      ],
-      "name": "Luz Guardada",
-      "desc": [
-        "Você conhece o truque Luz. Sabedoria é o seu atributo de conjuração para ele."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "passo-de-cinza",
-      "races": [],
-      "subraces": [
-        {
-          "index": "elfo-das-cinzas",
-          "name": "Elfo das Cinzas",
-          "url": "/api/2014/subraces/elfo-das-cinzas"
-        }
-      ],
-      "name": "Passo de Cinza",
-      "desc": [
-        "Uma vez por descanso longo, como ação bônus, você se desfaz em cinza e se teletransporta até 4,5 m para um espaço desocupado que possa ver."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "sola-calejada",
-      "races": [],
-      "subraces": [
-        {
-          "index": "halfling-pes-de-brasa",
-          "name": "Halfling Pés-de-Brasa",
-          "url": "/api/2014/subraces/halfling-pes-de-brasa"
-        }
-      ],
-      "name": "Sola Calejada",
-      "desc": [
-        "Você tem resistência a dano de fogo. Cinzas quentes, brasas e chamas baixas no chão não contam como terreno difícil para você."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "sorte-torta",
-      "races": [],
-      "subraces": [
-        {
-          "index": "halfling-errante-da-fenda",
-          "name": "Halfling Errante da Fenda",
-          "url": "/api/2014/subraces/halfling-errante-da-fenda"
-        }
-      ],
-      "name": "Sorte Torta",
-      "desc": [
-        "Quando um aliado que você possa ver a até 9 m rola 1 no d20 de um ataque, teste de atributo ou salvaguarda, você pode usar sua reação para deixá-lo rolar de novo (ele usa o novo resultado). Depois de usar, só pode de novo após um descanso curto ou longo."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "lente-de-fenda",
-      "races": [],
-      "subraces": [
-        {
-          "index": "gnomo-vidreiro",
-          "name": "Gnomo Vidreiro",
-          "url": "/api/2014/subraces/gnomo-vidreiro"
-        }
-      ],
-      "name": "Lente de Fenda",
-      "desc": [
-        "Você tem proficiência com ferramentas de vidreiro. Com 1 minuto examinando um objeto através de uma lente, você descobre se ele é mágico e, se for, de qual escola de magia."
-      ],
-      "proficiencies": [
-        {
-          "index": "glassblowers-tools",
-          "name": "Glassblower's Tools",
-          "url": "/api/2014/proficiencies/glassblowers-tools"
-        }
-      ]
-    },
-    {
-      "index": "eco-brincalhao",
-      "races": [],
-      "subraces": [
-        {
-          "index": "gnomo-ecoante",
-          "name": "Gnomo Ecoante",
-          "url": "/api/2014/subraces/gnomo-ecoante"
-        }
-      ],
-      "name": "Eco Brincalhão",
-      "desc": [
-        "Você conhece o truque Ilusão Menor. Inteligência é o seu atributo de conjuração para ele. Além disso, consegue imitar com perfeição qualquer som ou voz que tenha ouvido por pelo menos 1 minuto; quem ouve pode perceber com um teste de Sabedoria (Intuição) contra o seu teste de Carisma (Enganação)."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "sopro-fumegante",
-      "races": [],
-      "subraces": [
-        {
-          "index": "draconato-escama-de-cinza",
-          "name": "Draconato Escama-de-Cinza",
-          "url": "/api/2014/subraces/draconato-escama-de-cinza"
-        }
-      ],
-      "name": "Sopro Fumegante",
-      "desc": [
-        "Quando você usa sua Arma de Sopro, a área atingida fica levemente obscurecida por fumaça até o fim do seu próximo turno."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "escamas-de-ceu-morto",
-      "races": [],
-      "subraces": [
-        {
-          "index": "draconato-estelar",
-          "name": "Draconato Estelar",
-          "url": "/api/2014/subraces/draconato-estelar"
-        }
-      ],
-      "name": "Escamas de Céu Morto",
-      "desc": [
-        "Você tem visão no escuro: enxerga até 18 m na penumbra como se fosse luz plena e no escuro como se fosse penumbra (só em tons de cinza)."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "duas-margens",
-      "races": [],
-      "subraces": [
-        {
-          "index": "meio-elfo-da-fronteira",
-          "name": "Meio-Elfo da Fronteira",
-          "url": "/api/2014/subraces/meio-elfo-da-fronteira"
-        }
-      ],
-      "name": "Duas Margens",
-      "desc": [
-        "Você tem proficiência com ferramentas de cartógrafo e sabe sempre em que direção fica a Fenda mais próxima quando está no mesmo plano que ela."
-      ],
-      "proficiencies": [
-        {
-          "index": "cartographers-tools",
-          "name": "Cartographer's Tools",
-          "url": "/api/2014/proficiencies/cartographers-tools"
-        }
-      ]
-    },
-    {
-      "index": "sangue-quieto",
-      "races": [],
-      "subraces": [
-        {
-          "index": "meio-elfo-cinzento",
-          "name": "Meio-Elfo Cinzento",
-          "url": "/api/2014/subraces/meio-elfo-cinzento"
-        }
-      ],
-      "name": "Sangue Quieto",
-      "desc": [
-        "Você tem vantagem em salvaguardas contra ser amedrontado."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "pulso-livre",
-      "races": [],
-      "subraces": [
-        {
-          "index": "meio-orc-quebra-correntes",
-          "name": "Meio-Orc Quebra-Correntes",
-          "url": "/api/2014/subraces/meio-orc-quebra-correntes"
-        }
-      ],
-      "name": "Pulso Livre",
-      "desc": [
-        "Você tem vantagem em testes para escapar de ser agarrado e de amarras, algemas e correntes."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "brasa-teimosa",
-      "races": [],
-      "subraces": [
-        {
-          "index": "meio-orc-sangue-de-brasa",
-          "name": "Meio-Orc Sangue-de-Brasa",
-          "url": "/api/2014/subraces/meio-orc-sangue-de-brasa"
-        }
-      ],
-      "name": "Brasa Teimosa",
-      "desc": [
-        "Quando você usa Resistência Implacável, cada criatura à sua escolha a até 1,5 m sofre dano de fogo igual ao seu bônus de proficiência."
-      ],
-      "proficiencies": []
-    },
-    {
-      "index": "marca-da-fenda",
-      "races": [],
-      "subraces": [
-        {
-          "index": "humano-nascido-na-fenda",
-          "name": "Humano Nascido na Fenda",
-          "url": "/api/2014/subraces/humano-nascido-na-fenda"
-        }
-      ],
-      "name": "Marca da Fenda",
-      "desc": [
-        "Você ganha proficiência em uma perícia à sua escolha entre Arcanismo, Intuição e Percepção."
+        "Your base walking speed increases to 35 feet."
       ],
       "proficiencies": [],
-      "proficiency_choices": {
-        "choose": 1,
-        "type": "proficiencies",
-        "from": {
-          "option_set_type": "options_array",
-          "options": [
-            {
-              "option_type": "reference",
-              "item": {
-                "index": "skill-arcana",
-                "name": "Skill: Arcana",
-                "url": "/api/2014/proficiencies/skill-arcana"
-              }
-            },
-            {
-              "option_type": "reference",
-              "item": {
-                "index": "skill-insight",
-                "name": "Skill: Insight",
-                "url": "/api/2014/proficiencies/skill-insight"
-              }
-            },
-            {
-              "option_type": "reference",
-              "item": {
-                "index": "skill-perception",
-                "name": "Skill: Perception",
-                "url": "/api/2014/proficiencies/skill-perception"
-              }
-            }
-          ]
-        }
-      }
+      "source": "nysara"
     },
     {
-      "index": "folego-de-cinza",
+      "index": "wild-veil",
       "races": [],
       "subraces": [
         {
-          "index": "humano-das-cidades-de-cinza",
-          "name": "Humano das Cidades de Cinza",
-          "url": "/api/2014/subraces/humano-das-cidades-de-cinza"
+          "index": "sylvan-elf",
+          "name": "Sylvan Elf",
+          "url": "/api/2014/subraces/sylvan-elf"
         }
       ],
-      "name": "Fôlego de Cinza",
+      "name": "Wild Veil",
       "desc": [
-        "Você tem proficiência em Sobrevivência e vantagem em salvaguardas contra fumaça, gases e venenos inalados."
+        "You can attempt to hide even when you are only lightly obscured by foliage, heavy rain, falling snow, mist, and other natural phenomena."
+      ],
+      "proficiencies": [],
+      "source": "nysara"
+    },
+    {
+      "index": "deep-darkvision",
+      "races": [],
+      "subraces": [
+        {
+          "index": "shadow-elf",
+          "name": "Shadow Elf",
+          "url": "/api/2014/subraces/shadow-elf"
+        }
+      ],
+      "name": "Deep Darkvision",
+      "desc": [
+        "Your darkvision has a radius of 120 feet instead of 60 feet."
+      ],
+      "proficiencies": [],
+      "source": "nysara"
+    },
+    {
+      "index": "light-sensitivity",
+      "races": [],
+      "subraces": [
+        {
+          "index": "shadow-elf",
+          "name": "Shadow Elf",
+          "url": "/api/2014/subraces/shadow-elf"
+        }
+      ],
+      "name": "Light Sensitivity",
+      "desc": [
+        "You have disadvantage on attack rolls and on Wisdom (Perception) checks that rely on sight when you, the target of your attack, or whatever you are trying to perceive is in direct sunlight."
+      ],
+      "proficiencies": [],
+      "source": "nysara"
+    },
+    {
+      "index": "shadow-magic",
+      "races": [],
+      "subraces": [
+        {
+          "index": "shadow-elf",
+          "name": "Shadow Elf",
+          "url": "/api/2014/subraces/shadow-elf"
+        }
+      ],
+      "name": "Shadow Magic",
+      "desc": [
+        "You know the dancing lights cantrip. At 3rd level, you can cast faerie fire once per long rest; at 5th level, you can also cast darkness once per long rest. Charisma is your spellcasting ability for these spells."
+      ],
+      "proficiencies": [],
+      "source": "nysara"
+    },
+    {
+      "index": "shadow-elf-weapon-training",
+      "races": [],
+      "subraces": [
+        {
+          "index": "shadow-elf",
+          "name": "Shadow Elf",
+          "url": "/api/2014/subraces/shadow-elf"
+        }
+      ],
+      "name": "Shadow Elf Weapon Training",
+      "desc": [
+        "You have proficiency with rapiers, shortswords, and hand crossbows."
       ],
       "proficiencies": [
         {
-          "index": "skill-survival",
-          "name": "Skill: Survival",
-          "url": "/api/2014/proficiencies/skill-survival"
+          "index": "rapiers",
+          "name": "Rapiers",
+          "url": "/api/2014/proficiencies/rapiers"
+        },
+        {
+          "index": "shortswords",
+          "name": "Shortswords",
+          "url": "/api/2014/proficiencies/shortswords"
+        },
+        {
+          "index": "hand-crossbows",
+          "name": "Hand crossbows",
+          "url": "/api/2014/proficiencies/hand-crossbows"
         }
-      ]
+      ],
+      "source": "nysara"
     },
     {
-      "index": "olhar-entre-planos",
+      "index": "hardy-constitution",
       "races": [],
       "subraces": [
         {
-          "index": "tiferino-da-fenda",
-          "name": "Tiferino da Fenda",
-          "url": "/api/2014/subraces/tiferino-da-fenda"
+          "index": "sturdyfoot-halfling",
+          "name": "Sturdyfoot Halfling",
+          "url": "/api/2014/subraces/sturdyfoot-halfling"
         }
       ],
-      "name": "Olhar Entre Planos",
+      "name": "Hardy Constitution",
       "desc": [
-        "Como ação, você sabe se uma criatura que possa ver a até 9 m é um corruptor, celestial, aberração, fada ou elemental, ou se veio de outro plano. Usos: seu bônus de proficiência por descanso longo."
+        "You have advantage on saving throws against poison, and you have resistance against poison damage."
       ],
-      "proficiencies": []
+      "proficiencies": [],
+      "source": "nysara"
     },
     {
-      "index": "fogo-que-nao-aquece",
+      "index": "born-illusionist",
       "races": [],
       "subraces": [
         {
-          "index": "tiferino-de-cinza-fria",
-          "name": "Tiferino de Cinza Fria",
-          "url": "/api/2014/subraces/tiferino-de-cinza-fria"
+          "index": "woodland-gnome",
+          "name": "Woodland Gnome",
+          "url": "/api/2014/subraces/woodland-gnome"
         }
       ],
-      "name": "Fogo que Não Aquece",
+      "name": "Born Illusionist",
       "desc": [
-        "Quando conjura magias do seu Legado Infernal, pode trocar o dano de fogo por dano de frio. Você não sofre os efeitos de frio extremo do ambiente."
+        "You know the minor illusion cantrip. Intelligence is your spellcasting ability for it."
       ],
-      "proficiencies": []
+      "proficiencies": [],
+      "source": "nysara"
+    },
+    {
+      "index": "small-friends",
+      "races": [],
+      "subraces": [
+        {
+          "index": "woodland-gnome",
+          "name": "Woodland Gnome",
+          "url": "/api/2014/subraces/woodland-gnome"
+        }
+      ],
+      "name": "Small Friends",
+      "desc": [
+        "Through sounds and gestures, you can communicate simple ideas with Small or smaller beasts."
+      ],
+      "proficiencies": [],
+      "source": "nysara"
     }
   ]
 }

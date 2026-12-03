@@ -2,42 +2,42 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "juramento-da-chama-fria",
+      "index": "oath-of-the-cold-flame",
       "class": {
         "index": "paladin",
-        "name": "Paladino",
+        "name": "Paladin",
         "url": "/api/2014/classes/paladin"
       },
-      "name": "Juramento da Chama Fria",
-      "subclass_flavor": "Juramento Sagrado",
+      "name": "Oath of the Cold Flame",
+      "subclass_flavor": "Sacred Oath",
       "desc": [
-        "Paladinos que juraram manter a cabeça fria diante do calor de Nysara: nem a raiva, nem o medo, nem as promessas dos senhores da Fenda os desviam. Preceitos: mantenha a calma; não negocie com o mal; vigie sempre."
+        "Paladins who swore to keep a cool head before the heat of Nysara: neither rage, nor fear, nor the promises of the lords of the Rift turn them aside. Tenets: keep calm; don't bargain with evil; always keep watch."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Canalizar Divindade: Silêncio Gelado",
-          "desc": "Como ação, cada criatura à sua escolha a até 9 m faz uma salvaguarda de Constituição ou fica com deslocamento 0 até o fim do seu próximo turno, coberta de gelo."
+          "name": "Channel Divinity: Frozen Silence",
+          "desc": "As an action, each creature of your choice within 30 feet must succeed on a Constitution saving throw or have its speed reduced to 0 until the end of your next turn, covered in ice."
         },
         {
           "level": 3,
-          "name": "Canalizar Divindade: Vigília",
-          "desc": "Como ação, por 10 minutos, você e os aliados a até 9 m não podem ser surpreendidos e têm vantagem em salvaguardas contra ser enfeitiçados."
+          "name": "Channel Divinity: Vigil",
+          "desc": "As an action, for 10 minutes, you and allies within 30 feet can't be surprised and have advantage on saving throws against being charmed."
         },
         {
           "level": 7,
-          "name": "Aura de Frescor",
-          "desc": "Você e os aliados a até 3 m de você têm resistência a dano de fogo enquanto você estiver consciente. No 18º nível, o alcance sobe para 9 m."
+          "name": "Aura of Coolness",
+          "desc": "You and allies within 10 feet of you have resistance to fire damage while you are conscious. At 18th level, the range increases to 30 feet."
         },
         {
           "level": 15,
-          "name": "Impassível",
-          "desc": "Você não pode ser enfeitiçado. Quando passa numa salvaguarda de Sabedoria contra o efeito de uma criatura que possa ver, pode usar a sua reação para fazer um ataque com arma contra ela, se estiver ao alcance."
+          "name": "Impassive",
+          "desc": "You can't be charmed. When you succeed on a Wisdom saving throw against an effect from a creature you can see, you can use your reaction to make a weapon attack against it, if it is within reach."
         },
         {
           "level": 20,
-          "name": "Inverno Sagrado",
-          "desc": "Uma vez por descanso longo, como ação, você vira uma tempestade de inverno por 1 minuto: tem resistência a todo dano, exceto psíquico; seus ataques com arma causam 1d8 de dano de frio extra; e cada criatura hostil que comece o turno a até 9 m de você sofre 10 de dano de frio e tem o deslocamento reduzido à metade."
+          "name": "Sacred Winter",
+          "desc": "Once per long rest, as an action, you become a winter storm for 1 minute: you have resistance to all damage except psychic; your weapon attacks deal an extra 1d8 cold damage; and each hostile creature that starts its turn within 30 feet of you takes 10 cold damage and has its speed halved."
         }
       ],
       "source": "nysara",
@@ -47,7 +47,7 @@
             {
               "index": "paladin-3",
               "type": "level",
-              "name": "Paladino 3"
+              "name": "Paladin 3"
             }
           ],
           "spell": {
@@ -61,7 +61,7 @@
             {
               "index": "paladin-3",
               "type": "level",
-              "name": "Paladino 3"
+              "name": "Paladin 3"
             }
           ],
           "spell": {
@@ -75,7 +75,7 @@
             {
               "index": "paladin-5",
               "type": "level",
-              "name": "Paladino 5"
+              "name": "Paladin 5"
             }
           ],
           "spell": {
@@ -89,7 +89,7 @@
             {
               "index": "paladin-5",
               "type": "level",
-              "name": "Paladino 5"
+              "name": "Paladin 5"
             }
           ],
           "spell": {
@@ -103,7 +103,7 @@
             {
               "index": "paladin-9",
               "type": "level",
-              "name": "Paladino 9"
+              "name": "Paladin 9"
             }
           ],
           "spell": {
@@ -117,7 +117,7 @@
             {
               "index": "paladin-9",
               "type": "level",
-              "name": "Paladino 9"
+              "name": "Paladin 9"
             }
           ],
           "spell": {
@@ -131,7 +131,7 @@
             {
               "index": "paladin-13",
               "type": "level",
-              "name": "Paladino 13"
+              "name": "Paladin 13"
             }
           ],
           "spell": {
@@ -145,7 +145,7 @@
             {
               "index": "paladin-13",
               "type": "level",
-              "name": "Paladino 13"
+              "name": "Paladin 13"
             }
           ],
           "spell": {
@@ -159,7 +159,7 @@
             {
               "index": "paladin-17",
               "type": "level",
-              "name": "Paladino 17"
+              "name": "Paladin 17"
             }
           ],
           "spell": {
@@ -173,7 +173,7 @@
             {
               "index": "paladin-17",
               "type": "level",
-              "name": "Paladino 17"
+              "name": "Paladin 17"
             }
           ],
           "spell": {
@@ -185,42 +185,42 @@
       ]
     },
     {
-      "index": "juramento-da-sentinela-da-fenda",
+      "index": "oath-of-the-rift-sentinel",
       "class": {
         "index": "paladin",
-        "name": "Paladino",
+        "name": "Paladin",
         "url": "/api/2014/classes/paladin"
       },
-      "name": "Juramento da Sentinela da Fenda",
-      "subclass_flavor": "Juramento Sagrado",
+      "name": "Oath of the Rift Sentinel",
+      "subclass_flavor": "Sacred Oath",
       "desc": [
-        "Os primeiros a chegar quando a Fenda abriu fizeram este juramento: nada atravessa sem permissão. Preceitos: guarde o caminho; proteja quem está atrás de você; feche o que não devia estar aberto."
+        "The first to arrive when the Rift opened swore this oath: nothing crosses without permission. Tenets: guard the way; protect those behind you; close what shouldn't be open."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Canalizar Divindade: Fechar o Caminho",
-          "desc": "Como ação, por 1 minuto, nenhuma criatura a até 9 m de você consegue se teletransportar, e criaturas convocadas ou conjuradas nessa área precisam passar numa salvaguarda de Carisma no início de cada turno ou não podem agir."
+          "name": "Channel Divinity: Close the Way",
+          "desc": "As an action, for 1 minute, no creature within 30 feet of you can teleport, and summoned or conjured creatures in that area must succeed on a Charisma saving throw at the start of each of their turns or be unable to act."
         },
         {
           "level": 3,
-          "name": "Canalizar Divindade: Desafio do Guardião",
-          "desc": "Como ação bônus, escolha uma criatura a até 9 m: ela faz uma salvaguarda de Sabedoria ou, por 1 minuto, tem desvantagem em ataques contra alvos que não sejam você."
+          "name": "Channel Divinity: Guardian's Challenge",
+          "desc": "As a bonus action, choose a creature within 30 feet: it must succeed on a Wisdom saving throw or, for 1 minute, have disadvantage on attack rolls against targets other than you."
         },
         {
           "level": 7,
-          "name": "Aura de Âncora",
-          "desc": "Você e os aliados a até 3 m de você não podem ser teletransportados, empurrados ou puxados contra a vontade enquanto você estiver consciente. No 18º nível, o alcance sobe para 9 m."
+          "name": "Aura of Anchoring",
+          "desc": "You and allies within 10 feet of you can't be teleported, pushed, or pulled against your will while you are conscious. At 18th level, the range increases to 30 feet."
         },
         {
           "level": 15,
-          "name": "Vigia Eterno",
-          "desc": "Você não precisa dormir: descansar acordado e atento conta como descanso longo. Você enxerga criaturas e objetos invisíveis a até 9 m."
+          "name": "Eternal Watch",
+          "desc": "You don't need to sleep: resting while awake and alert counts as a long rest. You can see invisible creatures and objects within 30 feet."
         },
         {
           "level": 20,
-          "name": "Portão Vivo",
-          "desc": "Uma vez por descanso longo, como ação, você vira o próprio portão por 1 minuto: tem resistência a todo dano; aliados a até 9 m podem, no turno deles, gastar 1,5 m de movimento para se teletransportar para um espaço a até 1,5 m de você; e criaturas hostis que comecem o turno a até 3 m de você fazem uma salvaguarda de Força ou ficam com deslocamento 0 até o fim do turno."
+          "name": "Living Gate",
+          "desc": "Once per long rest, as an action, you become the gate itself for 1 minute: you have resistance to all damage; allies within 30 feet can, on their turn, spend 5 feet of movement to teleport to a space within 5 feet of you; and hostile creatures that start their turn within 10 feet of you must succeed on a Strength saving throw or have their speed reduced to 0 until the end of the turn."
         }
       ],
       "source": "nysara",
@@ -230,7 +230,7 @@
             {
               "index": "paladin-3",
               "type": "level",
-              "name": "Paladino 3"
+              "name": "Paladin 3"
             }
           ],
           "spell": {
@@ -244,7 +244,7 @@
             {
               "index": "paladin-3",
               "type": "level",
-              "name": "Paladino 3"
+              "name": "Paladin 3"
             }
           ],
           "spell": {
@@ -258,7 +258,7 @@
             {
               "index": "paladin-5",
               "type": "level",
-              "name": "Paladino 5"
+              "name": "Paladin 5"
             }
           ],
           "spell": {
@@ -272,7 +272,7 @@
             {
               "index": "paladin-5",
               "type": "level",
-              "name": "Paladino 5"
+              "name": "Paladin 5"
             }
           ],
           "spell": {
@@ -286,7 +286,7 @@
             {
               "index": "paladin-9",
               "type": "level",
-              "name": "Paladino 9"
+              "name": "Paladin 9"
             }
           ],
           "spell": {
@@ -300,7 +300,7 @@
             {
               "index": "paladin-9",
               "type": "level",
-              "name": "Paladino 9"
+              "name": "Paladin 9"
             }
           ],
           "spell": {
@@ -314,7 +314,7 @@
             {
               "index": "paladin-13",
               "type": "level",
-              "name": "Paladino 13"
+              "name": "Paladin 13"
             }
           ],
           "spell": {
@@ -328,7 +328,7 @@
             {
               "index": "paladin-13",
               "type": "level",
-              "name": "Paladino 13"
+              "name": "Paladin 13"
             }
           ],
           "spell": {
@@ -342,7 +342,7 @@
             {
               "index": "paladin-17",
               "type": "level",
-              "name": "Paladino 17"
+              "name": "Paladin 17"
             }
           ],
           "spell": {
@@ -356,7 +356,7 @@
             {
               "index": "paladin-17",
               "type": "level",
-              "name": "Paladino 17"
+              "name": "Paladin 17"
             }
           ],
           "spell": {
@@ -368,42 +368,42 @@
       ]
     },
     {
-      "index": "juramento-do-resgate",
+      "index": "oath-of-rescue",
       "class": {
         "index": "paladin",
-        "name": "Paladino",
+        "name": "Paladin",
         "url": "/api/2014/classes/paladin"
       },
-      "name": "Juramento do Resgate",
-      "subclass_flavor": "Juramento Sagrado",
+      "name": "Oath of Rescue",
+      "subclass_flavor": "Sacred Oath",
       "desc": [
-        "Almas ficam presas em Nysara. Estes paladinos juraram buscá-las — e todos os outros perdidos no caminho. Preceitos: ninguém fica para trás; toda alma pode voltar; cure antes de punir."
+        "Souls are trapped in Nysara. These paladins swore to bring them back — along with everyone else lost along the way. Tenets: no one is left behind; every soul can return; heal before you punish."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Canalizar Divindade: Mão Estendida",
-          "desc": "Como ação, você toca uma criatura com 0 pontos de vida: ela recupera pontos de vida iguais a duas vezes o seu nível de paladino e pode se levantar sem gastar movimento."
+          "name": "Channel Divinity: Outstretched Hand",
+          "desc": "As an action, you touch a creature that has 0 hit points: it regains hit points equal to twice your paladin level and can stand up without spending movement."
         },
         {
           "level": 3,
-          "name": "Canalizar Divindade: Clamor às Almas",
-          "desc": "Como ação, cada morto-vivo e corruptor a até 9 m que possa ouvir você faz uma salvaguarda de Sabedoria ou fica amedrontado por 1 minuto (ou até sofrer dano)."
+          "name": "Channel Divinity: Call to the Souls",
+          "desc": "As an action, each undead and fiend within 30 feet that can hear you must succeed on a Wisdom saving throw or be frightened for 1 minute (or until it takes damage)."
         },
         {
           "level": 7,
-          "name": "Aura da Esperança Cinzenta",
-          "desc": "Você e os aliados a até 3 m de você têm vantagem em salvaguardas contra a morte. Quando um aliado na aura cai a 0 pontos de vida, você pode usar a sua reação para dar a ele pontos de vida iguais ao seu modificador de Carisma (mínimo 1). No 18º nível, o alcance sobe para 9 m."
+          "name": "Aura of Ashen Hope",
+          "desc": "You and allies within 10 feet of you have advantage on death saving throws. When an ally in the aura drops to 0 hit points, you can use your reaction to give it hit points equal to your Charisma modifier (minimum of 1). At 18th level, the range increases to 30 feet."
         },
         {
           "level": 15,
-          "name": "Ninguém Fica Para Trás",
-          "desc": "Quando usa Cura pelas Mãos, você pode dividir o valor entre até três criaturas que possa ver a até 9 m, sem precisar tocá-las."
+          "name": "No One Left Behind",
+          "desc": "When you use Lay on Hands, you can split the amount among up to three creatures you can see within 30 feet, without touching them."
         },
         {
           "level": 20,
-          "name": "Resgate Final",
-          "desc": "Uma vez por descanso longo, como ação, até seis criaturas à sua escolha a até 9 m recuperam todos os pontos de vida, e terminam nelas as condições cego, surdo, amedrontado, enfeitiçado, paralisado e envenenado. Uma criatura que morreu desde o início do seu último turno volta à vida com 1 ponto de vida."
+          "name": "Final Rescue",
+          "desc": "Once per long rest, as an action, up to six creatures of your choice within 30 feet regain all their hit points, and the blinded, deafened, frightened, charmed, paralyzed, and poisoned conditions end on them. A creature that died since the start of your last turn returns to life with 1 hit point."
         }
       ],
       "source": "nysara",
@@ -413,7 +413,7 @@
             {
               "index": "paladin-3",
               "type": "level",
-              "name": "Paladino 3"
+              "name": "Paladin 3"
             }
           ],
           "spell": {
@@ -427,7 +427,7 @@
             {
               "index": "paladin-3",
               "type": "level",
-              "name": "Paladino 3"
+              "name": "Paladin 3"
             }
           ],
           "spell": {
@@ -441,7 +441,7 @@
             {
               "index": "paladin-5",
               "type": "level",
-              "name": "Paladino 5"
+              "name": "Paladin 5"
             }
           ],
           "spell": {
@@ -455,7 +455,7 @@
             {
               "index": "paladin-5",
               "type": "level",
-              "name": "Paladino 5"
+              "name": "Paladin 5"
             }
           ],
           "spell": {
@@ -469,7 +469,7 @@
             {
               "index": "paladin-9",
               "type": "level",
-              "name": "Paladino 9"
+              "name": "Paladin 9"
             }
           ],
           "spell": {
@@ -483,7 +483,7 @@
             {
               "index": "paladin-9",
               "type": "level",
-              "name": "Paladino 9"
+              "name": "Paladin 9"
             }
           ],
           "spell": {
@@ -497,7 +497,7 @@
             {
               "index": "paladin-13",
               "type": "level",
-              "name": "Paladino 13"
+              "name": "Paladin 13"
             }
           ],
           "spell": {
@@ -511,7 +511,7 @@
             {
               "index": "paladin-13",
               "type": "level",
-              "name": "Paladino 13"
+              "name": "Paladin 13"
             }
           ],
           "spell": {
@@ -525,7 +525,7 @@
             {
               "index": "paladin-17",
               "type": "level",
-              "name": "Paladino 17"
+              "name": "Paladin 17"
             }
           ],
           "spell": {
@@ -539,7 +539,7 @@
             {
               "index": "paladin-17",
               "type": "level",
-              "name": "Paladino 17"
+              "name": "Paladin 17"
             }
           ],
           "spell": {

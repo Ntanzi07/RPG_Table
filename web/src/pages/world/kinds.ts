@@ -1,16 +1,29 @@
-import type { WorldKind } from '../../api/types'
+import { BookOpen, CalendarDays, Flag, MapPin, UserRound, type LucideIcon } from 'lucide-react'
+import type { WorldItem, WorldKind } from '../../api/types'
 
 // Tipos de entrada do Mundo e o MODELO de seções de cada um (ADR 0023).
 // Os modelos são só esqueletos para preencher — a lore é do mestre.
 
-export const KINDS: { kind: WorldKind; icon: string; label: string; plural: string }[] = [
-  { kind: 'place', icon: '🗺', label: 'Lugar', plural: 'Lugares' },
-  { kind: 'faction', icon: '⚔', label: 'Facção', plural: 'Facções' },
-  { kind: 'npc', icon: '🧙', label: 'Personagem', plural: 'Personagens' },
-  { kind: 'event', icon: '📜', label: 'Evento', plural: 'Eventos' },
-  { kind: 'lore', icon: '📖', label: 'Lore', plural: 'Lore' },
+// section = pedaço da URL da seção na campanha (/campanhas/:id/lugares).
+export const KINDS: { kind: WorldKind; Icon: LucideIcon; label: string; plural: string; section: string }[] = [
+  { kind: 'place', Icon: MapPin, label: 'Lugar', plural: 'Lugares', section: 'lugares' },
+  { kind: 'faction', Icon: Flag, label: 'Facção', plural: 'Facções', section: 'faccoes' },
+  { kind: 'npc', Icon: UserRound, label: 'Personagem', plural: 'Personagens', section: 'personagens' },
+  { kind: 'event', Icon: CalendarDays, label: 'Evento', plural: 'Eventos', section: 'eventos' },
+  { kind: 'lore', Icon: BookOpen, label: 'Lore', plural: 'Lore', section: 'lore' },
 ]
 export const kindInfo = (k: WorldKind) => KINDS.find((x) => x.kind === k)!
+export const kindBySection = (s: string) => KINDS.find((x) => x.section === s)
+
+// Endereços dentro de uma campanha (ADR 0029).
+export const campaignPath = (cid: string) => `/campanhas/${cid}`
+export const sectionPath = (cid: string, k: WorldKind) => `/campanhas/${cid}/${kindInfo(k).section}`
+export const entryPath = (cid: string, slug: string) => `/campanhas/${cid}/e/${slug}`
+export const newEntryPath = (cid: string, k: WorldKind, parentId?: string) =>
+  `/campanhas/${cid}/nova?tipo=${k}${parentId ? `&dentro=${parentId}` : ''}`
+// Ordem da linha do tempo (position), com o nome desempatando.
+export const byPosition = (a: WorldItem, b: WorldItem) => a.position - b.position || a.title.localeCompare(b.title)
+export const indexBySlug = (world: WorldItem[]) => new Map(world.map((e) => [e.slug, e]))
 
 export const TEMPLATES: Record<WorldKind, string> = {
   place: `## Como é
@@ -44,9 +57,7 @@ export const TEMPLATES: Record<WorldKind, string> = {
 
 ## Ganchos de aventura
 - `,
-  event: `## Quando
-
-## O que aconteceu
+  event: `## O que aconteceu
 
 ## Quem esteve envolvido
 -

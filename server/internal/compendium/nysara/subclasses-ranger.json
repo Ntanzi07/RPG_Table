@@ -2,124 +2,124 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "rastreador-de-fendas",
+      "index": "rift-tracker",
       "class": {
         "index": "ranger",
-        "name": "Patrulheiro",
+        "name": "Ranger",
         "url": "/api/2014/classes/ranger"
       },
-      "name": "Rastreador de Fendas",
-      "subclass_flavor": "Arquétipo de Patrulheiro",
+      "name": "Rift Tracker",
+      "subclass_flavor": "Ranger Archetype",
       "desc": [
-        "Batedores que seguem o que atravessa a Fenda — e o que foge por ela. Para eles, um teletransporte deixa pegadas como qualquer outro passo."
+        "Scouts who follow what crosses the Rift — and what flees through it. To them, a teleport leaves footprints like any other step."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Golpe Desfiador",
-          "desc": "Uma vez em cada um dos seus turnos, quando acerta uma criatura com um ataque com arma, causa 1d8 de dano de força extra, e ela não consegue se teletransportar até o fim do seu próximo turno."
+          "name": "Unraveling Strike",
+          "desc": "Once on each of your turns, when you hit a creature with a weapon attack, you deal an extra 1d8 force damage, and it can't teleport until the end of your next turn."
         },
         {
           "level": 3,
-          "name": "Faro de Fenda",
-          "desc": "Você sente onde houve teletransporte ou viagem entre planos nas últimas 24 horas a até 1,5 km, e tem vantagem em testes para seguir quem fez isso."
+          "name": "Rift Scent",
+          "desc": "You sense where teleportation or planar travel happened within the last 24 hours within 1 mile, and you have advantage on checks to follow whoever did it."
         },
         {
           "level": 7,
-          "name": "Passo no Rastro",
-          "desc": "Quando uma criatura que você possa ver a até 9 m se teletransporta, você pode usar a sua reação para se teletransportar para um espaço desocupado a até 1,5 m de onde ela chegou. Uma vez por descanso curto ou longo."
+          "name": "Step in the Trail",
+          "desc": "When a creature you can see within 30 feet teleports, you can use your reaction to teleport to an unoccupied space within 5 feet of where it arrived. Once per short or long rest."
         },
         {
           "level": 11,
-          "name": "Fechar Caminhos",
-          "desc": "Como ação, por 1 minuto (concentração), numa esfera de 6 m de raio a até 36 m, ninguém consegue se teletransportar nem viajar entre planos. Uma vez por descanso curto ou longo."
+          "name": "Close the Paths",
+          "desc": "As an action, for 1 minute (concentration), no one can teleport or travel between planes within a 20-foot-radius sphere centered on a point within 120 feet. Once per short or long rest."
         },
         {
           "level": 15,
-          "name": "Âncora Viva",
-          "desc": "Você tem vantagem em salvaguardas contra ser banido ou teletransportado à força, e criaturas hostis a até 3 m de você não conseguem se teletransportar."
+          "name": "Living Anchor",
+          "desc": "You have advantage on saving throws against being banished or forcibly teleported, and hostile creatures within 10 feet of you can't teleport."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "cacador-de-almas",
+      "index": "soul-hunter",
       "class": {
         "index": "ranger",
-        "name": "Patrulheiro",
+        "name": "Ranger",
         "url": "/api/2014/classes/ranger"
       },
-      "name": "Caçador de Almas",
-      "subclass_flavor": "Arquétipo de Patrulheiro",
+      "name": "Soul Hunter",
+      "subclass_flavor": "Ranger Archetype",
       "desc": [
-        "Caçadores que perseguem os ladrões de almas de Nysara: corruptores, mortos-vivos e coisas sem nome que se alimentam do que resta de alguém."
+        "Hunters who track the soul thieves of Nysara: fiends, undead, and nameless things that feed on what remains of a person."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Visão de Alma",
-          "desc": "Como ação bônus, por 1 minuto, você vê o brilho das almas: sabe onde estão corruptores, mortos-vivos e aberrações a até 18 m, mesmo invisíveis (mas não através de barreira total)."
+          "name": "Soul Sight",
+          "desc": "As a bonus action, for 1 minute, you see the glow of souls: you know where fiends, undead, and aberrations are within 60 feet, even if invisible (but not through total cover)."
         },
         {
           "level": 3,
-          "name": "Golpe Libertador",
-          "desc": "Uma vez em cada um dos seus turnos, quando acerta um ataque com arma, causa 1d6 de dano radiante extra, ou 1d10 se o alvo for corruptor, morto-vivo ou aberração."
+          "name": "Freeing Strike",
+          "desc": "Once on each of your turns when you hit with a weapon attack, you deal an extra 1d6 radiant damage, or 1d10 if the target is a fiend, undead, or aberration."
         },
         {
           "level": 7,
-          "name": "Alma Firme",
-          "desc": "Você tem vantagem em salvaguardas contra ser amedrontado e contra ser possuído, e seu máximo de pontos de vida não pode ser reduzido."
+          "name": "Steadfast Soul",
+          "desc": "You have advantage on saving throws against being frightened and against being possessed, and your hit point maximum can't be reduced."
         },
         {
           "level": 11,
-          "name": "Libertar",
-          "desc": "Quando você reduz um corruptor, morto-vivo ou aberração a 0 pontos de vida, você ou um aliado a até 9 m recupera pontos de vida iguais ao seu nível de patrulheiro. Uma vez por turno."
+          "name": "Release",
+          "desc": "When you reduce a fiend, undead, or aberration to 0 hit points, you or an ally within 30 feet regains hit points equal to your ranger level. Once per turn."
         },
         {
           "level": 15,
-          "name": "Selar a Alma",
-          "desc": "Uma vez por descanso longo, quando acerta um ataque com arma, você pode obrigar o alvo a fazer uma salvaguarda de Carisma (sua CD de magia). Se falhar, por 1 minuto ele não pode recuperar pontos de vida, mudar de forma nem se teletransportar."
+          "name": "Seal the Soul",
+          "desc": "Once per long rest, when you hit with a weapon attack, you can force the target to make a Charisma saving throw against your spell save DC. On a failure, for 1 minute it can't regain hit points, change shape, or teleport."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "batedor-das-cinzas",
+      "index": "ash-scout",
       "class": {
         "index": "ranger",
-        "name": "Patrulheiro",
+        "name": "Ranger",
         "url": "/api/2014/classes/ranger"
       },
-      "name": "Batedor das Cinzas",
-      "subclass_flavor": "Arquétipo de Patrulheiro",
+      "name": "Ash Scout",
+      "subclass_flavor": "Ranger Archetype",
       "desc": [
-        "Os campos de cinza de Nysara escondem tudo — inclusive quem nasceu neles. Estes batedores andam dentro da fumaça como peixes na água."
+        "The ash fields of Nysara hide everything — including those born in them. These scouts move through smoke like fish through water."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Manto de Cinza",
-          "desc": "Você tem vantagem em testes de Destreza (Furtividade) em áreas com fumaça, cinza ou neblina. Como ação bônus, você solta uma nuvem de cinza numa esfera de 3 m de raio centrada em você, que fica levemente obscurecida até o fim do seu próximo turno. Usos: seu bônus de proficiência por descanso longo."
+          "name": "Ash Cloak",
+          "desc": "You have advantage on Dexterity (Stealth) checks in areas of smoke, ash, or fog. As a bonus action, you release a cloud of ash in a 10-foot-radius sphere centered on you, which is lightly obscured until the end of your next turn. Uses: your proficiency bonus per long rest."
         },
         {
           "level": 3,
-          "name": "Tiro na Fumaça",
-          "desc": "Áreas obscurecidas por fumaça ou cinza não dão desvantagem aos seus ataques. Uma vez por turno, você causa 1d6 de dano extra a uma criatura que esteja numa área obscurecida."
+          "name": "Shot in the Smoke",
+          "desc": "Areas obscured by smoke or ash don't impose disadvantage on your attacks. Once per turn, you deal an extra 1d6 damage to a creature that is in an obscured area."
         },
         {
           "level": 7,
-          "name": "Pulmões de Cinza",
-          "desc": "Você tem resistência a dano de fogo e imunidade a efeitos de fumaça e gases que dependem de respirar."
+          "name": "Ash Lungs",
+          "desc": "You have resistance to fire damage and immunity to smoke and gas effects that depend on breathing."
         },
         {
           "level": 11,
-          "name": "Tempestade de Cinza",
-          "desc": "Como ação, você cria uma tempestade de cinza numa esfera de 6 m de raio a até 36 m, por 1 minuto (concentração). A área fica fortemente obscurecida para todos menos você. Uma vez por descanso curto ou longo."
+          "name": "Ash Storm",
+          "desc": "As an action, you create an ash storm in a 20-foot-radius sphere within 120 feet, lasting 1 minute (concentration). The area is heavily obscured for everyone except you. Once per short or long rest."
         },
         {
           "level": 15,
-          "name": "Fantasma das Cinzas",
-          "desc": "Quando é atingido por um ataque enquanto está numa área obscurecida, você pode usar a sua reação para sofrer metade do dano e se mover até metade do seu deslocamento sem provocar ataques de oportunidade."
+          "name": "Ash Phantom",
+          "desc": "When you are hit by an attack while in an obscured area, you can use your reaction to take half the damage and move up to half your speed without provoking opportunity attacks."
         }
       ],
       "source": "nysara"

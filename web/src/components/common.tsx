@@ -1,6 +1,7 @@
 // Peças pequenas reutilizadas pelas telas. Estilo em styles/components.css (ADR 0025).
 
-import { Construction, LoaderCircle, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, Construction, LoaderCircle, TriangleAlert } from 'lucide-react'
+import { Link } from 'react-router'
 import type { ReactNode } from 'react'
 import { errorMessage } from '../api/client'
 
@@ -43,9 +44,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   )
 }
 
-export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+// back: o botão de voltar da tela (ADR 0029) — sempre para o nível de cima.
+export function Page({ title, actions, back, children }: {
+  title: string; actions?: ReactNode; back?: { to: string; label: string }; children: ReactNode
+}) {
   return (
     <div className="page">
+      {back && <BackLink {...back} />}
       <header className="page-header">
         <h1>{title}</h1>
         {actions && <div className="actions">{actions}</div>}
@@ -59,4 +64,8 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
 export function Desc({ value }: { value: unknown }) {
   const paras = Array.isArray(value) ? value : typeof value === 'string' ? [value] : []
   return <>{paras.map((p, i) => <p key={i} className="desc">{String(p)}</p>)}</>
+}
+
+export function BackLink({ to, label }: { to: string; label: string }) {
+  return <Link to={to} className="back-link"><ArrowLeft size={16} aria-hidden />{label}</Link>
 }

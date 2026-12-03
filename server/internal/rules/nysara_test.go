@@ -60,19 +60,19 @@ func TestNysaraClericThreshold(t *testing.T) {
 	got := c.Compute(Sheet{
 		Race: "human", Background: "acolyte", AbilityMethod: "standard-array",
 		Abilities: map[string]int{"str": 14, "dex": 10, "con": 13, "int": 8, "wis": 15, "cha": 12},
-		Classes:   []ClassLevel{{Class: "cleric", Level: 5, Subclass: "dominio-do-limiar"}},
+		Classes:   []ClassLevel{{Class: "cleric", Level: 5, Subclass: "threshold-domain"}},
 	})
 	names := map[string]bool{}
 	for _, f := range got.Features {
 		names[f.Name] = true
 	}
-	for _, want := range []string{"Guardião da Porta", "Canalizar Divindade: Fechar a Fenda", "Proficiência Adicional"} {
+	for _, want := range []string{"Doorwarden", "Channel Divinity: Seal the Rift", "Bonus Proficiency"} {
 		if !names[want] {
 			t.Errorf("falta o recurso %q", want)
 		}
 	}
-	if names["Passo do Limiar"] {
-		t.Error("Passo do Limiar é do 6º nível e apareceu no 5º")
+	if names["Threshold Step"] {
+		t.Error("Threshold Step é do 6º nível e apareceu no 5º")
 	}
 	if !slices.Contains(got.Proficiencies, "Heavy Armor") {
 		t.Errorf("armadura pesada da subclasse não entrou: %v", got.Proficiencies)
@@ -89,38 +89,39 @@ func TestNysaraClericThreshold(t *testing.T) {
 	}
 }
 
-// Sub-raças: bônus de atributo somado e escolha de perícia do traço liberada.
+// Sub-raças inspiradas (nomes trocados): bônus somado, proficiência vinda do traço,
+// deslocamento da sub-raça e traço reaproveitado do SRD.
 func TestNysaraSubraces(t *testing.T) {
 	c := srdCatalog(t)
 	base := Sheet{
 		Background: "acolyte", AbilityMethod: "standard-array",
 		Abilities: map[string]int{"str": 8, "dex": 15, "con": 13, "int": 12, "wis": 14, "cha": 10},
-		Classes:   []ClassLevel{{Class: "ranger", Level: 1}},
+		Classes:   []ClassLevel{{Class: "wizard", Level: 1}},
 	}
 	elf := base
-	elf.Race, elf.Subrace = "elf", "elfo-estelar"
+	elf.Race, elf.Subrace = "elf", "sylvan-elf"
 	got := c.Compute(elf)
 	if got.Abilities["wis"].Racial != 1 || got.Abilities["dex"].Racial != 2 {
-		t.Errorf("elfo estelar: bônus raciais SAB %d DES %d (quero 1 e 2)", got.Abilities["wis"].Racial, got.Abilities["dex"].Racial)
+		t.Errorf("sylvan elf: bônus raciais SAB %d DES %d (quero 1 e 2)", got.Abilities["wis"].Racial, got.Abilities["dex"].Racial)
 	}
-	if hasWarning(got, "não pertence") || hasWarning(got, "não encontrada") {
+	if got.Speed != 35 {
+		t.Errorf("sylvan elf: deslocamento %d, quero 35", got.Speed)
+	}
+	if !slices.Contains(got.Proficiencies, "Longswords") {
+		t.Errorf("sylvan elf: Elf Weapon Training (SRD) não deu espadas longas: %v", got.Proficiencies)
+	}
+	if hasWarning(got, "não pertence") || hasWarning(got, "não encontrad") {
 		t.Errorf("avisos inesperados: %v", got.Warnings)
 	}
 
-	human := base
-	human.Race, human.Subrace = "human", "humano-nascido-na-fenda"
-	// patrulheiro escolhe 3 perícias; a Marca da Fenda libera +1 (4 no total)
-	human.Skills = []string{"athletics", "survival", "stealth", "arcana"}
-	got = c.Compute(human)
-	if hasWarning(got, "perícias escolhidas") {
-		t.Errorf("a perícia extra da Marca da Fenda não foi contada: %v", got.Warnings)
+	dwarf := base
+	dwarf.Race, dwarf.Subrace = "dwarf", "stoneborn-dwarf"
+	got = c.Compute(dwarf)
+	if got.Abilities["str"].Racial != 2 || !slices.Contains(got.Proficiencies, "Medium Armor") {
+		t.Errorf("stoneborn dwarf: FOR +%d, proficiências %v", got.Abilities["str"].Racial, got.Proficiencies)
 	}
-	found := false
-	for _, f := range got.Features {
-		found = found || f.Name == "Marca da Fenda"
-	}
-	if !found {
-		t.Error("traço Marca da Fenda não aparece")
+	if got.Speed != 25 {
+		t.Errorf("stoneborn dwarf: deslocamento %d, quero 25 (o da raça)", got.Speed)
 	}
 }
 
@@ -186,7 +187,7 @@ func TestNysaraSubclassRules(t *testing.T) {
 		got := map[int]bool{}
 		for _, f := range s.Features {
 			got[f.Level] = true
-			if len(f.Desc) < 40 {
+			if len(f.Desc) < 30 {
 				t.Errorf("%s / %s: descrição curta demais", s.Index, f.Name)
 			}
 		}

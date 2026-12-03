@@ -15,9 +15,11 @@ type Props = {
   selected: Token | null
   onSelect: (id: string | null) => void
   place: Cell
+  limit: boolean // arraste para no deslocamento
+  onLimit: (v: boolean) => void
 }
 
-export function TokenPanel({ mapId, tokens, selected, onSelect, place }: Props) {
+export function TokenPanel({ mapId, tokens, selected, onSelect, place, limit, onLimit }: Props) {
   const actions = useTokenActions(mapId)
   const [hidden, setHidden] = useState(false)
   const busy = actions.create.isPending
@@ -28,6 +30,11 @@ export function TokenPanel({ mapId, tokens, selected, onSelect, place }: Props) 
       {selected
         ? <Selected key={selected.id} t={selected} actions={actions} onClose={() => onSelect(null)} />
         : <p className="muted">Clique num token para editar. Arraste para mover — a régua mostra a distância.</p>}
+      {/* No toque não há Alt: esta caixa é o jeito de mover livre. */}
+      <label className="inline" title="segure Alt durante o arraste para mover livre só daquela vez">
+        <input type="checkbox" checked={limit} onChange={(e) => onLimit(e.target.checked)} />
+        🧲 parar no deslocamento <small className="muted">(Alt = livre)</small>
+      </label>
 
       <details open={tokens.length === 0}>
         <summary>➕ Colocar no mapa</summary>
@@ -65,7 +72,8 @@ function Selected({ t, actions, onClose }: { t: Token; actions: ReturnType<typeo
   const patch = (p: Parameters<typeof actions.update.mutate>[0]['patch']) => actions.update.mutate({ id: t.id, patch: p })
   return (
     <div className="token-selected">
-      <p><strong>{ICON[t.kind]} {t.label}</strong> <small className="muted">quadrado {t.col},{t.row}</small></p>
+      <p><strong>{ICON[t.kind]} {t.label}</strong> <small className="muted">quadrado {t.col},{t.row}
+        {' · '}{t.speed ? `desloc. ${t.speed} pés` : 'sem deslocamento (livre)'}</small></p>
       {t.kind !== 'character' && (
         <div className="row compact">
           <Field label="Nome"><input value={label} onChange={(e) => setLabel(e.target.value)} /></Field>

@@ -1,0 +1,129 @@
+{
+  "_sobre": "Lore da campanha (Nysara Hell), reescrita em 2026-12-02 a partir da história do Nathan: Varlosh, Nysara maligna, Crafta, a espada em duas partes. Substitui o rascunho anterior (Malvorn/Prisão Eterna). Tudo nasce SECRETO no Mundo. 'body' = o que os personagens podem descobrir (inclusive as mentiras de Nysara); 'notes' = só o mestre (a verdade e sugestões). Importado para o banco; depois disso, edite pelo app. Atualização 2026-12-02 (ADR 0029): a lore virou linha do tempo — dois atos (capítulos) com os eventos dentro; 'period' = o \"quando\".",
+  "entries": [
+    {
+      "kind": "place",
+      "title": "A Prisão Eterna",
+      "parent": null,
+      "summary": "Uma fortaleza fora de qualquer mundo, entre as dimensões, onde o dragão Nysara está acorrentado e onde os heróis acordam.",
+      "body": "## Aparência\nPedra escura, úmida, sem janelas. Não há dia nem noite: só velas que nunca terminam de queimar e um frio que vem de baixo. Às vezes o chão inteiro vibra, como se algo enorme respirasse lá no fundo.\n\n## O que se sabe\nOs heróis acordam aqui sem saber como chegaram. Lá dentro:\n- [[Sala do Ritual]] — onde eles acordam, em camas de pedra.\n- [[Corredores dos Ossos]] — passagens cheias de pequenos mortos-vivos.\n- [[Câmara de Nysara]] — onde o dragão está preso.\n\n## Quem manda aqui\nUm necromante que nunca aparece. [[Nysara]] se refere a ele só como \"o necromante\".",
+      "notes": "A prisão não fica em mundo nenhum: é um bolsão entre as dimensões criado por [[Varlosh, o Necromante]]. É por isso que ele consegue puxar pessoas de outros mundos para cá. Os heróis só saem daqui pelo portal que Nysara abre para [[Crafta]] — e não deveriam conseguir voltar tão cedo (Varlosh fecha a passagem)."
+    },
+    {
+      "kind": "place",
+      "title": "Sala do Ritual",
+      "parent": "A Prisão Eterna",
+      "summary": "Uma sala circular com camas de pedra dispostas em roda. É aqui que os heróis acordam.",
+      "body": "## Aparência\nUma sala redonda, com o teto alto perdido no escuro. Camas de pedra formam um círculo perfeito, uma para cada herói, com runas gravadas que ainda brilham fraco. No centro, um círculo de velas apagadas e um desenho no chão feito de algo vermelho e seco.\n\n## O que os heróis percebem\n- Cada um acorda numa cama, com roupas que não reconhece e só o equipamento básico.\n- Ninguém lembra de como chegou. A última lembrança de cada um é de outro lugar — outro mundo.\n- As runas das camas apagam uma a uma quando eles se levantam.\n\n## Saída\nUma única porta leva aos [[Corredores dos Ossos]].",
+      "notes": "O ritual era para sacrificar os heróis, um por cama. Eles acordaram ANTES da hora — escolha o motivo (ou deixe para descobrirem depois): (a) Nysara forçou uma rachadura nas correntes e mexeu no ritual para acordá-los e usá-los; (b) uma das velas apagou antes do tempo e o círculo se rompeu; (c) um dos heróis tem algo no sangue que resistiu. Sugestão: (a) — ela os acordou de propósito, e isso só fica claro na reviravolta. Pista para depois: as runas apagadas formam o símbolo da [[Marca de Nysara]]."
+    },
+    {
+      "kind": "place",
+      "title": "Corredores dos Ossos",
+      "parent": "A Prisão Eterna",
+      "summary": "Passagens estreitas entre a Sala do Ritual e a Câmara de Nysara, cheias de pequenos mortos-vivos.",
+      "body": "## Aparência\nCorredores baixos com nichos nas paredes, cheios de ossos arrumados. Alguns ossos se mexem.\n\n## Perigos\nPequenas criaturas mortas-vivas: ratos esqueletos, mãos que rastejam, crânios que mordem. Não são fortes sozinhas — mas são muitas.\n\n## Para onde levam\nNo fim, a passagem desce até a [[Câmara de Nysara]].",
+      "notes": "Primeiro combate da campanha: fácil, para os jogadores aprenderem a ficha. Sugestão (nível 1): 4–6 Crawling Claws ou ratos esqueletos (use Rat com dano necrótico) e 1–2 Skeletons. São os guardas que Varlosh deixa para cuidar dos sacrifícios — atacam quem saiu da cama."
+    },
+    {
+      "kind": "place",
+      "title": "Câmara de Nysara",
+      "parent": "A Prisão Eterna",
+      "summary": "Uma caverna imensa onde o dragão Nysara está preso por correntes que saem das paredes.",
+      "body": "## Aparência\nUma caverna tão grande que a luz não alcança o teto. No centro, o corpo de [[Nysara]]: escamas escuras, olhos que brilham como brasa, as asas pregadas ao chão por correntes que nascem das paredes.\n\n## O que acontece aqui\nNysara fala com os heróis. Diz que precisa escapar, que o necromante a aprisionou — e que trouxe eles para cá para sacrificar cada um. Ela não diz o nome dele.\n\nAntes que o necromante perceba, ela marca a mão de cada herói com a [[Marca de Nysara]], para poder falar com eles de longe, e abre um portal. Do outro lado está [[Crafta]].\n\n## O pedido\nPara soltá-la, os heróis precisam encontrar as duas partes da [[Espada Antiga de Nysara]].",
+      "notes": "Cena-chave. Nysara deve parecer VÍTIMA: voz cansada, ferida, gentil. Tudo o que ela diz é verdade pela metade: o necromante prendeu ela, sim; trouxe os heróis para sacrifício, sim. Ela omite que o sacrifício é o que a mantém presa — e que ela é o motivo de tudo isso existir. Ela não diz o nome de Varlosh para os heróis não poderem procurar saber quem ele é. Se perguntarem por que está presa: 'por ter sido forte demais'."
+    },
+    {
+      "kind": "place",
+      "title": "Crafta",
+      "parent": null,
+      "summary": "O mundo para onde Nysara manda os heróis. Terra de ilhas, reinos e lendas antigas sobre um dragão.",
+      "body": "## O mundo\nCrafta é um mundo vivo, cheio de ilhas, mares, reinos e ruínas mais antigas que qualquer reino. Para os heróis é um lugar novo: ninguém aqui os conhece, e eles não conhecem ninguém.\n\n## Onde tudo começa\nOs heróis acordam na [[Ilha do Despertar]].\n\n## Lendas\nVelhas canções falam de um dragão que \"queimou o céu\" muito tempo atrás, e de uma espada que foi quebrada para que ele nunca mais voltasse. Pouca gente acredita.",
+      "notes": "Crafta é o alvo final de Nysara: solta, ela quer transformar este mundo no seu inferno particular (o 'Nysara Hell' do nome da campanha). As lendas são pistas da reviravolta — a espada foi quebrada justamente para IMPEDIR que ela fosse solta. Espalhe pela campanha: um templo que guarda uma das partes, um velho que conhece a canção inteira, um culto que quer o dragão de volta."
+    },
+    {
+      "kind": "place",
+      "title": "Ilha do Despertar",
+      "parent": "Crafta",
+      "summary": "A ilha onde os heróis acordam depois de atravessar o portal de Nysara.",
+      "body": "## Aparência\nUma praia de areia clara, mata densa logo atrás e, no alto, ruínas de pedra cobertas de musgo. O mar em volta é calmo demais.\n\n## O que os heróis encontram\nEles acordam na areia, com a [[Marca de Nysara]] ardendo de leve na mão. Pela primeira vez desde a prisão, a voz dela fala dentro da cabeça deles: \"Encontrem a espada.\"\n\n## Primeiros passos\nAs ruínas no alto da ilha guardam a primeira pista sobre a [[Espada Antiga de Nysara]].",
+      "notes": "Nome provisório (troque à vontade). Sugestão de abertura: uma vila pequena de pescadores do outro lado da ilha, onde os heróis conseguem informação e um barco. Nas ruínas: um mural com o dragão e a espada quebrada em duas — a primeira vez que os jogadores veem que Crafta já conhece Nysara."
+    },
+    {
+      "kind": "npc",
+      "title": "Varlosh, o Necromante",
+      "parent": null,
+      "summary": "O necromante que mantém Nysara presa. Os heróis não sabem o nome dele.",
+      "body": "## O que os heróis sabem\nPouco: alguém prendeu o dragão e trouxe eles para [[A Prisão Eterna]] para serem sacrificados. Nysara chama essa pessoa só de \"o necromante\".\n\n## Rumores em Crafta\nHistórias de um homem de manto escuro que aparece onde alguém está morrendo — e de quem desaparece junto com ele.",
+      "notes": "A VERDADE: Varlosh não é o vilão que parece. Ele mantém Nysara presa há séculos porque ela é maligna e destruiria mundos inteiros. As correntes precisam de sacrifícios, e ele usa [[Os Sacrifícios de Varlosh]]: pessoas de outras dimensões que já iam morrer. Os heróis eram esses sacrifícios. Ele é frio, cansado e acha que o fim justifica os meios. Na reviravolta, pode virar aliado relutante contra Nysara — ou morrer tentando prendê-la de novo. Ficha sugerida para o fim: Lich do SRD; antes disso, ele age por servos."
+    },
+    {
+      "kind": "npc",
+      "title": "Nysara",
+      "parent": null,
+      "summary": "A dragoa acorrentada na Prisão Eterna. Pede aos heróis que a libertem.",
+      "body": "## O que os heróis veem\nUma dragoa enorme, ferida e acorrentada. Fala com calma, parece cansada e agradecida. Foi ela que abriu o portal para [[Crafta]] e salvou os heróis do sacrifício.\n\n## O que ela pede\nQue encontrem as duas partes da [[Espada Antiga de Nysara]] e voltem para soltá-la.\n\n## Como fala com eles\nPela [[Marca de Nysara]], na mão de cada herói.",
+      "notes": "A VERDADE: Nysara é maligna. Foi presa por Varlosh porque queria transformar mundos em infernos particulares — e Crafta é o próximo. Ela salvou os heróis porque precisa de mãos livres fora da prisão: a espada só pode ser buscada por quem está em Crafta. Durante a campanha ela é sempre gentil pela Marca, mas às vezes deixa escapar coisas estranhas (prazer com destruição, desprezo pelos mortais). Ver [[A Libertação de Nysara]]."
+    },
+    {
+      "kind": "lore",
+      "title": "Ato I — A Prisão Eterna",
+      "parent": null,
+      "period": "Sessão 1",
+      "summary": "Os heróis acordam presos na masmorra de Varlosh e fogem pelo portal de Nysara.",
+      "body": "## O que aconteceu\nO começo da história. Os heróis acordaram na [[A Prisão Eterna]], sem saber como chegaram ali, e conheceram [[Nysara]].\n\nOs eventos deste ato ficam logo abaixo, em ordem.",
+      "notes": "Capítulo da linha do tempo: atualize conforme as sessões. Os eventos deste ato ficam \"dentro\" dele."
+    },
+    {
+      "kind": "lore",
+      "title": "Ato II — A Busca pela Espada",
+      "parent": null,
+      "period": "A partir da sessão 2",
+      "summary": "Em Crafta, os heróis procuram as duas partes da espada antiga de Nysara.",
+      "body": "## O que está acontecendo\nPerdidos em [[Crafta]], guiados pela voz de [[Nysara]] através da [[Marca de Nysara]], os heróis procuram as duas partes da [[Espada Antiga de Nysara]].",
+      "notes": "O ato termina na Libertação de Nysara (a reviravolta)."
+    },
+    {
+      "kind": "lore",
+      "title": "Marca de Nysara",
+      "parent": null,
+      "summary": "A marca que Nysara deixou na mão de cada herói, para poder falar com eles de qualquer lugar.",
+      "body": "## Como é\nUm desenho escuro na palma da mão, parecido com uma escama ou uma chama. Arde de leve quando Nysara fala.\n\n## O que faz\nNysara fala dentro da cabeça de quem tem a marca. Os heróis conseguem responder, pensando nela com força.",
+      "notes": "A marca é uma coleira. Além de falar, Nysara VÊ o que os heróis veem quando quer, e sabe onde eles estão. Regra sugerida: uma vez por sessão o mestre pode fazer a marca 'puxar' — o herói sente onde está uma parte da espada (ajuda). Na reviravolta, ela pode usar a marca para machucar (dano psíquico) ou tentar controlar um herói por uma rodada. Quebrar a marca pode ser uma missão própria (ajuda de Varlosh?)."
+    },
+    {
+      "kind": "lore",
+      "title": "Espada Antiga de Nysara",
+      "parent": null,
+      "summary": "Uma espada antiga partida em duas, escondida em Crafta. Juntas, as partes podem cortar as correntes de Nysara.",
+      "body": "## O que Nysara diz\nA espada era dela, num tempo muito antigo. Foi partida em duas e as partes foram escondidas em [[Crafta]]. Só ela pode cortar as correntes da [[Câmara de Nysara]].\n\n## As duas partes\n- A lâmina.\n- O punho com a guarda.\n\nOnde cada uma está é a grande busca da campanha.",
+      "notes": "Detalhe para a reviravolta: a espada foi forjada com uma escama e o sangue de Nysara — por isso corta as correntes. E, pelo mesmo motivo, é a única arma que consegue matá-la de verdade. Quem partiu a espada foram os heróis de Crafta de muito tempo atrás, justamente para impedir que ela fosse solta. Sugestão de onde estão: a lâmina no fundo de um templo submerso; o punho com um rei que não sabe o que tem (ou com um culto que quer o dragão de volta)."
+    },
+    {
+      "kind": "lore",
+      "title": "Os Sacrifícios de Varlosh",
+      "parent": null,
+      "summary": "Por que pessoas de outros mundos acordam na Prisão Eterna.",
+      "body": "## O que os heróis podem descobrir\nEles não foram os primeiros. Outras pessoas acordaram nas mesmas camas, e não saíram de lá.",
+      "notes": "Varlosh mantém as correntes fortes com sacrifícios. Para não matar inocentes que teriam uma vida inteira pela frente, ele busca em outras dimensões pessoas que JÁ IAM MORRER (doença, acidente, batalha) e as traz no último instante. É por isso que os heróis lembram de outro mundo: cada um estava à beira da morte lá. Ótimo gancho pessoal: pergunte a cada jogador como o personagem estava morrendo no mundo de origem."
+    },
+    {
+      "kind": "event",
+      "title": "O Despertar",
+      "parent": "Ato I — A Prisão Eterna",
+      "summary": "O começo da campanha: os heróis acordam na Prisão Eterna, encontram Nysara e atravessam o portal para Crafta.",
+      "body": "## O que aconteceu\nOs heróis acordaram em camas de pedra na [[Sala do Ritual]], lutaram contra pequenos mortos-vivos nos [[Corredores dos Ossos]] e encontraram [[Nysara]] acorrentada na [[Câmara de Nysara]]. Ela marcou a mão de cada um, abriu um portal, e eles acordaram na [[Ilha do Despertar]].",
+      "notes": "Roteiro da sessão 1: (1) acordar e se apresentar (cada um lembra de outro mundo); (2) combate curto nos corredores; (3) cena com Nysara — deixe os jogadores fazerem perguntas, ela responde com meias verdades; (4) a marca e o portal; (5) acordar na ilha e terminar com a voz dela: 'Encontrem a espada.' Revele as entradas aos jogadores conforme eles descobrem.",
+      "period": "Dia 1"
+    },
+    {
+      "kind": "event",
+      "title": "A Libertação de Nysara",
+      "parent": "Ato II — A Busca pela Espada",
+      "summary": "O que acontece quando os heróis soltam o dragão.",
+      "body": "## Ainda não aconteceu\nO dia em que as duas partes da [[Espada Antiga de Nysara]] cortarem as correntes.",
+      "notes": "A REVIRAVOLTA: solta, Nysara mostra quem é. Ela agradece com desprezo e anuncia que vai transformar [[Crafta]] no seu inferno particular. Começa o arco final: os heróis precisam enfrentá-la e salvar o mundo — talvez com a ajuda de [[Varlosh, o Necromante]], que eles achavam ser o vilão. A espada que a soltou é a única que pode matá-la. Antes disso, plante dúvidas: as lendas de Crafta, os comentários estranhos dela pela marca, os sacrifícios que Varlosh evitava.",
+      "period": "Ainda não aconteceu"
+    }
+  ]
+}

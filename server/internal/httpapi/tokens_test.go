@@ -56,3 +56,20 @@ func TestForViewerFog(t *testing.T) {
 		t.Fatal("mestre deveria ver todos")
 	}
 }
+
+func TestMonsterSpeed(t *testing.T) {
+	cases := map[string]int{
+		`{"walk": "30 ft."}`:                         30,
+		`{"walk": "40 ft.", "fly": "80 ft."}`:        40, // anda: usa o andar
+		`{"walk": "0 ft.", "fly": "40 ft. (hover)"}`: 40, // fantasma: só voa
+		`{"swim": "50 ft.", "walk": "15 ft."}`:       15,
+		`{"hover": true, "fly": 60}`:                 60,
+		``:                                           0,
+		`lixo`:                                       0,
+	}
+	for in, want := range cases {
+		if got := monsterSpeed(in); got != want {
+			t.Errorf("monsterSpeed(%q) = %d, quero %d", in, got, want)
+		}
+	}
+}

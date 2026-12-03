@@ -1,8 +1,14 @@
+import { ChevronLeft, ChevronRight, House, Search, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
-import { useCompendiumSearch, useKinds, useSources, useSourceTitle } from '../../api/hooks'
+import { useCompendiumSearch, useSources, useSourceTitle } from '../../api/hooks'
 import type { EntrySummary } from '../../api/types'
 import { ErrorBox, Loading, Page } from '../../components/common'
-import { displayName, KIND_PT, MAIN_KINDS } from '../../lib/format'
+import { KindIcon } from '../../components/KindIcon'
+import { SUB_NAV } from '../../lib/compendiumNav'
+import { displayName, KIND_PT } from '../../lib/format'
+import { ALL_FILTER_PARAMS, FILTER_PARAMS, formatCR } from '../../lib/compendiumFilters'
+import { CompendiumNav } from './CompendiumNav'
+import { KindFilters } from './KindFilters'
 
 const PAGE = 50
 
@@ -14,73 +20,117 @@ export function CompendiumPage() {
   const q = params.get('q') ?? ''
   const page = Number(params.get('p') ?? 0)
   const source = params.get('source') ?? ''
-  const kinds = useKinds()
   const sources = useSources()
-  const sourceTitle = useSourceTitle()
-  const res = useCompendiumSearch({ kind, q, source, limit: PAGE, offset: page * PAGE })
+  const filters = Object.fromEntries((FILTER_PARAMS[kind] ?? []).map((f) => [f, params.get(f) ?? '']))
+  const res = useCompendiumSearch({ kind, q, source, filters, limit: PAGE, offset: page * PAGE })
 
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(params)
     if (v) next.set(k, v)
     else next.delete(k)
     if (k !== 'p') next.delete('p')
+    // trocar o tipo descarta os filtros do tipo anterior (escola não faz sentido em monstro)
+    if (k === 'kind') ALL_FILTER_PARAMS.forEach((f) => next.delete(f))
     setParams(next, { replace: k === 'q' })
   }
+  const clearFilters = () => {
+    const next = new URLSearchParams(params)
+    ALL_FILTER_PARAMS.filter((f) => f !== SUB_NAV[kind]?.param).forEach((f) => next.delete(f))
+    next.delete('p')
+    setParams(next)
+  }
 
-  const main = kinds.data?.filter((k) => MAIN_KINDS.includes(k.kind)) ?? []
-  const more = kinds.data?.filter((k) => !MAIN_KINDS.includes(k.kind)) ?? []
-  const pages = Math.ceil((res.data?.total ?? 0) / PAGE)
+  const total = res.data?.total ?? 0
+  const pages = Math.ceil(total / PAGE)
 
+  const subParam = SUB_NAV[kind]?.param ?? ''
+
+  // Menu de tipos/subtipos à esquerda (ADR 0032); busca, livro, filtros e lista à direita.
   return (
     <Page title="Compêndio">
-      <input className="search" placeholder="Buscar (português ou inglês, com ou sem acento)…" value={q}
-        onChange={(e) => setParam('q', e.target.value)} autoFocus />
-      <div className="chips">
-        <button className={!kind ? 'active' : ''} onClick={() => setParam('kind', '')}>Tudo</button>
-        {main.map((k) => (
-          <button key={k.kind} className={kind === k.kind ? 'active' : ''} onClick={() => setParam('kind', k.kind)}>
-            {KIND_PT[k.kind] ?? k.kind} <small>{k.total}</small>
-          </button>
-        ))}
-        <select value={source} onChange={(e) => setParam('source', e.target.value)} title="livro">
-          <option value="">Todos os livros</option>
-          <option value="mesa">🏠 Da mesa</option>
-          {sources.data?.map((s) => <option key={s.source} value={s.source}>{s.title} ({s.entries})</option>)}
-        </select>
-        <select value={more.some((m) => m.kind === kind) ? kind : ''} onChange={(e) => setParam('kind', e.target.value)}>
-          <option value="">Mais…</option>
-          {more.map((k) => <option key={k.kind} value={k.kind}>{KIND_PT[k.kind] ?? k.kind} ({k.total})</option>)}
-        </select>
-      </div>
+      <div className="compendium-hub">
+        <CompendiumNav kind={kind} sub={subParam ? params.get(subParam) ?? '' : ''} set={setParam} />
+        <div className="compendium-main">
+          <div className="compendium-top">
+            <div className="search-box">
+              <Search size={18} aria-hidden />
+              <input type="search" className="search" aria-label="Buscar no compêndio" value={q} autoFocus
+                placeholder={kind ? `Buscar em ${(KIND_PT[kind] ?? kind).toLowerCase()}…` : 'Buscar magia, monstro, item… (inglês ou português)'}
+                onChange={(e) => setParam('q', e.target.value)} />
+              {q && (
+                <button type="button" className="ghost icon" aria-label="Limpar busca" onClick={() => setParam('q', '')}>
+                  <X size={16} aria-hidden />
+                </button>
+              )}
+            </div>
+            <label className="field source-field">
+              <span>Livro</span>
+              <select value={source} onChange={(e) => setParam('source', e.target.value)}>
+                <option value="">Todos</option>
+                <option value="mesa">Da mesa</option>
+                {sources.data?.map((s) => <option key={s.source} value={s.source}>{s.title} ({s.entries})</option>)}
+              </select>
+            </label>
+          </div>
 
-      {res.isLoading && <Loading />}
-      <ErrorBox error={res.error} />
-      {res.data && (
-        <>
-          <p className="muted">{res.data.total} resultado(s)</p>
-          <table className="list">
-            <tbody>
-              {res.data.items.map((e) => (
-                <tr key={`${e.kind}/${e.slug}`}>
-                  <td><Link to={`/compendio/${e.kind}/${e.slug}`}>{displayName(e)}</Link>
-                    {e.namePt && <small className="muted"> {e.name}</small>}</td>
-                  <td className="muted">{KIND_PT[e.kind] ?? e.kind}{e.source === 'mesa' && ' 🏠'}</td>
-                  <td className="muted"><small>{e.source === 'srd-5.1' ? 'SRD' : sourceTitle(e.source)}</small></td>
-                  <td><small>{metaLine(e)}</small></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {pages > 1 && (
-            <div className="pager">
-              <button disabled={page === 0} onClick={() => setParam('p', String(page - 1))}>← anterior</button>
-              <span>página {page + 1} de {pages}</span>
-              <button disabled={page + 1 >= pages} onClick={() => setParam('p', String(page + 1))}>próxima →</button>
+          <KindFilters kind={kind} values={filters} set={setParam} clear={clearFilters} />
+
+          <ErrorBox error={res.error} />
+          <p className="result-count label" aria-live="polite">
+            {res.isLoading ? 'buscando…' : `${total.toLocaleString('pt-BR')} ${total === 1 ? 'resultado' : 'resultados'}`}
+            {pages > 1 && ` · página ${page + 1} de ${pages}`}
+          </p>
+          {res.isLoading && <Loading />}
+          {res.data && res.data.items.length === 0 && (
+            <div className="empty">
+              <p>Nada encontrado{q ? <> para <strong>“{q}”</strong></> : ''}.</p>
+              <p className="muted">Tente outro nome (em inglês costuma achar mais), ou tire os filtros.</p>
             </div>
           )}
-        </>
-      )}
+          {res.data && res.data.items.length > 0 && (
+            <ul className="entry-list">
+              {res.data.items.map((e) => <EntryRow key={`${e.kind}/${e.source}/${e.slug}`} e={e} showKind={!kind} />)}
+            </ul>
+          )}
+
+          {pages > 1 && (
+            <nav className="pager" aria-label="Páginas">
+              <button type="button" disabled={page === 0} onClick={() => setParam('p', String(page - 1))}>
+                <ChevronLeft size={16} aria-hidden />Anterior
+              </button>
+              <span className="label">{page + 1} / {pages}</span>
+              <button type="button" disabled={page + 1 >= pages} onClick={() => setParam('p', String(page + 1))}>
+                Próxima<ChevronRight size={16} aria-hidden />
+              </button>
+            </nav>
+          )}
+        </div>
+      </div>
     </Page>
+  )
+}
+
+// Uma linha: ícone do tipo · nome + resumo · tipo/livro em rótulo mono.
+// O link cobre a linha inteira (alvo grande no celular).
+function EntryRow({ e, showKind }: { e: EntrySummary; showKind: boolean }) {
+  const sourceTitle = useSourceTitle()
+  const summary = metaLine(e)
+  return (
+    <li>
+      <Link to={`/compendio/${e.kind}/${e.slug}`} className="entry-row">
+        <KindIcon kind={e.kind} />
+        <span className="entry-main">
+          <span className="entry-name">{displayName(e)}</span>
+          {summary && <span className="entry-meta">{summary}</span>}
+        </span>
+        <span className="entry-tags">
+          {showKind && <span className="badge">{KIND_PT[e.kind] ?? e.kind}</span>}
+          {e.source === 'mesa'
+            ? <span className="badge"><House size={11} aria-hidden />mesa</span>
+            : <span className="badge source" title={sourceTitle(e.source)}>{e.source === 'srd-5.1' ? 'SRD' : sourceTitle(e.source)}</span>}
+        </span>
+      </Link>
+    </li>
   )
 }
 
@@ -89,20 +139,24 @@ function metaLine(e: EntrySummary): string {
   const m = e.meta
   switch (e.kind) {
     case 'spells':
-      return `${m.level === 0 ? 'truque' : `nível ${m.level}`} · ${m.school}${m.concentration ? ' · concentração' : ''}${m.ritual ? ' · ritual' : ''}`
+      return [m.level === 0 ? 'truque' : `${m.level}º círculo`, m.school, m.concentration && 'concentração', m.ritual && 'ritual']
+        .filter(Boolean).join(' · ')
     case 'monsters':
-      return `ND ${m.cr} · ${m.size} ${m.type}`
+      return [`ND ${formatCR(m.cr as number)}`, m.size, m.type].filter(Boolean).join(' · ')
     case 'equipment':
-      return [m.category, m.cost, m.weight ? `${m.weight} lb` : ''].filter(Boolean).join(' · ')
+      // "Armaduras · Leves" diz mais que "Armor" (subcategoria da barra lateral, ADR 0032)
+      return [m.sub ? `${SUB_NAV.equipment.groups!(String(m.sub))} · ${SUB_NAV.equipment.label(String(m.sub))}` : m.category, m.cost, m.weight ? `${m.weight} lb` : ''].filter(Boolean).join(' · ')
     case 'magic-items':
-      return `${m.rarity ?? ''} · ${m.category ?? ''}`
+      return [m.rarity, m.category].filter(Boolean).join(' · ')
     case 'classes':
-      return `d${m.hitDie}`
+      return `dado de vida d${m.hitDie}`
     case 'races':
-      return `${m.size} · ${m.speed} ft`
+      return [m.size, m.speed && `${m.speed} ft`].filter(Boolean).join(' · ')
     case 'subclasses':
     case 'subraces':
       return String(m.class ?? m.race ?? '')
+    case 'features':
+      return [m.class, m.subclass, m.level && `nível ${m.level}`].filter(Boolean).join(' · ')
     default:
       return ''
   }

@@ -2,109 +2,109 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "caminho-da-mao-vazia",
+      "index": "way-of-the-empty-hand",
       "class": {
         "index": "monk",
-        "name": "Monge",
+        "name": "Monk",
         "url": "/api/2014/classes/monk"
       },
-      "name": "Caminho da Mão Vazia",
-      "subclass_flavor": "Tradição Monástica",
+      "name": "Way of the Empty Hand",
+      "subclass_flavor": "Monastic Tradition",
       "desc": [
-        "Monges que meditaram na borda da Fenda até entenderem o vazio entre os mundos. Um golpe deles empurra o inimigo para um lugar que não existe — por um instante."
+        "Monks who meditated on the edge of the Rift until they understood the void between worlds. One of their strikes pushes the enemy into a place that doesn't exist — for an instant."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Toque do Vazio",
-          "desc": "Seus golpes desarmados podem causar dano de força. Quando acerta uma criatura com um ataque da Rajada de Golpes, você pode gastar 1 ponto de ki: ela faz uma salvaguarda de Força (sua CD de ki) ou é empurrada 4,5 m ou puxada 3 m (você escolhe)."
+          "name": "Touch of the Void",
+          "desc": "Your unarmed strikes can deal force damage. When you hit a creature with an attack granted by Flurry of Blows, you can spend 1 ki point: it must succeed on a Strength saving throw against your ki save DC or be pushed 15 feet or pulled 10 feet (your choice)."
         },
         {
           "level": 6,
-          "name": "Passo pelo Vazio",
-          "desc": "Como ação bônus, você gasta 2 pontos de ki para se teletransportar até 9 m para um espaço desocupado que possa ver."
+          "name": "Step Through the Void",
+          "desc": "As a bonus action, you spend 2 ki points to teleport up to 30 feet to an unoccupied space you can see."
         },
         {
           "level": 11,
-          "name": "Nada a Acertar",
-          "desc": "Quando uma criatura que você possa ver faz um ataque contra você, você pode usar a sua reação e gastar 2 pontos de ki para impor desvantagem. Se o ataque errar, você se teletransporta até 3 m."
+          "name": "Nothing to Hit",
+          "desc": "When a creature you can see makes an attack roll against you, you can use your reaction and spend 2 ki points to impose disadvantage. If the attack misses, you teleport up to 10 feet."
         },
         {
           "level": 17,
-          "name": "Abraço do Vazio",
-          "desc": "Como ação, você toca uma criatura e gasta 4 pontos de ki: ela faz uma salvaguarda de Carisma (sua CD de ki). Se falhar, some no vazio entre os mundos até o fim do seu próximo turno e volta sofrendo 8d10 de dano de força; se passar, sofre metade e não some."
+          "name": "Embrace of the Void",
+          "desc": "As an action, you touch a creature and spend 4 ki points: it must make a Charisma saving throw against your ki save DC. On a failure, it vanishes into the void between worlds until the end of your next turn and returns taking 8d10 force damage; on a success, it takes half as much damage and doesn't vanish."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "caminho-das-cinzas-dancantes",
+      "index": "way-of-the-dancing-ashes",
       "class": {
         "index": "monk",
-        "name": "Monge",
+        "name": "Monk",
         "url": "/api/2014/classes/monk"
       },
-      "name": "Caminho das Cinzas Dançantes",
-      "subclass_flavor": "Tradição Monástica",
+      "name": "Way of the Dancing Ashes",
+      "subclass_flavor": "Monastic Tradition",
       "desc": [
-        "A dança dos monges das cinzas parece um incêndio vista de longe: brasas giram em volta deles, e quem chega perto se queima."
+        "From a distance, the dance of the ash monks looks like a wildfire: embers swirl around them, and whoever gets close gets burned."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Punhos de Brasa",
-          "desc": "Quando acerta com um ataque da Rajada de Golpes, o golpe causa 1d4 de dano de fogo extra."
+          "name": "Ember Fists",
+          "desc": "When you hit with an attack granted by Flurry of Blows, the strike deals an extra 1d4 fire damage."
         },
         {
           "level": 6,
-          "name": "Dança na Fumaça",
-          "desc": "Quando usa Passo do Vento, você fica envolto em cinza até o início do seu próximo turno: ataques contra você feitos por criaturas a mais de 1,5 m têm desvantagem."
+          "name": "Smoke Dance",
+          "desc": "When you use Step of the Wind, you are wreathed in ash until the start of your next turn: attack rolls against you made by creatures more than 5 feet away have disadvantage."
         },
         {
           "level": 11,
-          "name": "Turbilhão de Brasas",
-          "desc": "Como ação, você gasta 3 pontos de ki e gira: cada criatura à sua escolha a até 3 m faz uma salvaguarda de Destreza (sua CD de ki), sofrendo 4d8 de dano de fogo se falhar, ou metade se passar."
+          "name": "Ember Whirlwind",
+          "desc": "As an action, you spend 3 ki points and spin: each creature of your choice within 10 feet must make a Dexterity saving throw against your ki save DC, taking 4d8 fire damage on a failed save, or half as much on a successful one."
         },
         {
           "level": 17,
-          "name": "Corpo de Cinza",
-          "desc": "Você tem imunidade a dano de fogo. Quando uma criatura acerta você com um ataque corpo a corpo, você pode usar a sua reação e gastar 1 ponto de ki para causar 2d10 de dano de fogo nela."
+          "name": "Body of Ash",
+          "desc": "You have immunity to fire damage. When a creature hits you with a melee attack, you can use your reaction and spend 1 ki point to deal 2d10 fire damage to it."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "caminho-do-silencio-entre-mundos",
+      "index": "way-of-the-silence-between-worlds",
       "class": {
         "index": "monk",
-        "name": "Monge",
+        "name": "Monk",
         "url": "/api/2014/classes/monk"
       },
-      "name": "Caminho do Silêncio Entre Mundos",
-      "subclass_flavor": "Tradição Monástica",
+      "name": "Way of the Silence Between Worlds",
+      "subclass_flavor": "Monastic Tradition",
       "desc": [
-        "Entre um mundo e outro não há som. Estes monges levam esse silêncio com eles: chegam sem barulho, calam inimigos e somem no meio do passo."
+        "Between one world and the next there is no sound. These monks carry that silence with them: they arrive without a sound, silence their enemies, and vanish mid-step."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Mãos Silenciosas",
-          "desc": "Você ganha proficiência em Furtividade, e seus passos não fazem som. Você pode gastar 2 pontos de ki para conjurar Silêncio sem componentes."
+          "name": "Silent Hands",
+          "desc": "You gain proficiency in Stealth, and your footsteps make no sound. You can spend 2 ki points to cast silence without components."
         },
         {
           "level": 6,
-          "name": "Golpe Mudo",
-          "desc": "Quando acerta uma criatura com um golpe desarmado, você pode gastar 1 ponto de ki: ela faz uma salvaguarda de Constituição (sua CD de ki) ou fica surda e sem conseguir falar (e portanto sem conjurar magias com componente verbal) até o fim do seu próximo turno."
+          "name": "Mute Strike",
+          "desc": "When you hit a creature with an unarmed strike, you can spend 1 ki point: it must succeed on a Constitution saving throw against your ki save DC or be deafened and unable to speak (and therefore unable to cast spells with verbal components) until the end of your next turn."
         },
         {
           "level": 11,
-          "name": "Ausência",
-          "desc": "Como ação bônus, você gasta 2 pontos de ki e fica invisível até o início do seu próximo turno ou até atacar ou conjurar uma magia."
+          "name": "Absence",
+          "desc": "As a bonus action, you spend 2 ki points and become invisible until the start of your next turn or until you attack or cast a spell."
         },
         {
           "level": 17,
-          "name": "O Espaço Entre",
-          "desc": "Uma vez por descanso longo, como ação bônus, você fica meio fora do mundo por 1 minuto: tem resistência a todo dano, exceto de força, e pode atravessar criaturas e objetos como se fossem terreno difícil (sofre 1d10 de dano de força se terminar o turno dentro de um)."
+          "name": "The Space Between",
+          "desc": "Once per long rest, as a bonus action, you step halfway out of the world for 1 minute: you have resistance to all damage except force, and you can move through creatures and objects as if they were difficult terrain (you take 1d10 force damage if you end your turn inside one)."
         }
       ],
       "source": "nysara",

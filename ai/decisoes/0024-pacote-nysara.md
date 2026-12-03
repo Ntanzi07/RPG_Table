@@ -44,3 +44,26 @@ pacote **no código** (versionado no git).
 - Muitos traços continuam só texto (como no SRD): resistências, usos por descanso etc. não são
   automatizados.
 - Nomes das magias aparecem em inglês (o SRD em pt-BR não tem magias).
+
+## Atualização 2026-12-02 — antecedentes
+- `backgrounds.json`: 12 antecedentes originais (em inglês, ADR 0026), molde do Livro do Jogador:
+  2 perícias + 2 entre ferramentas/idiomas, equipamento, ouro, traço narrativo.
+- Motor e criador passaram a ler `proficiency_choices` também no antecedente (escolha de ferramenta).
+- Meta de antecedentes com as perícias (cartão do criador); `importerVersion` 5.
+- Teste `TestNysaraBackgrounds` (referências, 2+2, escolhas no criador, ferramenta na ficha).
+
+## Atualização 2026-12-02 (2) — antecedentes clássicos
+- A pedido do Nathan ("nada muito viajado, meio D&D"), os 12 antecedentes viraram os clássicos com nomes
+  simples: Thief, Burgher, Soldier, Scholar, Noble, Hermit, Sailor, Urchin, Entertainer, Outlander,
+  Charlatan, Villager (texto próprio, mecânica do molde do livro). Migração `00015` troca os slugs antigos
+  1:1 em fichas e regras da casa.
+- Próximo: sub-raças "inspiradas" (as conhecidas do D&D com nomes trocados) no lugar das de Nysara.
+
+## Atualização 2026-12-02 (3) — sub-raças inspiradas
+- As 18 sub-raças/linhagens temáticas saíram. Entraram as 5 conhecidas que o SRD não tem, com nomes trocados:
+  Stoneborn Dwarf (FOR+2, armadura leve/média), Sylvan Elf (SAB+1, 35 ft, Elf Weapon Training do SRD,
+  Wild Veil), Shadow Elf (CAR+1, visão 120 ft, sensibilidade à luz, magia, armas), Sturdyfoot Halfling
+  (CON+1, resistência a veneno), Woodland Gnome (DES+1, ilusão menor, falar com bestas pequenas).
+- Raças sem sub-raça no D&D (draconato, meio-elfo, meio-orc, humano, tiferino) ficam sem linhagem.
+- Motor: sub-raça com `speed` substitui o deslocamento da raça. Migração `00016` leva fichas para a
+  equivalente (mesmo atributo) ou para "sem sub-raça".

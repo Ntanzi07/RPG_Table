@@ -32,3 +32,26 @@
 ## Limitações
 - Sem gesto de pinça (touch) para zoom ainda.
 - Precisão do alinhamento por clique depende do zoom (~1 px de imagem por px de tela).
+
+## Atualização 2026-12-02 — dois tipos de mapa
+- Migração `00014`: `maps.kind` = `battle` (mapa de mesa: grid, tokens, névoa, câmera) ou `scene`
+  (imagem do lugar: fundo de roleplay). Na `/mesa`, `scene` aparece inteira (contain), sem grid/tokens/
+  névoa; o controle do mapa só existe para `battle`. Destacar a sala na imagem fica com o mestre.
+- Uma entrada do Mundo pode apontar para uma imagem do lugar e mostrá-la na mesa.
+
+## Atualização 2026-12-03 — arraste respeita o deslocamento
+- **Escala:** a que o mapa já tinha — `feet_per_cell` e `diagonal` (5e ou 5-10-5). Nada novo no banco.
+- **Deslocamento no token:** `speed` (pés) na resposta do **mestre** (`withSpeeds`, em `tokens.go`); a mesa
+  não recebe (a velocidade do monstro é do mestre). Herói: `Computed.Speed` (motor, calculado na hora — a
+  ficha muda, o limite acompanha). Monstro: `data.speed.walk` do compêndio, via LEFT JOIN em `ListTokens`;
+  sem andar (fantasma) usa o maior dos outros (voo, natação). Marcador ou sem dado: move livre.
+- **Limite = `floor(speed / feet_per_cell)` quadrados**, contados pela regra de diagonal do mapa.
+- **Ímã:** solto além do limite, o token fica no último quadrado alcançável da reta origem → ponteiro
+  (`clampCell` em `geometry.ts`). Durante o arraste o token já para na borda; a mesa recebe o quadrado
+  preso (o "fantasma" do WebSocket é o mesmo).
+- **Alt = livre** (o mestre manda), com a área ainda visível (tracejada) e a régua vermelha com
+  "⚠ além do deslocamento". Apertar/soltar Alt com o token parado refaz a conta na hora. No toque não há
+  Alt: a caixa "🧲 parar no deslocamento" do painel de tokens desliga o limite.
+- **Por que no front:** é ajuda ao mestre, não regra imposta — o servidor continua aceitando qualquer
+  posição (o mestre pode corrigir o que quiser). Não conta movimento já gasto no turno (sem iniciativa
+  ainda); cada arraste parte do lugar onde o token estava.

@@ -297,3 +297,26 @@ func TestAllRuleDataDecodes(t *testing.T) {
 		}
 	}
 }
+
+// Peso: soma por linha (× quantidade), capacidade = FOR × 15, item mágico sem peso.
+func TestCarryWeight(t *testing.T) {
+	c := srdCatalog(t)
+	got := c.Compute(Sheet{
+		Abilities: map[string]int{"str": 14, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10},
+		Inventory: []Item{
+			{Kind: "equipment", Slug: "chain-mail", Qty: 1, Equipped: true}, // 55 lb
+			{Kind: "equipment", Slug: "dagger", Qty: 2},                     // 1 lb cada
+			{Kind: "magic-items", Slug: "bag-of-holding", Qty: 1},
+		},
+	})
+	if got.Carry.Capacity != 210 {
+		t.Errorf("capacidade = %d, quero 210", got.Carry.Capacity)
+	}
+	if got.Carry.Weight != 57 {
+		t.Errorf("peso = %v, quero 57", got.Carry.Weight)
+	}
+	w := got.Carry.ItemWeights
+	if len(w) != 3 || w[0] == nil || *w[0] != 55 || w[1] == nil || *w[1] != 2 || w[2] != nil {
+		t.Errorf("pesos por linha errados: %v", w)
+	}
+}

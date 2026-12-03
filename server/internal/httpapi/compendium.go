@@ -47,6 +47,12 @@ func (s *Server) handleCompendiumSearch(w http.ResponseWriter, r *http.Request) 
 	if src := strings.TrimSpace(qs.Get("source")); src != "" {
 		params.Source = pgtype.Text{String: src, Valid: true}
 	}
+	// Filtros por tipo (compendium/filters.go): só valem com o tipo escolhido.
+	if params.Kind.Valid {
+		params.Filter = compendium.MetaFilter(params.Kind.String, qs)
+		crMin, crMax := compendium.CRRange(params.Kind.String, qs)
+		params.CrMin, params.CrMax = numeric(crMin), numeric(crMax)
+	}
 	if q := strings.TrimSpace(qs.Get("q")); q != "" {
 		params.Q = pgtype.Text{String: escapeLike(q), Valid: true}
 	}
@@ -63,6 +69,41 @@ func (s *Server) handleCompendiumSearch(w http.ResponseWriter, r *http.Request) 
 		items = append(items, entrySummary{e.ID, e.Kind, e.Slug, e.Name, e.NamePt, e.Source, e.Meta})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"total": total, "items": items})
+}
+
+// GET /api/compendium/facets?kind=spells → {"school":[{"value":"Evocation","total":185}, ...], ...}
+// Opções dos filtros da lista, com quantas entradas têm cada valor.
+func (s *Server) handleCompendiumFacets(w http.ResponseWriter, r *http.Request) {
+	kind := r.URL.Query().Get("kind")
+	out := map[string][]compendium.FacetOption{}
+	keys := compendium.FacetKeys(kind)
+	if len(keys) == 0 {
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+	rows, err := s.queries.Facets(r.Context(), sqlc.FacetsParams{Kind: kind, Keys: keys})
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	for _, k := range keys {
+		out[k] = []compendium.FacetOption{}
+	}
+	for _, row := range rows {
+		out[row.Key] = append(out[row.Key], compendium.FacetOption{Value: row.Val, Total: row.Total})
+	}
+	for k, opts := range out {
+		compendium.SortFacet(k, opts)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func numeric(v *float64) pgtype.Numeric {
+	var n pgtype.Numeric
+	if v != nil {
+		_ = n.Scan(strconv.FormatFloat(*v, 'f', -1, 64))
+	}
+	return n
 }
 
 // GET /api/compendium/{kind}/{slug} → entrada completa.

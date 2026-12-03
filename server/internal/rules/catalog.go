@@ -17,7 +17,7 @@ import (
 var Kinds = []string{
 	"races", "subraces", "backgrounds", "classes", "subclasses", "levels",
 	"traits", "proficiencies", "skills", "equipment", "magic-items", "features",
-	"equipment-categories", "languages",
+	"equipment-categories", "languages", "spells",
 }
 
 // Catalog é um cache em memória do compêndio (só leitura na prática).
@@ -179,6 +179,7 @@ type traitData struct {
 type backgroundData struct {
 	Name                    string        `json:"name"`
 	StartingProficiencies   []ref         `json:"starting_proficiencies"`
+	ProficiencyChoices      []choice      `json:"proficiency_choices"` // ferramenta/instrumento/jogo à escolha (Pacote Nysara)
 	LanguageOptions         *choice       `json:"language_options"`
 	StartingEquipment       []equipCount  `json:"starting_equipment"`
 	StartingEquipmentOption []equipChoice `json:"starting_equipment_options"`
@@ -249,10 +250,11 @@ type skillData struct {
 }
 
 type equipmentData struct {
-	Name           string `json:"name"`
-	WeaponCategory string `json:"weapon_category"`
-	WeaponRange    string `json:"weapon_range"`
-	ArmorCategory  string `json:"armor_category"`
+	Name           string  `json:"name"`
+	WeaponCategory string  `json:"weapon_category"`
+	WeaponRange    string  `json:"weapon_range"`
+	ArmorCategory  string  `json:"armor_category"`
+	Weight         float64 `json:"weight"` // lb
 	ArmorClass     *struct {
 		Base     int  `json:"base"`
 		DexBonus bool `json:"dex_bonus"`

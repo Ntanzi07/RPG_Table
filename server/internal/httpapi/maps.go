@@ -51,6 +51,15 @@ func (s *Server) handleCreateMap(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer file.Close()
+	// battle (mapa de mesa) ou scene (imagem do lugar, fundo de roleplay)
+	kind := r.FormValue("kind")
+	if kind == "" {
+		kind = "battle"
+	}
+	if kind != "battle" && kind != "scene" {
+		writeError(w, http.StatusBadRequest, "tipo de mapa inválido (battle ou scene)")
+		return
+	}
 	name := strings.TrimSpace(r.FormValue("name"))
 	if n := utf8.RuneCountInString(name); n < 1 || n > 80 {
 		writeError(w, http.StatusBadRequest, "o mapa precisa de um nome (até 80 caracteres)")
@@ -79,7 +88,7 @@ func (s *Server) handleCreateMap(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "não consegui ler o tamanho da imagem")
 		return
 	}
-	m, err := s.queries.CreateMap(r.Context(), sqlc.CreateMapParams{Name: name, Image: img, Width: int32(width), Height: int32(height)})
+	m, err := s.queries.CreateMap(r.Context(), sqlc.CreateMapParams{Name: name, Image: img, Width: int32(width), Height: int32(height), Kind: kind})
 	if err != nil {
 		s.mapUploads.Remove(img)
 		internalError(w, err)
@@ -95,6 +104,9 @@ func (s *Server) handleGetMap(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tokens, err := s.listTokens(r.Context(), m.ID)
+	if err == nil {
+		tokens, err = s.withSpeeds(r.Context(), tokens) // limite do arraste
+	}
 	if err != nil {
 		internalError(w, err)
 		return
@@ -212,10 +224,26 @@ func (s *Server) handleDeleteMap(w http.ResponseWriter, r *http.Request) {
 
 // PUT /api/table/active {"mapId": "..."} ou {"mapId": null}
 func (s *Server) handleSetActiveMap(w http.ResponseWriter, r *http.Request) {
+	// {mapId} põe um mapa; {sceneId} põe um cenário (lugar do Mundo); os dois nulos = limpar a mesa.
 	var in struct {
-		MapID *string `json:"mapId"`
+		MapID   *string `json:"mapId"`
+		SceneID *string `json:"sceneId"`
 	}
 	if !readJSON(w, r, &in) {
+		return
+	}
+	if in.SceneID != nil {
+		id, ok := parseUUID(*in.SceneID)
+		if !ok {
+			writeError(w, http.StatusBadRequest, "id inválido")
+			return
+		}
+		if err := s.queries.SetActiveScene(r.Context(), id); err != nil {
+			writeError(w, http.StatusNotFound, "cenário não encontrado") // FK
+			return
+		}
+		s.publishTable(r.Context())
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	var id pgtype.UUID
@@ -233,6 +261,24 @@ func (s *Server) handleSetActiveMap(w http.ResponseWriter, r *http.Request) {
 	}
 	s.publishTable(r.Context())
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// GET /api/table/scenes — cenários para o painel do mestre: lugares da campanha
+// ativa que têm imagem (o banner). Só o mestre (inclui entradas secretas).
+func (s *Server) handleListScenes(w http.ResponseWriter, r *http.Request) {
+	rows, err := s.queries.ListScenes(r.Context())
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	out := make([]map[string]any, 0, len(rows))
+	for _, e := range rows {
+		out = append(out, map[string]any{
+			"id": e.ID.String(), "slug": e.Slug, "title": e.Title, "imageUrl": uploads.URL(e.Image),
+			"revealed": e.Revealed, "active": e.Active,
+		})
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // GET /api/table — o que a mesa mostra agora (qualquer logado).

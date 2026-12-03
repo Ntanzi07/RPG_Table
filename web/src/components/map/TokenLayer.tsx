@@ -4,13 +4,17 @@
 // No controle do mestre (editable) os tokens arrastam e encaixam no grid,
 // mostrando a régua (linha + distância) durante o arraste. Na mesa, a régua
 // aparece pelos "fantasmas" que chegam pelo WebSocket.
+//
+// Deslocamento (ADR 0018, 2026-12-03): token com `speed` mostra a área que
+// alcança ao começar o arraste e "gruda" na borda dela (ímã). Alt (ou
+// `limit=false`, para quem usa toque) solta o limite: o mestre manda.
 
 import type Konva from 'konva'
-import { useState } from 'react'
-import { Circle, Group, Image as KImage, Layer, Line, Text } from 'react-konva'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Circle, Group, Image as KImage, Layer, Line, Shape, Text } from 'react-konva'
 
 import type { Cell, Token } from '../../api/types'
-import { cellCenter, cellOrigin, distanceLabel, sameCell, snapCell } from './geometry'
+import { cellCenter, cellOrigin, clampCell, distanceCells, reachArea, reachCells, sameCell, snapCell } from './geometry'
 import { useHTMLImage } from './useImage'
 import type { Grid } from './view'
 
@@ -20,6 +24,7 @@ type Props = {
   feetPerCell: number
   diagonal: '5e' | 'alt'
   editable?: boolean
+  limit?: boolean // respeitar o deslocamento ao arrastar (padrão: sim; Alt solta)
   selectedId?: string | null
   onSelect?: (t: Token) => void
   onMove?: (t: Token, to: Cell) => void // soltou num quadrado diferente
@@ -27,18 +32,74 @@ type Props = {
   ghosts?: Record<string, Cell> // arrastes de outra tela (mesa vendo o mestre arrastar)
 }
 
-export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, selectedId, onSelect, onMove, onDragCell, ghosts }: Props) {
-  // arraste local: de onde saiu e em que quadrado está agora
-  const [drag, setDrag] = useState<{ id: string; to: Cell } | null>(null)
+// Arraste em andamento: quadrado onde o token fica se soltar agora.
+type Drag = { id: string; to: Cell; free: boolean }
+
+export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, limit = true, selectedId, onSelect, onMove, onDragCell, ghosts }: Props) {
+  const [drag, setDrag] = useState<Drag | null>(null)
+  // O que o teclado precisa para refazer a conta sem o ponteiro se mexer
+  // (apertar/soltar Alt no meio do arraste): token, nó e quadrado sob o ponteiro.
+  const live = useRef<{ t: Token; node: Konva.Group; raw: Cell } | null>(null)
+  const alt = useRef(false)
+  const sent = useRef<Cell | null>(null) // último quadrado enviado à mesa
+
+  // Decide onde o token fica: livre (Alt / sem limite / sem deslocamento) ou
+  // preso no último quadrado alcançável. Preso → o nó é reposicionado na borda;
+  // no próximo movimento o Konva o leva de volta ao ponteiro e a conta se repete.
+  function follow(t: Token, node: Konva.Group, raw: Cell) {
+    const max = reachCells(t.speed, feetPerCell)
+    const free = !limit || alt.current || max === null
+    const to = free ? raw : clampCell(t, raw, max, diagonal)
+    if (!sameCell(to, raw)) node.position(cellOrigin(grid, to))
+    live.current = { t, node, raw }
+    setDrag((d) => (d && d.id === t.id && sameCell(d.to, to) && d.free === free ? d : { id: t.id, to, free }))
+    if (!sent.current || !sameCell(sent.current, to)) {
+      sent.current = to
+      onDragCell?.(t, to) // só quando muda de quadrado: poucas mensagens
+    }
+    return to
+  }
+
+  // Alt pode mudar com o token parado: refaz a conta na hora.
+  useEffect(() => {
+    if (!editable) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Alt' || alt.current === (e.type === 'keydown')) return
+      alt.current = e.type === 'keydown'
+      const l = live.current
+      if (!l) return
+      e.preventDefault() // no meio do arraste, o Alt não abre o menu do navegador
+      l.node.position(cellOrigin(grid, l.raw))
+      follow(l.t, l.node, l.raw)
+      l.node.getLayer()?.batchDraw()
+    }
+    const reset = () => { alt.current = false }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('keyup', onKey)
+    window.addEventListener('blur', reset)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keyup', onKey)
+      window.removeEventListener('blur', reset)
+    }
+  })
 
   // Monstros grandes por baixo, para não esconderem os pequenos.
   const ordered = [...tokens].sort((a, b) => b.size - a.size)
+  const dragging = drag ? tokens.find((t) => t.id === drag.id) : undefined
+  const dragMax = dragging ? reachCells(dragging.speed, feetPerCell) : null
 
   return (
     <Layer>
+      {dragging && dragMax !== null && (
+        <Reach from={dragging} size={dragging.size} max={dragMax} diagonal={diagonal} grid={grid} free={drag!.free} />
+      )}
       {ordered.map((t) => {
         const to = drag?.id === t.id ? drag.to : ghosts?.[t.id]
-        return to && !sameCell(to, t) ? <Ruler key={'r' + t.id} t={t} to={to} grid={grid} feetPerCell={feetPerCell} diagonal={diagonal} /> : null
+        const limitFt = drag?.id === t.id && dragMax !== null ? dragMax * feetPerCell : undefined
+        return to && !sameCell(to, t)
+          ? <Ruler key={'r' + t.id} t={t} to={to} grid={grid} feetPerCell={feetPerCell} diagonal={diagonal} limitFt={limitFt} />
+          : null
       })}
       {ordered.map((t) => {
         const ghost = ghosts?.[t.id]
@@ -46,16 +107,22 @@ export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, sele
           <TokenNode key={t.id} t={t} grid={grid} draggable={editable} selected={selectedId === t.id}
             at={ghost ?? t}
             onClick={() => onSelect?.(t)}
-            onDragMove={(node) => {
-              const c = snapCell(grid, node.position())
-              if (!drag || drag.id !== t.id || !sameCell(drag.to, c)) {
-                setDrag({ id: t.id, to: c })
-                onDragCell?.(t, c) // só quando muda de quadrado: poucas mensagens
-              }
+            onDragStart={(node, e) => {
+              alt.current = e.altKey
+              sent.current = null
+              follow(t, node, t) // já mostra o alcance antes de mexer
             }}
-            onDragEnd={(node) => {
-              const c = snapCell(grid, node.position())
+            onDragMove={(node, e) => {
+              alt.current = e.altKey
+              follow(t, node, snapCell(grid, node.position()))
+            }}
+            onDragEnd={(node, e) => {
+              alt.current = e.altKey
+              const raw = live.current?.t.id === t.id ? snapCell(grid, node.position()) : t
+              const c = follow(t, node, raw)
               node.position(cellOrigin(grid, c)) // encaixa no grid
+              live.current = null
+              sent.current = null
               setDrag(null)
               onDragCell?.(t, null)
               if (!sameCell(c, t)) onMove?.(t, c)
@@ -66,6 +133,40 @@ export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, sele
   )
 }
 
+// Área alcançável a partir de onde o token estava: quadrados pintados de leve
+// e a borda contornada. Com Alt (livre) fica tracejada — continua visível para
+// o mestre ver quanto andou.
+function Reach({ from, size, max, diagonal, grid, free }: { from: Cell; size: number; max: number; diagonal: '5e' | 'alt'; grid: Grid; free: boolean }) {
+  const area = useMemo(() => reachArea(from, max, diagonal, size), [from, max, diagonal, size])
+  const cells = useMemo(() => [...area].map((k) => k.split(',').map(Number) as [number, number]), [area])
+  const color = '#0090FF' // --status-info
+  return (
+    <Group listening={false}>
+      <Shape fill={color} opacity={free ? 0.08 : 0.16}
+        sceneFunc={(ctx, shape) => {
+          ctx.beginPath()
+          for (const [c, r] of cells) ctx.rect(grid.offsetX + c * grid.size, grid.offsetY + r * grid.size, grid.size, grid.size)
+          ctx.fillShape(shape)
+        }} />
+      <Shape stroke={color} strokeWidth={2} strokeScaleEnabled={false} dash={free ? [8, 6] : undefined}
+        sceneFunc={(ctx, shape) => {
+          // borda = lado de um quadrado da área cujo vizinho está fora dela
+          ctx.beginPath()
+          for (const [c, r] of cells) {
+            const x = grid.offsetX + c * grid.size
+            const y = grid.offsetY + r * grid.size
+            const s = grid.size
+            if (!area.has(`${c},${r - 1}`)) { ctx.moveTo(x, y); ctx.lineTo(x + s, y) }
+            if (!area.has(`${c},${r + 1}`)) { ctx.moveTo(x, y + s); ctx.lineTo(x + s, y + s) }
+            if (!area.has(`${c - 1},${r}`)) { ctx.moveTo(x, y); ctx.lineTo(x, y + s) }
+            if (!area.has(`${c + 1},${r}`)) { ctx.moveTo(x + s, y); ctx.lineTo(x + s, y + s) }
+          }
+          ctx.strokeShape(shape)
+        }} />
+    </Group>
+  )
+}
+
 type NodeProps = {
   t: Token
   at: Cell
@@ -73,13 +174,15 @@ type NodeProps = {
   draggable?: boolean
   selected: boolean
   onClick: () => void
-  onDragMove: (node: Konva.Group) => void
-  onDragEnd: (node: Konva.Group) => void
+  onDragStart: (node: Konva.Group, e: PointerKeys) => void
+  onDragMove: (node: Konva.Group, e: PointerKeys) => void
+  onDragEnd: (node: Konva.Group, e: PointerKeys) => void
 }
+type PointerKeys = { altKey: boolean }
 
 const COLORS: Record<Token['kind'], string> = { character: '#2f6fb5', monster: '#a33a2c', marker: '#b5892f' }
 
-function TokenNode({ t, at, grid, draggable, selected, onClick, onDragMove, onDragEnd }: NodeProps) {
+function TokenNode({ t, at, grid, draggable, selected, onClick, onDragStart, onDragMove, onDragEnd }: NodeProps) {
   const img = useHTMLImage(t.photoUrl)
   const d = grid.size * t.size
   const r = d / 2 - Math.max(2, grid.size * 0.06)
@@ -89,8 +192,9 @@ function TokenNode({ t, at, grid, draggable, selected, onClick, onDragMove, onDr
     <Group x={pos.x} y={pos.y} draggable={draggable} opacity={t.hidden ? 0.5 : 1}
       onClick={(e) => { e.cancelBubble = true; onClick() }}
       onTap={(e) => { e.cancelBubble = true; onClick() }}
-      onDragMove={(e) => onDragMove(e.currentTarget as Konva.Group)}
-      onDragEnd={(e) => onDragEnd(e.currentTarget as Konva.Group)}
+      onDragStart={(e) => onDragStart(e.currentTarget as Konva.Group, keys(e.evt))}
+      onDragMove={(e) => onDragMove(e.currentTarget as Konva.Group, keys(e.evt))}
+      onDragEnd={(e) => onDragEnd(e.currentTarget as Konva.Group, keys(e.evt))}
       onMouseEnter={(e) => draggable && setCursor(e, 'grab')}
       onMouseLeave={(e) => setCursor(e, '')}>
       {/* círculo de fundo + borda (amarela quando selecionado) */}
@@ -115,16 +219,24 @@ function TokenNode({ t, at, grid, draggable, selected, onClick, onDragMove, onDr
 }
 
 // Régua: linha do quadrado de origem até o atual, com a distância no fim.
-function Ruler({ t, to, grid, feetPerCell, diagonal }: { t: Token; to: Cell; grid: Grid; feetPerCell: number; diagonal: '5e' | 'alt' }) {
+// Com limite (arraste local de quem tem deslocamento): "25/30 pés"; passou do
+// limite (Alt) → vermelho e "além do deslocamento" (texto, não só cor).
+function Ruler({ t, to, grid, feetPerCell, diagonal, limitFt }: { t: Token; to: Cell; grid: Grid; feetPerCell: number; diagonal: '5e' | 'alt'; limitFt?: number }) {
   const a = cellCenter(grid, t, t.size)
   const b = cellCenter(grid, to, t.size)
-  const label = distanceLabel(t, to, diagonal, feetPerCell)
+  const ft = distanceCells(t, to, diagonal) * feetPerCell
+  const over = limitFt !== undefined && ft > limitFt
+  const m = (ft * 0.3).toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+  const label = limitFt === undefined
+    ? `${ft} pés · ${m} m`
+    : `${ft}/${limitFt} pés · ${m} m${over ? '\n⚠ além do deslocamento' : ''}`
+  const color = over ? '#E5484D' : '#ffd54a' // --status-danger
   const fs = Math.max(12, grid.size * 0.3)
   return (
     <Group listening={false}>
-      <Line points={[a.x, a.y, b.x, b.y]} stroke="#ffd54a" strokeWidth={Math.max(2, grid.size * 0.06)} dash={[grid.size * 0.2, grid.size * 0.12]} lineCap="round" />
-      <Circle x={a.x} y={a.y} radius={grid.size * 0.12} fill="#ffd54a" />
-      <Text text={label} x={b.x + grid.size * 0.4} y={b.y - fs * 1.6} fontSize={fs} fontStyle="bold" fill="#ffd54a"
+      <Line points={[a.x, a.y, b.x, b.y]} stroke={color} strokeWidth={Math.max(2, grid.size * 0.06)} dash={[grid.size * 0.2, grid.size * 0.12]} lineCap="round" />
+      <Circle x={a.x} y={a.y} radius={grid.size * 0.12} fill={color} />
+      <Text text={label} x={b.x + grid.size * 0.4} y={b.y - fs * 1.6} fontSize={fs} fontStyle="bold" fill={color}
         padding={4} shadowColor="#000" shadowBlur={4} shadowOpacity={1} />
     </Group>
   )
@@ -147,4 +259,9 @@ function cover(img: HTMLImageElement, x: number, y: number, size: number) {
 function setCursor(e: Konva.KonvaEventObject<MouseEvent>, c: string) {
   const el = e.target.getStage()?.container()
   if (el) el.style.cursor = c
+}
+
+// Mouse/caneta têm altKey; toque não (no toque, o "livre" é a caixa do painel).
+function keys(e: Event): PointerKeys {
+  return { altKey: 'altKey' in e && Boolean((e as MouseEvent).altKey) }
 }

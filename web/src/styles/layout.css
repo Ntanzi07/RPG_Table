@@ -78,6 +78,24 @@
 .toolnav .who { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 .toolnav .who small { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 
+/* Entre o celular e telas largas o topo aperta (5 itens + campanha + conta):
+   Admin e Mesa ficam só no ícone (o nome continua no aria-label e no title). */
+@media (max-width: 1360px) {
+  .toolnav .label-text { display: none; }
+}
+@media (max-width: 1180px) {
+  .brand span, .toolnav .who { display: none; }
+}
+/* tablet: o menu principal ainda fica no topo, então ele encolhe (só o texto)
+   e a campanha ativa sai do topo (ela está em Campanhas) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .topbar { gap: var(--sp-3); }
+  .topbar .campaign-chip { display: none; }
+  .mainnav svg { display: none; }
+  .mainnav a { padding: 0 var(--sp-2); font-size: var(--fs-small); }
+  .toolnav a, .toolnav button { padding: 0 var(--sp-2); }
+}
+
 /* ---------- Conteúdo ---------- */
 main {
   flex: 1;
@@ -123,7 +141,7 @@ main {
 .editor { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--sp-5); align-items: start; }
 .editor-preview { position: sticky; top: calc(var(--nav-h) + var(--sp-4)); }
 @media (max-width: 900px) {
-  .editor { grid-template-columns: 1fr; }
+  .editor { grid-template-columns: minmax(0, 1fr); }
   .editor-preview { position: static; }
 }
 
@@ -156,7 +174,9 @@ main {
 
 /* ---------- Celular ---------- */
 @media (max-width: 767px) {
-  .topbar { padding: 0 var(--sp-4); gap: var(--sp-2); }
+  /* sem desfoque no celular: backdrop-filter faz os filhos "fixed" (a barra de baixo)
+     se posicionarem dentro do topo em vez da tela */
+  .topbar { padding: 0 var(--sp-4); gap: var(--sp-2); backdrop-filter: none; background: var(--bg); }
   .toolnav .label-text, .toolnav .who { display: none; }
   .toolnav a, .toolnav button { width: 2.75rem; min-height: 2.75rem; padding: 0; justify-content: center; }
 

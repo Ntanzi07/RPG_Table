@@ -2,109 +2,109 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "sangue-da-fenda",
+      "index": "rift-blood",
       "class": {
         "index": "sorcerer",
-        "name": "Feiticeiro",
+        "name": "Sorcerer",
         "url": "/api/2014/classes/sorcerer"
       },
-      "name": "Sangue da Fenda",
-      "subclass_flavor": "Origem de Feitiçaria",
+      "name": "Rift Blood",
+      "subclass_flavor": "Sorcerous Origin",
       "desc": [
-        "Alguém da sua família estava perto demais quando a Fenda se abriu. A magia que corre no seu sangue não fica parada — nem você."
+        "Someone in your family was too close when the Rift opened. The magic running in your blood doesn't stay still — and neither do you."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Corpo Instável",
-          "desc": "Quando você rola iniciativa, pode se teletransportar até 3 m para um espaço desocupado que possa ver. Você entende instintivamente a direção de portais e fendas a até 18 m."
+          "name": "Unstable Body",
+          "desc": "When you roll initiative, you can teleport up to 10 feet to an unoccupied space you can see. You instinctively know the direction of portals and rifts within 60 feet."
         },
         {
           "level": 6,
-          "name": "Fenda Pessoal",
-          "desc": "Quando conjura uma magia de 1º nível ou maior, você pode gastar 1 ponto de feitiçaria para se teletransportar até 9 m, antes ou depois de conjurar."
+          "name": "Personal Rift",
+          "desc": "When you cast a spell of 1st level or higher, you can spend 1 sorcery point to teleport up to 30 feet, before or after casting it."
         },
         {
           "level": 14,
-          "name": "Desdobrar",
-          "desc": "Como ação bônus, gaste 3 pontos de feitiçaria: por 1 minuto, um eco seu fica num espaço a até 9 m. Você pode conjurar magias como se estivesse no lugar do eco, e trocar de lugar com ele como ação bônus."
+          "name": "Unfold",
+          "desc": "As a bonus action, spend 3 sorcery points: for 1 minute, an echo of you occupies a space within 30 feet. You can cast spells as if you were in the echo's space, and swap places with it as a bonus action."
         },
         {
           "level": 18,
-          "name": "Rasgo",
-          "desc": "Uma vez por descanso longo, como ação, você rasga o espaço: cada criatura à sua escolha numa esfera de 9 m de raio centrada em você faz uma salvaguarda de Carisma (sua CD de magia), sofrendo 6d10 de dano de força e sendo teletransportada até 9 m numa direção que você escolhe se falhar, ou metade do dano se passar."
+          "name": "Tear",
+          "desc": "Once per long rest, as an action, you tear space apart: each creature of your choice in a 30-foot-radius sphere centered on you must make a Charisma saving throw against your spell save DC, taking 6d10 force damage and being teleported up to 30 feet in a direction you choose on a failure, or taking half as much damage on a success."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "alma-de-brasa",
+      "index": "ember-soul",
       "class": {
         "index": "sorcerer",
-        "name": "Feiticeiro",
+        "name": "Sorcerer",
         "url": "/api/2014/classes/sorcerer"
       },
-      "name": "Alma de Brasa",
-      "subclass_flavor": "Origem de Feitiçaria",
+      "name": "Ember Soul",
+      "subclass_flavor": "Sorcerous Origin",
       "desc": [
-        "Uma brasa de Nysara caiu na sua alma e não apagou. Ela pede para ser alimentada — e quanto mais você queima, mais forte ela fica."
+        "An ember of Nysara fell into your soul and never went out. It asks to be fed — and the more you burn, the stronger it gets."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Brasa Interior",
-          "desc": "Você tem resistência a dano de fogo e conhece o truque Raio de Fogo (não conta no seu limite de truques)."
+          "name": "Inner Ember",
+          "desc": "You have resistance to fire damage and you know the fire bolt cantrip (it doesn't count against your number of cantrips known)."
         },
         {
           "level": 6,
-          "name": "Alimentar a Chama",
-          "desc": "Quando você reduz uma criatura a 0 pontos de vida com uma magia que causa dano de fogo, recupera 1 ponto de feitiçaria (uma vez por turno)."
+          "name": "Feed the Flame",
+          "desc": "When you reduce a creature to 0 hit points with a spell that deals fire damage, you regain 1 sorcery point (once per turn)."
         },
         {
           "level": 14,
-          "name": "Pele de Carvão",
-          "desc": "Como ação bônus, gaste 2 pontos de feitiçaria: por 1 minuto, você emite luz plena em 3 m, e uma criatura que acerte você com um ataque corpo a corpo sofre 1d10 de dano de fogo."
+          "name": "Charcoal Skin",
+          "desc": "As a bonus action, spend 2 sorcery points: for 1 minute, you shed bright light in a 10-foot radius, and a creature that hits you with a melee attack takes 1d10 fire damage."
         },
         {
           "level": 18,
-          "name": "Cinzas e Renascimento",
-          "desc": "Uma vez por descanso longo, quando você cai a 0 pontos de vida e não morre na hora, explode em fogo: cada criatura à sua escolha a até 6 m sofre 8d6 de dano de fogo (salvaguarda de Destreza para metade), e você fica com metade dos seus pontos de vida máximos."
+          "name": "Ashes and Rebirth",
+          "desc": "Once per long rest, when you drop to 0 hit points and don't die outright, you burst into fire: each creature of your choice within 20 feet takes 8d6 fire damage (Dexterity saving throw for half), and you are left with half your hit point maximum."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "coracao-estelar",
+      "index": "star-heart",
       "class": {
         "index": "sorcerer",
-        "name": "Feiticeiro",
+        "name": "Sorcerer",
         "url": "/api/2014/classes/sorcerer"
       },
-      "name": "Coração Estelar",
-      "subclass_flavor": "Origem de Feitiçaria",
+      "name": "Star Heart",
+      "subclass_flavor": "Sorcerous Origin",
       "desc": [
-        "Você nasceu sob a luz de uma estrela que já morreu. O coração dela bate no seu peito: pesado, brilhante, e puxando tudo para perto."
+        "You were born under the light of a star that has already died. Its heart beats in your chest: heavy, bright, and pulling everything close."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Pulso Estelar",
-          "desc": "Você conhece o truque Luz. Uma vez por descanso curto ou longo, quando conjura uma magia de 1º nível ou maior, você ou um aliado a até 9 m recupera 1d8 + seu nível de feiticeiro em pontos de vida."
+          "name": "Star Pulse",
+          "desc": "You know the light cantrip. Once per short or long rest, when you cast a spell of 1st level or higher, you or an ally within 30 feet regains 1d8 + your sorcerer level hit points."
         },
         {
           "level": 6,
-          "name": "Gravidade",
-          "desc": "Quando uma criatura falha numa salvaguarda contra uma magia sua, você pode gastar 1 ponto de feitiçaria para derrubá-la ou reduzir o deslocamento dela à metade até o fim do próximo turno dela."
+          "name": "Gravity",
+          "desc": "When a creature fails a saving throw against one of your spells, you can spend 1 sorcery point to knock it prone or halve its speed until the end of its next turn."
         },
         {
           "level": 14,
-          "name": "Órbita",
-          "desc": "Como ação bônus, gaste 2 pontos de feitiçaria: por 1 minuto, o chão a até 3 m de você é terreno difícil para criaturas hostis."
+          "name": "Orbit",
+          "desc": "As a bonus action, spend 2 sorcery points: for 1 minute, the ground within 10 feet of you is difficult terrain for hostile creatures."
         },
         {
           "level": 18,
-          "name": "Colapso Estelar",
-          "desc": "Uma vez por descanso longo, como ação, você escolhe um ponto a até 45 m: cada criatura numa esfera de 9 m de raio faz uma salvaguarda de Constituição (sua CD de magia), sofrendo 10d10 de dano de força e sendo puxada até o centro se falhar, ou metade do dano se passar."
+          "name": "Stellar Collapse",
+          "desc": "Once per long rest, as an action, you choose a point within 150 feet: each creature in a 30-foot-radius sphere must make a Constitution saving throw against your spell save DC, taking 10d10 force damage and being pulled to the center on a failure, or half as much damage on a success."
         }
       ],
       "source": "nysara"

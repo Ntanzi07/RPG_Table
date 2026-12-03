@@ -2,42 +2,42 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "escola-da-cartografia-planar",
+      "index": "school-of-planar-cartography",
       "class": {
         "index": "wizard",
-        "name": "Mago",
+        "name": "Wizard",
         "url": "/api/2014/classes/wizard"
       },
-      "name": "Escola da Cartografia Planar",
-      "subclass_flavor": "Tradição Arcana",
+      "name": "School of Planar Cartography",
+      "subclass_flavor": "Arcane Tradition",
       "desc": [
-        "Magos que desenham mapas do que não tem chão: os caminhos entre os mundos que passam pela Fenda. Para eles, distância é só um erro de cálculo."
+        "Wizards who draw maps of what has no ground: the paths between worlds that run through the Rift. To them, distance is just a miscalculation."
       ],
       "features": [
         {
           "level": 2,
-          "name": "Mapa Vivo",
-          "desc": "Você ganha proficiência com ferramentas de cartógrafo. O ouro e o tempo para copiar magias de conjuração no seu grimório caem pela metade."
+          "name": "Living Map",
+          "desc": "You gain proficiency with cartographer's tools. The gold and time you must spend to copy a conjuration spell into your spellbook is halved."
         },
         {
           "level": 2,
-          "name": "Passo Calculado",
-          "desc": "Como ação bônus, você se teletransporta até 3 m para um espaço desocupado que possa ver. Usos: seu modificador de Inteligência (mínimo 1) por descanso longo."
+          "name": "Calculated Step",
+          "desc": "As a bonus action, you teleport up to 10 feet to an unoccupied space you can see. Uses: your Intelligence modifier (minimum of 1) per long rest."
         },
         {
           "level": 6,
-          "name": "Atalho",
-          "desc": "Quando conjura uma magia que teletransporta você, pode levar junto uma criatura voluntária que esteja a até 1,5 m, mesmo que a magia normalmente não permita."
+          "name": "Shortcut",
+          "desc": "When you cast a spell that teleports you, you can bring along one willing creature within 5 feet of you, even if the spell normally doesn't allow it."
         },
         {
           "level": 10,
-          "name": "Fenda Controlada",
-          "desc": "Como ação, você abre dois portais de 1,5 m em pontos a até 18 m, ligados entre si até o fim do seu próximo turno: quem entra num sai pelo outro. Uma vez por descanso curto ou longo."
+          "name": "Controlled Rift",
+          "desc": "As an action, you open two 5-foot portals at points within 60 feet, linked to each other until the end of your next turn: whoever enters one comes out of the other. Once per short or long rest."
         },
         {
           "level": 14,
-          "name": "Mestre dos Caminhos",
-          "desc": "Você sempre tem Círculo de Teletransporte preparado (não conta no limite) e pode conjurá-lo uma vez por descanso longo sem gastar espaço de magia. Suas magias de teletransporte nunca erram o destino."
+          "name": "Master of Paths",
+          "desc": "You always have teleportation circle prepared (it doesn't count against your prepared spells) and can cast it once per long rest without expending a spell slot. Your teleportation spells never miss their destination."
         }
       ],
       "source": "nysara",
@@ -50,73 +50,73 @@
       ]
     },
     {
-      "index": "escola-da-vinculacao",
+      "index": "school-of-binding",
       "class": {
         "index": "wizard",
-        "name": "Mago",
+        "name": "Wizard",
         "url": "/api/2014/classes/wizard"
       },
-      "name": "Escola da Vinculação",
-      "subclass_flavor": "Tradição Arcana",
+      "name": "School of Binding",
+      "subclass_flavor": "Arcane Tradition",
       "desc": [
-        "Em Nysara, o que tem nome verdadeiro pode ser preso. Estes magos estudam selos, círculos e contratos — e prendem o que atravessa a Fenda."
+        "In Nysara, whatever has a true name can be bound. These wizards study seals, circles, and contracts — and bind what crosses the Rift."
       ],
       "features": [
         {
           "level": 2,
-          "name": "Selo Protetor",
-          "desc": "O ouro e o tempo para copiar magias de abjuração no seu grimório caem pela metade. Quando conjura uma magia de 1º nível ou maior, um aliado a até 9 m ganha pontos de vida temporários iguais a duas vezes o nível da magia."
+          "name": "Protective Seal",
+          "desc": "The gold and time you must spend to copy an abjuration spell into your spellbook is halved. When you cast a spell of 1st level or higher, an ally within 30 feet gains temporary hit points equal to twice the spell's level."
         },
         {
           "level": 6,
-          "name": "Círculo Firme",
-          "desc": "Corruptores, celestiais, fadas, elementais e aberrações têm desvantagem em salvaguardas contra as suas magias de abjuração."
+          "name": "Firm Circle",
+          "desc": "Fiends, celestials, fey, elementals, and aberrations have disadvantage on saving throws against your abjuration spells."
         },
         {
           "level": 10,
-          "name": "Selo Duplo",
-          "desc": "Quando conjura Banimento, Imobilizar Pessoa ou Imobilizar Monstro, você pode mirar uma criatura a mais do que a magia permite. Uma vez por descanso longo."
+          "name": "Double Seal",
+          "desc": "When you cast banishment, hold person, or hold monster, you can target one more creature than the spell allows. Once per long rest."
         },
         {
           "level": 14,
-          "name": "Nome Verdadeiro",
-          "desc": "Uma vez por descanso longo, como ação, você fala o nome verdadeiro de uma criatura a até 18 m: ela faz uma salvaguarda de Carisma (sua CD de magia) ou fica enfeitiçada por você por 1 minuto (concentração) e não pode atacar você."
+          "name": "True Name",
+          "desc": "Once per long rest, as an action, you speak the true name of a creature within 60 feet: it must succeed on a Charisma saving throw against your spell save DC or be charmed by you for 1 minute (concentration), and it can't attack you."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "escola-do-vidro-de-fenda",
+      "index": "school-of-riftglass",
       "class": {
         "index": "wizard",
-        "name": "Mago",
+        "name": "Wizard",
         "url": "/api/2014/classes/wizard"
       },
-      "name": "Escola do Vidro de Fenda",
-      "subclass_flavor": "Tradição Arcana",
+      "name": "School of Riftglass",
+      "subclass_flavor": "Arcane Tradition",
       "desc": [
-        "Onde a Fenda tocou a areia nasceu um vidro negro que prende luz e força. Estes magos o lapidam em escudos, lentes e prismas que dobram magias."
+        "Where the Rift touched the sand, a black glass was born that traps light and force. These wizards cut it into shields, lenses, and prisms that bend spells."
       ],
       "features": [
         {
           "level": 2,
-          "name": "Escudo de Vidro",
-          "desc": "Como ação bônus, você cria um escudo de vidro: +2 na sua CA até o início do seu próximo turno. Usos: seu modificador de Inteligência (mínimo 1) por descanso longo."
+          "name": "Glass Shield",
+          "desc": "As a bonus action, you create a glass shield: +2 to your AC until the start of your next turn. Uses: your Intelligence modifier (minimum of 1) per long rest."
         },
         {
           "level": 6,
-          "name": "Refração",
-          "desc": "Quando você erra uma jogada de ataque de magia, pode usar a sua reação para repetir o ataque contra outra criatura a até 3 m do alvo original. Uma vez por descanso curto ou longo."
+          "name": "Refraction",
+          "desc": "When you miss with a spell attack roll, you can use your reaction to repeat the attack against another creature within 10 feet of the original target. Once per short or long rest."
         },
         {
           "level": 10,
-          "name": "Prisma",
-          "desc": "Quando conjura uma magia de mago que causa dano radiante ou de força, você soma seu modificador de Inteligência a uma das rolagens de dano."
+          "name": "Prism",
+          "desc": "When you cast a wizard spell that deals radiant or force damage, you add your Intelligence modifier to one of the damage rolls."
         },
         {
           "level": 14,
-          "name": "Catedral de Vidro",
-          "desc": "Uma vez por descanso longo, como ação, você ergue uma cúpula de vidro de 6 m de raio centrada em você por 1 minuto (concentração): você e os aliados lá dentro têm resistência a dano de magias."
+          "name": "Glass Cathedral",
+          "desc": "Once per long rest, as an action, you raise a 20-foot-radius glass dome centered on you for 1 minute (concentration): you and allies inside it have resistance to damage from spells."
         }
       ],
       "source": "nysara"

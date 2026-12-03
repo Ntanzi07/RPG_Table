@@ -1,0 +1,102 @@
+// O roteiro do criador: quais passos existem, quais são subtelas e quais somem.
+// Funções puras (sem React).
+import type { Computed, Sheet } from '../../../api/types'
+
+// parent = subtela do passo de cima (Classe → Nível e subclasse, Magias → Truques): não conta
+// no "Passo X de N" e aparece menor e tracejada na linha do tempo. Se o passo de cima some
+// (ex.: classe sem magias de círculo), a subtela vira um passo normal.
+export type Step = { name: string; hint: string; parent?: string }
+export const STEPS: Step[] = [
+  { name: 'Raça', hint: 'De onde o personagem vem: a raça dá atributos, deslocamento e traços.' },
+  { name: 'Classe', hint: 'O que ele sabe fazer. Escolha uma — nível e subclasse vêm logo depois.' },
+  { name: 'Nível e subclasse', parent: 'Classe', hint: 'Com que nível ele começa e, se já der, a subclasse. Veja o resumo do nível.' },
+  { name: 'Atributos', hint: 'Força, destreza e companhia — o bônus da raça já entra na conta.' },
+  { name: 'Antecedente', hint: 'Quem ele era antes da aventura: perícias, ferramentas e um pouco de ouro.' },
+  { name: 'Perícias e escolhas', hint: 'Perícias, idiomas e ferramentas que você escolhe.' },
+  { name: 'Equipamento', hint: 'O que vai na mochila. Toque num item para ver o que ele faz.' },
+  { name: 'Magias', hint: 'Magias de círculo da classe, dentro do limite do nível. Toque no ⓘ para ler.' },
+  { name: 'Truques', parent: 'Magias', hint: 'Truques: magias simples que ele usa à vontade, sem gastar espaço.' },
+  { name: 'Detalhes', hint: 'Nome, retrato e história.' },
+  { name: 'Revisão', hint: 'Confira tudo antes de criar.' },
+]
+export const STEP = Object.fromEntries(STEPS.map((x, i) => [x.name, i])) as Record<string, number>
+
+// Magias e Truques só existem se a classe tem o que escolher NESTE nível.
+// Sem cálculo ainda (primeira resposta do servidor), mostra: some depois, se for o caso.
+export function visibleSteps(c?: Computed): boolean[] {
+  const sc = c?.spellcasting[0]
+  return STEPS.map((x) => {
+    if (!c) return true
+    if (x.name === 'Magias') return !!sc?.mode && sc.maxLevel > 0
+    if (x.name === 'Truques') return !!sc?.mode && sc.cantripsKnown > 0
+    return true
+  })
+}
+
+export type Flow = {
+  order: number[] // índices visíveis, em ordem
+  isSub: (i: number) => boolean
+  number: (i: number) => number // número do passo principal (a subtela herda o de cima)
+  count: number
+  next: (i: number) => number | undefined
+  prev: (i: number) => number | undefined
+}
+
+export function makeFlow(visible: boolean[]): Flow {
+  const order = STEPS.map((_, i) => i).filter((i) => visible[i])
+  const isSub = (i: number) => {
+    const p = STEPS[i].parent
+    return !!p && visible[STEP[p]]
+  }
+  const mains = order.filter((i) => !isSub(i))
+  // primeiro visível depois/antes de i (i pode estar escondido)
+  const next = (i: number) => order.find((j) => j > i)
+  const prev = (i: number) => [...order].reverse().find((j) => j < i)
+  return {
+    order, isSub, next, prev,
+    number: (i) => mains.filter((j) => j <= i).length,
+    count: mains.length,
+  }
+}
+
+// ✓ nos passos: indicação, não bloqueio (ADR 0013: avisar, não bloquear).
+export function stepStatus(s: Sheet, pendingEquip: number, c?: Computed, subLevel?: number): boolean[] {
+  const abilitiesDone = Object.values(s.abilities).filter((v) => v != null).length === 6
+  const cl = s.classes[0]
+  const spells = spellCounts(c)
+  const done: Record<string, boolean> = {
+    'Raça': !!s.race,
+    'Classe': !!cl?.class,
+    // subtela: completa quando a subclasse foi escolhida ou ainda não é hora dela
+    'Nível e subclasse': !!cl?.class && subLevel !== undefined && (cl.level < subLevel || !!cl.subclass),
+    'Atributos': abilitiesDone,
+    'Antecedente': !!s.background,
+    'Perícias e escolhas': s.skills.length > 0,
+    'Equipamento': !!cl?.class && pendingEquip === 0,
+    'Magias': spells.leveledDone,
+    'Truques': spells.cantripsDone,
+    'Detalhes': !!s.name.trim(),
+    'Revisão': false,
+  }
+  return STEPS.map((x) => done[x.name])
+}
+
+// Magias: ✓ quando truques / magias chegaram ao limite da classe (ou ela não conjura).
+function spellCounts(c?: Computed) {
+  const sc = c?.spellcasting[0]
+  if (!c || !sc || !sc.mode) return { cantripsDone: !!c, leveledDone: !!c }
+  const cantrips = c.spells.filter((s) => s.level === 0).length
+  const sub = new Set((sc.subclassSpells ?? []).map((s) => s.slug))
+  const leveled = c.spells.filter((s) => s.level > 0 && !sub.has(s.slug))
+  const leveledDone = sc.mode === 'prepared' ? leveled.filter((s) => s.prepared).length >= sc.preparedMax
+    : leveled.length >= sc.spellsKnown
+  return { cantripsDone: cantrips >= sc.cantripsKnown, leveledDone }
+}
+
+// Rascunhos antigos guardavam o passo pelo número; agora guardam o nome.
+const V1 = ['Raça', 'Classe', 'Atributos', 'Antecedente', 'Perícias e escolhas', 'Equipamento', 'Magias', 'Detalhes', 'Revisão']
+const V2 = ['Raça', 'Classe', 'Nível e subclasse', 'Atributos', 'Antecedente', 'Perícias e escolhas', 'Equipamento', 'Magias', 'Detalhes', 'Revisão']
+export function draftStep(d: { step?: number; stepName?: string; v?: number }): number {
+  const name = d.stepName ?? (d.v === 2 ? V2 : V1)[d.step ?? 0]
+  return STEP[name] ?? 0
+}

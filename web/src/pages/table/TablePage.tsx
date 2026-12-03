@@ -26,7 +26,13 @@ export function TablePage() {
 
   return (
     <div className="table-screen" onDoubleClick={() => document.documentElement.requestFullscreen?.()}>
-      {map ? (
+      {data?.scene ? (
+        // cenário do Mundo: só a ilustração (banner do lugar), sem grid, tokens nem título
+        <img className="scene-image" src={data.scene.imageUrl} alt={data.scene.title} />
+      ) : map?.kind === 'scene' ? (
+        // imagem do lugar: inteira, sem grid/tokens/névoa — fundo para o roleplay
+        <img className="scene-image" src={map.imageUrl} alt={map.name} />
+      ) : map ? (
         <MapStage className="map-box full" imageUrl={map.imageUrl} width={map.width} height={map.height}
           grid={grid(map)}
           view={map.view.zoom ? (map.view as { cx: number; cy: number; zoom: number }) : null}>
@@ -35,7 +41,7 @@ export function TablePage() {
             diagonal={map.diagonal} ghosts={ghosts} />
         </MapStage>
       ) : <Idle />}
-      {map && qr && <div className="qr-overlay"><InviteCard size={220} dark /></div>}
+      {(map || data?.scene) && qr && <div className="qr-overlay"><InviteCard size={220} dark /></div>}
       {status !== 'online' && (
         <div className="conn-badge" role="status">
           {status === 'connecting' ? 'conectando…' : 'sem conexão com o servidor — tentando de novo…'}

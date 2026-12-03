@@ -3,15 +3,18 @@
 -- name: ListCharacters :many
 -- Lista com o resumo PÚBLICO (todos podem ver).
 SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo,
-       c.race, c.subrace, c.background, c.classes, c.updated_at
+       c.race, c.subrace, c.background, c.classes, c.updated_at,
+       c.campaign_id, coalesce(k.name, '') AS campaign_name
 FROM characters c
 JOIN users u ON u.id = c.owner_id
+LEFT JOIN campaigns k ON k.id = c.campaign_id
 ORDER BY lower(c.name);
 
 -- name: GetCharacter :one
-SELECT c.*, u.username AS owner_name
+SELECT c.*, u.username AS owner_name, coalesce(k.name, '') AS campaign_name
 FROM characters c
 JOIN users u ON u.id = c.owner_id
+LEFT JOIN campaigns k ON k.id = c.campaign_id
 WHERE c.id = $1;
 
 -- name: CreateCharacter :one
@@ -55,3 +58,39 @@ SELECT kind, slug, data
 FROM compendium_entries
 WHERE kind = ANY(sqlc.arg(kinds)::text[])
 ORDER BY CASE source WHEN 'mesa' THEN 2 WHEN 'srd-5.1' THEN 1 ELSE 0 END, kind, slug;
+
+-- name: LockCharacterSession :one
+-- Painel de sessão: trava a linha (FOR UPDATE) para dano/cura de duas telas
+-- ao mesmo tempo (jogador e mestre) não se atropelarem.
+SELECT hp_current, hp_temp, session
+FROM characters WHERE id = $1
+FOR UPDATE;
+
+-- name: SetCharacterSession :exec
+UPDATE characters SET hp_current = $2, hp_temp = $3, session = $4, updated_at = now()
+WHERE id = $1;
+
+-- name: LockCharacterLevel :one
+-- Subir de nível (painel do mestre): trava a linha e lê o que muda junto.
+SELECT classes, hp_current, session
+FROM characters WHERE id = $1
+FOR UPDATE;
+
+-- name: SetCharacterLevel :exec
+UPDATE characters SET classes = $2, hp_current = $3, session = $4, updated_at = now()
+WHERE id = $1;
+
+-- name: PatchCharacterNotebook :exec
+-- Edição direto na ficha (ADR 0031): só os campos do "caderno" do jogador. Campo nulo = não mexe.
+-- Não toca em PV, nível nem sessão — que o mestre pode estar mudando ao vivo.
+UPDATE characters SET
+    name        = coalesce(sqlc.narg(name), name),
+    alignment   = coalesce(sqlc.narg(alignment), alignment),
+    inventory   = coalesce(sqlc.narg(inventory)::jsonb, inventory),
+    currency    = coalesce(sqlc.narg(currency)::jsonb, currency),
+    story       = coalesce(sqlc.narg(story), story),
+    appearance  = coalesce(sqlc.narg(appearance), appearance),
+    personality = coalesce(sqlc.narg(personality), personality),
+    notes       = coalesce(sqlc.narg(notes), notes),
+    updated_at  = now()
+WHERE id = sqlc.arg(id);

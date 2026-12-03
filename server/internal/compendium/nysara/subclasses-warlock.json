@@ -2,37 +2,37 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "o-credor-cinzento",
+      "index": "the-ashen-creditor",
       "class": {
         "index": "warlock",
-        "name": "Bruxo",
+        "name": "Warlock",
         "url": "/api/2014/classes/warlock"
       },
-      "name": "O Credor Cinzento",
-      "subclass_flavor": "Patrono Transcendental",
+      "name": "The Ashen Creditor",
+      "subclass_flavor": "Otherworldly Patron",
       "desc": [
-        "Seu patrono é quem guarda os contratos de Nysara: uma figura de cinza que nunca esquece uma dívida. Você cobra em nome dele — e ele sempre recebe."
+        "Your patron is the keeper of the contracts of Nysara: a figure of ash that never forgets a debt. You collect in its name — and it always gets paid."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Cobrar Juros",
-          "desc": "Como ação bônus, você marca uma criatura que possa ver a até 18 m por 1 minuto. Uma vez por turno, quando você a acerta com um ataque ou magia, causa dano extra igual ao seu bônus de proficiência; e quando ela causa dano a você, sofre dano psíquico igual ao seu modificador de Carisma (mínimo 1). Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+          "name": "Collect Interest",
+          "desc": "As a bonus action, you mark a creature you can see within 60 feet for 1 minute. Once per turn, when you hit it with an attack or spell, you deal extra damage equal to your proficiency bonus; and when it deals damage to you, it takes psychic damage equal to your Charisma modifier (minimum of 1). Uses: your Charisma modifier (minimum of 1) per long rest."
         },
         {
           "level": 6,
-          "name": "Cláusula de Fuga",
-          "desc": "Quando você sofre dano, pode usar a sua reação para reduzi-lo à metade. Uma vez por descanso curto ou longo."
+          "name": "Escape Clause",
+          "desc": "When you take damage, you can use your reaction to halve it. Once per short or long rest."
         },
         {
           "level": 10,
-          "name": "Contrato Blindado",
-          "desc": "Você tem vantagem em salvaguardas contra ser enfeitiçado e amedrontado, e ninguém lê seus pensamentos sem a sua permissão."
+          "name": "Ironclad Contract",
+          "desc": "You have advantage on saving throws against being charmed and frightened, and no one can read your thoughts without your permission."
         },
         {
           "level": 14,
-          "name": "Execução da Dívida",
-          "desc": "Uma vez por descanso longo, como ação, a criatura marcada por Cobrar Juros faz uma salvaguarda de Carisma (sua CD de magia): sofre 10d10 de dano psíquico e fica enfeitiçada por você até o fim do seu próximo turno se falhar, ou metade do dano se passar."
+          "name": "Foreclosure",
+          "desc": "Once per long rest, as an action, the creature marked by Collect Interest must make a Charisma saving throw against your spell save DC: on a failure, it takes 10d10 psychic damage and is charmed by you until the end of your next turn; on a success, it takes half as much damage."
         }
       ],
       "source": "nysara",
@@ -42,7 +42,7 @@
             {
               "index": "warlock-1",
               "type": "level",
-              "name": "Bruxo 1"
+              "name": "Warlock 1"
             }
           ],
           "spell": {
@@ -56,7 +56,7 @@
             {
               "index": "warlock-1",
               "type": "level",
-              "name": "Bruxo 1"
+              "name": "Warlock 1"
             }
           ],
           "spell": {
@@ -70,7 +70,7 @@
             {
               "index": "warlock-3",
               "type": "level",
-              "name": "Bruxo 3"
+              "name": "Warlock 3"
             }
           ],
           "spell": {
@@ -84,7 +84,7 @@
             {
               "index": "warlock-3",
               "type": "level",
-              "name": "Bruxo 3"
+              "name": "Warlock 3"
             }
           ],
           "spell": {
@@ -98,7 +98,7 @@
             {
               "index": "warlock-5",
               "type": "level",
-              "name": "Bruxo 5"
+              "name": "Warlock 5"
             }
           ],
           "spell": {
@@ -112,7 +112,7 @@
             {
               "index": "warlock-5",
               "type": "level",
-              "name": "Bruxo 5"
+              "name": "Warlock 5"
             }
           ],
           "spell": {
@@ -126,7 +126,7 @@
             {
               "index": "warlock-7",
               "type": "level",
-              "name": "Bruxo 7"
+              "name": "Warlock 7"
             }
           ],
           "spell": {
@@ -140,7 +140,7 @@
             {
               "index": "warlock-7",
               "type": "level",
-              "name": "Bruxo 7"
+              "name": "Warlock 7"
             }
           ],
           "spell": {
@@ -154,7 +154,7 @@
             {
               "index": "warlock-9",
               "type": "level",
-              "name": "Bruxo 9"
+              "name": "Warlock 9"
             }
           ],
           "spell": {
@@ -168,7 +168,7 @@
             {
               "index": "warlock-9",
               "type": "level",
-              "name": "Bruxo 9"
+              "name": "Warlock 9"
             }
           ],
           "spell": {
@@ -180,37 +180,37 @@
       ]
     },
     {
-      "index": "a-fenda-faminta",
+      "index": "the-hungry-rift",
       "class": {
         "index": "warlock",
-        "name": "Bruxo",
+        "name": "Warlock",
         "url": "/api/2014/classes/warlock"
       },
-      "name": "A Fenda Faminta",
-      "subclass_flavor": "Patrono Transcendental",
+      "name": "The Hungry Rift",
+      "subclass_flavor": "Otherworldly Patron",
       "desc": [
-        "Seu patrono não tem rosto: é a própria Fenda, que tem fome de tudo que existe deste lado. Ela empresta poder a quem lhe dá de comer."
+        "Your patron has no face: it is the Rift itself, hungry for everything that exists on this side. It lends power to those who feed it."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Boca da Fenda",
-          "desc": "Como ação bônus, você abre uma pequena fenda ao lado de uma criatura que possa ver a até 9 m: ela faz uma salvaguarda de Força (sua CD de magia) ou é puxada 3 m em direção à fenda e sofre 1d10 de dano de força. Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+          "name": "Mouth of the Rift",
+          "desc": "As a bonus action, you open a small rift next to a creature you can see within 30 feet: it must succeed on a Strength saving throw against your spell save DC or be pulled 10 feet toward the rift and take 1d10 force damage. Uses: your Charisma modifier (minimum of 1) per long rest."
         },
         {
           "level": 6,
-          "name": "Estômago da Fenda",
-          "desc": "Você tem resistência a dano de força e necrótico."
+          "name": "Belly of the Rift",
+          "desc": "You have resistance to force and necrotic damage."
         },
         {
           "level": 10,
-          "name": "Vazio Interior",
-          "desc": "Quando sofre dano de uma criatura que possa ver, você pode usar a sua reação para se teletransportar até 9 m, e ela sofre 2d10 de dano de força. Uma vez por descanso curto ou longo."
+          "name": "Inner Void",
+          "desc": "When you take damage from a creature you can see, you can use your reaction to teleport up to 30 feet, and it takes 2d10 force damage. Once per short or long rest."
         },
         {
           "level": 14,
-          "name": "Engolir",
-          "desc": "Uma vez por descanso longo, como ação, uma criatura a até 18 m faz uma salvaguarda de Carisma (sua CD de magia). Se falhar, a Fenda a engole até o fim do seu próximo turno e ela volta sofrendo 8d10 de dano de força; se passar, sofre metade e não é engolida."
+          "name": "Swallow",
+          "desc": "Once per long rest, as an action, a creature within 60 feet must make a Charisma saving throw against your spell save DC. On a failure, the Rift swallows it until the end of your next turn and it returns taking 8d10 force damage; on a success, it takes half as much damage and isn't swallowed."
         }
       ],
       "source": "nysara",
@@ -220,7 +220,7 @@
             {
               "index": "warlock-1",
               "type": "level",
-              "name": "Bruxo 1"
+              "name": "Warlock 1"
             }
           ],
           "spell": {
@@ -234,7 +234,7 @@
             {
               "index": "warlock-1",
               "type": "level",
-              "name": "Bruxo 1"
+              "name": "Warlock 1"
             }
           ],
           "spell": {
@@ -248,7 +248,7 @@
             {
               "index": "warlock-3",
               "type": "level",
-              "name": "Bruxo 3"
+              "name": "Warlock 3"
             }
           ],
           "spell": {
@@ -262,7 +262,7 @@
             {
               "index": "warlock-3",
               "type": "level",
-              "name": "Bruxo 3"
+              "name": "Warlock 3"
             }
           ],
           "spell": {
@@ -276,7 +276,7 @@
             {
               "index": "warlock-5",
               "type": "level",
-              "name": "Bruxo 5"
+              "name": "Warlock 5"
             }
           ],
           "spell": {
@@ -290,7 +290,7 @@
             {
               "index": "warlock-5",
               "type": "level",
-              "name": "Bruxo 5"
+              "name": "Warlock 5"
             }
           ],
           "spell": {
@@ -304,7 +304,7 @@
             {
               "index": "warlock-7",
               "type": "level",
-              "name": "Bruxo 7"
+              "name": "Warlock 7"
             }
           ],
           "spell": {
@@ -318,7 +318,7 @@
             {
               "index": "warlock-7",
               "type": "level",
-              "name": "Bruxo 7"
+              "name": "Warlock 7"
             }
           ],
           "spell": {
@@ -332,7 +332,7 @@
             {
               "index": "warlock-9",
               "type": "level",
-              "name": "Bruxo 9"
+              "name": "Warlock 9"
             }
           ],
           "spell": {
@@ -346,7 +346,7 @@
             {
               "index": "warlock-9",
               "type": "level",
-              "name": "Bruxo 9"
+              "name": "Warlock 9"
             }
           ],
           "spell": {
@@ -358,37 +358,37 @@
       ]
     },
     {
-      "index": "a-estrela-moribunda",
+      "index": "the-dying-star",
       "class": {
         "index": "warlock",
-        "name": "Bruxo",
+        "name": "Warlock",
         "url": "/api/2014/classes/warlock"
       },
-      "name": "A Estrela Moribunda",
-      "subclass_flavor": "Patrono Transcendental",
+      "name": "The Dying Star",
+      "subclass_flavor": "Otherworldly Patron",
       "desc": [
-        "Do outro lado da Fenda, uma estrela está morrendo há mil anos. Ela fala com poucos, e o que oferece é a sua última luz: fria, pesada e linda."
+        "On the other side of the Rift, a star has been dying for a thousand years. It speaks to few, and what it offers is its last light: cold, heavy, and beautiful."
       ],
       "features": [
         {
           "level": 1,
-          "name": "Luz que Fere",
-          "desc": "Quando acerta uma criatura com um truque que causa dano, você pode trocar o tipo de dano para radiante; o alvo então brilha e não pode se beneficiar de estar invisível até o fim do seu próximo turno."
+          "name": "Wounding Light",
+          "desc": "When you hit a creature with a cantrip that deals damage, you can change the damage type to radiant; the target then glows and can't benefit from being invisible until the end of your next turn."
         },
         {
           "level": 6,
-          "name": "Calor Moribundo",
-          "desc": "Você tem resistência a dano radiante e de frio."
+          "name": "Dying Warmth",
+          "desc": "You have resistance to radiant and cold damage."
         },
         {
           "level": 10,
-          "name": "Peso da Estrela",
-          "desc": "Uma vez por turno, quando conjura uma magia de bruxo de 1º nível ou maior, cada criatura à sua escolha a até 3 m faz uma salvaguarda de Força (sua CD de magia) ou fica caída."
+          "name": "Weight of the Star",
+          "desc": "Once per turn, when you cast a warlock spell of 1st level or higher, each creature of your choice within 10 feet must succeed on a Strength saving throw against your spell save DC or be knocked prone."
         },
         {
           "level": 14,
           "name": "Supernova",
-          "desc": "Uma vez por descanso longo, como ação, cada criatura à sua escolha a até 9 m faz uma salvaguarda de Constituição (sua CD de magia): sofre 8d8 de dano radiante e fica cega por 1 minuto (repete a salvaguarda no fim de cada turno) se falhar, ou metade do dano sem ficar cega se passar."
+          "desc": "Once per long rest, as an action, each creature of your choice within 30 feet must make a Constitution saving throw against your spell save DC: on a failure, it takes 8d8 radiant damage and is blinded for 1 minute (repeating the save at the end of each of its turns); on a success, it takes half as much damage and isn't blinded."
         }
       ],
       "source": "nysara",
@@ -398,7 +398,7 @@
             {
               "index": "warlock-1",
               "type": "level",
-              "name": "Bruxo 1"
+              "name": "Warlock 1"
             }
           ],
           "spell": {
@@ -412,7 +412,7 @@
             {
               "index": "warlock-1",
               "type": "level",
-              "name": "Bruxo 1"
+              "name": "Warlock 1"
             }
           ],
           "spell": {
@@ -426,7 +426,7 @@
             {
               "index": "warlock-3",
               "type": "level",
-              "name": "Bruxo 3"
+              "name": "Warlock 3"
             }
           ],
           "spell": {
@@ -440,7 +440,7 @@
             {
               "index": "warlock-3",
               "type": "level",
-              "name": "Bruxo 3"
+              "name": "Warlock 3"
             }
           ],
           "spell": {
@@ -454,7 +454,7 @@
             {
               "index": "warlock-5",
               "type": "level",
-              "name": "Bruxo 5"
+              "name": "Warlock 5"
             }
           ],
           "spell": {
@@ -468,7 +468,7 @@
             {
               "index": "warlock-5",
               "type": "level",
-              "name": "Bruxo 5"
+              "name": "Warlock 5"
             }
           ],
           "spell": {
@@ -482,7 +482,7 @@
             {
               "index": "warlock-7",
               "type": "level",
-              "name": "Bruxo 7"
+              "name": "Warlock 7"
             }
           ],
           "spell": {
@@ -496,7 +496,7 @@
             {
               "index": "warlock-7",
               "type": "level",
-              "name": "Bruxo 7"
+              "name": "Warlock 7"
             }
           ],
           "spell": {
@@ -510,7 +510,7 @@
             {
               "index": "warlock-9",
               "type": "level",
-              "name": "Bruxo 9"
+              "name": "Warlock 9"
             }
           ],
           "spell": {
@@ -524,7 +524,7 @@
             {
               "index": "warlock-9",
               "type": "level",
-              "name": "Bruxo 9"
+              "name": "Warlock 9"
             }
           ],
           "spell": {

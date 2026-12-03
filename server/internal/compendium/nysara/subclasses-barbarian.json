@@ -2,109 +2,109 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "caminho-da-brasa-fria",
+      "index": "path-of-the-cold-ember",
       "class": {
         "index": "barbarian",
-        "name": "Bárbaro",
+        "name": "Barbarian",
         "url": "/api/2014/classes/barbarian"
       },
-      "name": "Caminho da Brasa Fria",
-      "subclass_flavor": "Caminho Primal",
+      "name": "Path of the Cold Ember",
+      "subclass_flavor": "Primal Path",
       "desc": [
-        "Em Nysara Hell o fogo nasceu do outro lado da Fenda e chegou frio. Estes bárbaros carregam essa chama gelada na fúria: quanto mais raiva, mais o ar à volta deles congela."
+        "In Nysara Hell, fire was born on the other side of the Rift and arrived cold. These barbarians carry that frozen flame in their rage: the angrier they get, the more the air around them freezes."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Fúria Gélida",
-          "desc": "Enquanto está em fúria, o primeiro ataque corpo a corpo que você acerta em cada turno causa 1d6 de dano de frio extra. O dano extra sobe para 2d6 no 10º nível."
+          "name": "Frozen Rage",
+          "desc": "While raging, the first melee attack you hit on each of your turns deals an extra 1d6 cold damage. The extra damage increases to 2d6 at 10th level."
         },
         {
           "level": 6,
-          "name": "Pele de Cinza",
-          "desc": "Você tem resistência a dano de fogo e de frio."
+          "name": "Ashen Skin",
+          "desc": "You have resistance to fire and cold damage."
         },
         {
           "level": 10,
-          "name": "Geada que Prende",
-          "desc": "Quando você causa o dano extra da Fúria Gélida, o deslocamento do alvo é reduzido em 3 m até o início do seu próximo turno."
+          "name": "Binding Frost",
+          "desc": "When you deal the extra damage of Frozen Rage, the target's speed is reduced by 10 feet until the start of your next turn."
         },
         {
           "level": 14,
-          "name": "Coração de Inverno Infernal",
-          "desc": "Enquanto está em fúria, cada criatura à sua escolha que comece o turno a até 1,5 m de você sofre dano de frio igual ao seu modificador de Constituição (mínimo 1)."
+          "name": "Heart of Infernal Winter",
+          "desc": "While raging, each creature of your choice that starts its turn within 5 feet of you takes cold damage equal to your Constitution modifier (minimum of 1)."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "caminho-das-correntes",
+      "index": "path-of-chains",
       "class": {
         "index": "barbarian",
-        "name": "Bárbaro",
+        "name": "Barbarian",
         "url": "/api/2014/classes/barbarian"
       },
-      "name": "Caminho das Correntes",
-      "subclass_flavor": "Caminho Primal",
+      "name": "Path of Chains",
+      "subclass_flavor": "Primal Path",
       "desc": [
-        "Os senhores de Nysara prendiam almas com correntes. Estes guerreiros arrancaram as correntes — e agora a fúria delas os obedece: elos espectrais saem dos braços e puxam os inimigos."
+        "The lords of Nysara bound souls with chains. These warriors tore the chains away — and now their fury obeys them: spectral links burst from their arms and drag enemies in."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Correntes do Pacto",
-          "desc": "Enquanto está em fúria, você pode tentar agarrar criaturas a até 3 m de você, e uma vez por turno, como ação bônus, pode puxar uma criatura a até 3 m: ela faz uma salvaguarda de Força (CD 8 + proficiência + Força) ou é puxada até ficar adjacente a você."
+          "name": "Chains of the Pact",
+          "desc": "While raging, you can attempt to grapple creatures up to 10 feet away from you, and once per turn, as a bonus action, you can pull a creature within 10 feet: it must make a Strength saving throw (DC 8 + your proficiency bonus + your Strength modifier) or be pulled until it is adjacent to you."
         },
         {
           "level": 6,
-          "name": "Elo Inquebrável",
-          "desc": "Você não pode ser empurrado nem derrubado contra a sua vontade enquanto não estiver incapacitado."
+          "name": "Unbreakable Link",
+          "desc": "You can't be pushed or knocked prone against your will while you aren't incapacitated."
         },
         {
           "level": 10,
-          "name": "Âncora",
-          "desc": "Uma criatura agarrada por você não pode se teletransportar nem mudar de plano, e tem desvantagem em ataques contra criaturas que não sejam você."
+          "name": "Anchor",
+          "desc": "A creature grappled by you can't teleport or change planes, and it has disadvantage on attack rolls against creatures other than you."
         },
         {
           "level": 14,
-          "name": "Grilhões do Inferno",
-          "desc": "Uma vez em cada fúria, quando acerta um ataque corpo a corpo, você pode obrigar o alvo a fazer uma salvaguarda de Força (mesma CD). Se falhar, fica impedido até o fim do seu próximo turno."
+          "name": "Shackles of Hell",
+          "desc": "Once per rage, when you hit with a melee attack, you can force the target to make a Strength saving throw (same DC). On a failure, it is restrained until the end of your next turn."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "caminho-do-eco-da-fenda",
+      "index": "path-of-the-rift-echo",
       "class": {
         "index": "barbarian",
-        "name": "Bárbaro",
+        "name": "Barbarian",
         "url": "/api/2014/classes/barbarian"
       },
-      "name": "Caminho do Eco da Fenda",
-      "subclass_flavor": "Caminho Primal",
+      "name": "Path of the Rift Echo",
+      "subclass_flavor": "Primal Path",
       "desc": [
-        "Alguns que atravessaram a Fenda voltaram 'fora do lugar'. Na fúria, o corpo deles pisca entre dois mundos — um passo aqui, o próximo três metros adiante."
+        "Some who crossed the Rift came back 'out of place'. In their rage, their bodies flicker between two worlds — one step here, the next ten feet ahead."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Passo Partido",
-          "desc": "Uma vez por turno, enquanto está em fúria, você pode trocar até 3 m do seu movimento por um teletransporte para um espaço desocupado que possa ver dentro dessa distância."
+          "name": "Broken Step",
+          "desc": "Once per turn while raging, you can trade up to 10 feet of your movement for a teleport to an unoccupied space you can see within that distance."
         },
         {
           "level": 6,
-          "name": "Sentidos da Fenda",
-          "desc": "Você sente portais, fendas e magias de teletransporte ativas a até 18 m. Criaturas invisíveis a até 3 m de você não ganham vantagem em ataques contra você."
+          "name": "Rift Senses",
+          "desc": "You sense portals, rifts, and active teleportation magic within 60 feet. Invisible creatures within 10 feet of you don't gain advantage on attack rolls against you."
         },
         {
           "level": 10,
-          "name": "Golpe Deslocado",
-          "desc": "Uma vez em cada fúria, quando acerta um ataque corpo a corpo, você pode obrigar o alvo a fazer uma salvaguarda de Carisma (CD 8 + proficiência + Constituição). Se falhar, você o teletransporta para um espaço desocupado que possa ver a até 4,5 m."
+          "name": "Displacing Strike",
+          "desc": "Once per rage, when you hit with a melee attack, you can force the target to make a Charisma saving throw (DC 8 + your proficiency bonus + your Constitution modifier). On a failure, you teleport it to an unoccupied space you can see within 15 feet."
         },
         {
           "level": 14,
-          "name": "Fúria Entre Mundos",
-          "desc": "Enquanto está em fúria, ataques contra você feitos por criaturas a mais de 3 m têm desvantagem: seu corpo não fica parado no mesmo mundo tempo suficiente para ser mirado."
+          "name": "Rage Between Worlds",
+          "desc": "While raging, attack rolls against you made by creatures more than 10 feet away have disadvantage: your body doesn't stay in the same world long enough to be aimed at."
         }
       ],
       "source": "nysara"

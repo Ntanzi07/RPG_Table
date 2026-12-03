@@ -2,37 +2,37 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "colegio-dos-lamentos",
+      "index": "college-of-laments",
       "class": {
         "index": "bard",
-        "name": "Bardo",
+        "name": "Bard",
         "url": "/api/2014/classes/bard"
       },
-      "name": "Colégio dos Lamentos",
-      "subclass_flavor": "Colégio de Bardo",
+      "name": "College of Laments",
+      "subclass_flavor": "Bard College",
       "desc": [
-        "Bardos que aprenderam as canções das almas presas em Nysara. Não cantam para alegrar: cantam para lembrar aos vivos do que os espera — e o medo é a sua arma."
+        "Bards who learned the songs of the souls trapped in Nysara. They don't sing to cheer: they sing to remind the living of what awaits them — and fear is their weapon."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Canção Fúnebre",
-          "desc": "Como ação bônus, você gasta um uso de Inspiração de Bardo e escolhe uma criatura que possa ouvir você a até 18 m. Ela sofre dano psíquico igual a uma rolagem do dado de Inspiração e faz uma salvaguarda de Sabedoria (sua CD de magia); se falhar, fica amedrontada até o fim do seu próximo turno."
+          "name": "Funeral Song",
+          "desc": "As a bonus action, you expend one use of Bardic Inspiration and choose a creature within 60 feet that can hear you. It takes psychic damage equal to one roll of your Bardic Inspiration die and must make a Wisdom saving throw against your spell save DC; on a failure, it is frightened of you until the end of your next turn."
         },
         {
           "level": 3,
-          "name": "Voz dos Perdidos",
-          "desc": "Você ganha proficiência em Intimidação, e sua voz pode soar como vinda de qualquer ponto a até 9 m."
+          "name": "Voice of the Lost",
+          "desc": "You gain proficiency in Intimidation, and your voice can seem to come from any point within 30 feet."
         },
         {
           "level": 6,
-          "name": "Coro dos Perdidos",
-          "desc": "Criaturas amedrontadas por você têm desvantagem em salvaguardas contra as suas magias de bardo."
+          "name": "Choir of the Lost",
+          "desc": "Creatures frightened of you have disadvantage on saving throws against your bard spells."
         },
         {
           "level": 14,
-          "name": "Réquiem",
-          "desc": "Como ação, você canta o lamento completo. Cada criatura à sua escolha a até 9 m faz uma salvaguarda de Sabedoria: se falhar, sofre 6d8 de dano psíquico e fica amedrontada por 1 minuto (repete a salvaguarda no fim de cada turno); se passar, sofre metade e não fica amedrontada. Uma vez por descanso longo."
+          "name": "Requiem",
+          "desc": "As an action, you sing the full lament. Each creature of your choice within 30 feet must make a Wisdom saving throw: on a failure, it takes 6d8 psychic damage and is frightened for 1 minute (repeating the save at the end of each of its turns); on a success, it takes half as much damage and isn't frightened. Once per long rest."
         }
       ],
       "source": "nysara",
@@ -45,68 +45,68 @@
       ]
     },
     {
-      "index": "colegio-do-vidro-estelar",
+      "index": "college-of-starglass",
       "class": {
         "index": "bard",
-        "name": "Bardo",
+        "name": "Bard",
         "url": "/api/2014/classes/bard"
       },
-      "name": "Colégio do Vidro Estelar",
-      "subclass_flavor": "Colégio de Bardo",
+      "name": "College of Starglass",
+      "subclass_flavor": "Bard College",
       "desc": [
-        "Do outro lado da Fenda há estrelas mortas cuja luz ainda viaja. Estes bardos a prendem em vidro e a tocam como música: uma luz que inspira aliados e cega inimigos."
+        "On the other side of the Rift are dead stars whose light is still traveling. These bards trap it in glass and play it like music: a light that inspires allies and blinds enemies."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Lampejo Estelar",
-          "desc": "Uma criatura com um dado de Inspiração de Bardo seu pode, ao acertar um ataque, rolar o dado e somar o resultado ao dano como dano radiante. Você também conhece o truque Luzes Dançantes."
+          "name": "Starflash",
+          "desc": "A creature that has one of your Bardic Inspiration dice can, when it hits with an attack, roll the die and add the number rolled to the damage as radiant damage. You also know the dancing lights cantrip."
         },
         {
           "level": 6,
-          "name": "Brilho Ofuscante",
-          "desc": "Quando conjura uma magia de bardo de 1º nível ou maior, você pode escolher uma criatura a até 9 m: ela faz uma salvaguarda de Constituição (sua CD de magia) ou fica cega até o fim do seu próximo turno. Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+          "name": "Dazzling Glare",
+          "desc": "When you cast a bard spell of 1st level or higher, you can choose a creature within 30 feet: it must succeed on a Constitution saving throw against your spell save DC or be blinded until the end of your next turn. Uses: your Charisma modifier (minimum of 1) per long rest."
         },
         {
           "level": 14,
-          "name": "Céu de Estrelas Mortas",
-          "desc": "Suas magias de bardo que causam dano radiante ignoram resistência a esse dano. Além disso, uma vez por descanso longo, como ação, você enche uma esfera de 6 m de raio a até 36 m de luz estelar por 1 minuto (concentração): criaturas hostis lá dentro têm desvantagem em jogadas de ataque."
+          "name": "Sky of Dead Stars",
+          "desc": "Your bard spells that deal radiant damage ignore resistance to that damage. In addition, once per long rest, as an action, you fill a 20-foot-radius sphere within 120 feet with starlight for 1 minute (concentration): hostile creatures inside it have disadvantage on attack rolls."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "colegio-dos-pactos",
+      "index": "college-of-pacts",
       "class": {
         "index": "bard",
-        "name": "Bardo",
+        "name": "Bard",
         "url": "/api/2014/classes/bard"
       },
-      "name": "Colégio dos Pactos",
-      "subclass_flavor": "Colégio de Bardo",
+      "name": "College of Pacts",
+      "subclass_flavor": "Bard College",
       "desc": [
-        "Em Nysara tudo tem preço e tudo vira contrato. Estes bardos são advogados, negociadores e enganadores: palavras deles prendem tanto quanto correntes."
+        "In Nysara everything has a price and everything becomes a contract. These bards are lawyers, negotiators, and deceivers: their words bind as tightly as chains."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Língua de Contrato",
-          "desc": "Você ganha proficiência em Intuição e Persuasão (ou, se já tiver, soma o dobro do bônus de proficiência nelas)."
+          "name": "Contract Tongue",
+          "desc": "You gain proficiency in Insight and Persuasion (or, if you already have it, you add double your proficiency bonus to those checks)."
         },
         {
           "level": 3,
-          "name": "Cláusula",
-          "desc": "Como ação bônus, gaste um uso de Inspiração de Bardo e escolha uma criatura que possa ouvir você a até 18 m. Na primeira vez antes do início do seu próximo turno em que ela atacar alguém que não seja você, sofre dano psíquico igual a duas rolagens do dado de Inspiração."
+          "name": "Clause",
+          "desc": "As a bonus action, expend one use of Bardic Inspiration and choose a creature within 60 feet that can hear you. The first time before the start of your next turn that it attacks someone other than you, it takes psychic damage equal to two rolls of your Bardic Inspiration die."
         },
         {
           "level": 6,
-          "name": "Selo do Pacto",
-          "desc": "Você pode conjurar Comando sem gastar espaço de magia. Usos: seu modificador de Carisma (mínimo 1) por descanso longo."
+          "name": "Seal of the Pact",
+          "desc": "You can cast command without expending a spell slot. Uses: your Charisma modifier (minimum of 1) per long rest."
         },
         {
           "level": 14,
-          "name": "Dívida Cobrada",
-          "desc": "Quando uma criatura passa numa salvaguarda contra uma magia de encantamento sua, você pode usar sua reação para obrigá-la a rolar de novo e usar o novo resultado. Uma vez por descanso curto ou longo."
+          "name": "Debt Collected",
+          "desc": "When a creature succeeds on a saving throw against one of your enchantment spells, you can use your reaction to force it to reroll and use the new result. Once per short or long rest."
         }
       ],
       "source": "nysara",

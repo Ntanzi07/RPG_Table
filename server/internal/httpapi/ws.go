@@ -12,10 +12,12 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"rpgtable/internal/db/sqlc"
 	"rpgtable/internal/fog"
 	"rpgtable/internal/realtime"
+	"rpgtable/internal/uploads"
 )
 
 // Mesa em tempo real (ADR 0019).
@@ -24,7 +26,8 @@ import (
 //
 //	servidor → cliente
 //	  hello    {you}            ao conectar: quem você é
-//	  table    {map, tokens}    ESTADO COMPLETO da mesa (ao conectar e a cada mudança);
+//	  table    {map, tokens, scene}  ESTADO COMPLETO da mesa (ao conectar e a cada mudança);
+//	                            scene = cenário do Mundo (só a imagem; map fica null)
 //	                            tokens ocultos só vão para o mestre
 //	  view     {mapId, view}    só a câmera (leve; o mestre arrastando o mapa)
 //	  drag     {tokenId, to}    "fantasma" de um token sendo arrastado (to null = soltou/cancelou)
@@ -50,10 +53,11 @@ type cell struct {
 	Row int32 `json:"row"`
 }
 
-// tableState é o que a mesa mostra. Map nil = mesa vazia.
+// tableState é o que a mesa mostra. Map e Scene nil = mesa vazia.
 type tableState struct {
 	Map    *mapOut    `json:"map"`
 	Tokens []tokenOut `json:"tokens"`
+	Scene  *sceneOut  `json:"scene"` // cenário (ADR 0030): só a imagem de um lugar do Mundo
 	fog    *fog.Set   // névoa do mapa (nil = desligada); não vai no JSON
 }
 
@@ -84,8 +88,16 @@ type tokenMeta struct {
 	size   int16
 }
 
+// sceneOut: o cenário na mesa. Só título e imagem: o texto da entrada (que pode ser
+// secreta) nunca vai para a tela da mesa.
+type sceneOut struct {
+	ID       string `json:"id"`
+	Title    string `json:"title"`
+	ImageURL string `json:"imageUrl"`
+}
+
 func tableMsg(t tableState) map[string]any {
-	return map[string]any{"type": "table", "map": t.Map, "tokens": t.Tokens}
+	return map[string]any{"type": "table", "map": t.Map, "tokens": t.Tokens, "scene": t.Scene}
 }
 
 // liveTable é o estado "quente" em memória: qual mapa está na mesa e as
@@ -112,7 +124,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		return // Accept já respondeu o erro HTTP
 	}
 	screen := r.URL.Query().Get("screen")
-	if screen != "mesa" && screen != "controle" {
+	if screen != "mesa" && screen != "controle" && screen != "jogo" && screen != "ficha" {
 		screen = "app"
 	}
 	info := realtime.Info{UserID: u.ID.String(), Username: u.Username, Master: u.IsMaster, Screen: screen}
@@ -213,7 +225,15 @@ func (s *Server) tableSnapshot(ctx context.Context) (tableState, error) {
 		s.live.mu.Lock()
 		s.live.activeID, s.live.tokens, s.live.fog = "", map[string]tokenMeta{}, nil
 		s.live.mu.Unlock()
-		return tableState{Tokens: []tokenOut{}}, nil
+		out := tableState{Tokens: []tokenOut{}}
+		sc, err := s.queries.GetActiveScene(ctx)
+		switch {
+		case err == nil:
+			out.Scene = &sceneOut{ID: sc.ID.String(), Title: sc.Title, ImageURL: uploads.URL(sc.Image)}
+		case !errors.Is(err, pgx.ErrNoRows):
+			return tableState{}, err
+		}
+		return out, nil
 	}
 	if err != nil {
 		return tableState{}, err
@@ -254,6 +274,13 @@ func (s *Server) publishTable(ctx context.Context) {
 	}
 	s.hub.Broadcast(tableMsg(t), func(c *realtime.Client) bool { return c.Master })
 	s.hub.Broadcast(tableMsg(t.forViewer(false)), func(c *realtime.Client) bool { return !c.Master })
+}
+
+// publishHero avisa que a ficha/sessão de um herói mudou. Vai só o id: cada tela
+// busca de novo pelo REST, que aplica as permissões (o resumo público para quem
+// não é dono nem mestre). Chamado DEPOIS de gravar.
+func (s *Server) publishHero(id pgtype.UUID) {
+	s.hub.Broadcast(map[string]any{"type": "hero", "characterId": id}, nil)
 }
 
 func (s *Server) publishPresence() {

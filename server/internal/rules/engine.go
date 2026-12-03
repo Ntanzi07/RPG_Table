@@ -101,6 +101,14 @@ type Spellcasting struct {
 	AttackBonus   int         `json:"attackBonus"`
 	CantripsKnown int         `json:"cantripsKnown"`
 	Slots         map[int]int `json:"slots"` // nível do espaço -> quantidade
+	// Escolha de magias (D4d). Mode: "known" (bardo, feiticeiro, patrulheiro, bruxo: lista
+	// fixa), "prepared" (clérigo, druida, paladino: preparam da lista inteira da classe) ou
+	// "spellbook" (mago: grimório, prepara parte dele).
+	ClassSlug   string `json:"classSlug"`
+	Mode        string `json:"mode"`
+	MaxLevel    int    `json:"maxLevel"`    // maior círculo com espaço (0 = só truques)
+	SpellsKnown int    `json:"spellsKnown"` // known: magias conhecidas; spellbook: magias no grimório
+	PreparedMax int    `json:"preparedMax"` // prepared/spellbook: quantas preparar
 	// Magias que a subclasse dá (domínio, juramento, patrono) já liberadas no nível atual.
 	SubclassSpells []SpellName `json:"subclassSpells,omitempty"`
 }
@@ -137,7 +145,18 @@ type Computed struct {
 	Proficiencies     []string              `json:"proficiencies"`
 	Languages         []string              `json:"languages"`
 	Features          []Feature             `json:"features"`
+	Spells            []SpellOut            `json:"spells"` // as magias da ficha, resolvidas no compêndio
+	Carry             Carry                 `json:"carry"`
 	Warnings          []string              `json:"warnings"`
+}
+
+// Carry: peso carregado (lb) e capacidade (Força × 15, Livro do Jogador).
+// ItemWeights acompanha a ordem do inventário da ficha: peso da linha (já × qtd);
+// null quando o compêndio não diz (itens mágicos, itens sem peso).
+type Carry struct {
+	Weight      float64    `json:"weight"`
+	Capacity    int        `json:"capacity"`
+	ItemWeights []*float64 `json:"itemWeights"`
 }
 
 func Mod(score int) int {
@@ -157,7 +176,7 @@ func (c *Catalog) Compute(s Sheet) Computed {
 	out := Computed{
 		Abilities: map[string]AbilityOut{}, Saves: map[string]CheckOut{},
 		Skills: []SkillOut{}, Attacks: []Attack{}, Spellcasting: []Spellcasting{},
-		Proficiencies: []string{}, Languages: []string{}, Features: []Feature{},
+		Proficiencies: []string{}, Languages: []string{}, Features: []Feature{}, Spells: []SpellOut{},
 		Warnings: []string{}, HitDice: []string{},
 	}
 	warn := func(f string, a ...any) { out.Warnings = append(out.Warnings, fmt.Sprintf(f, a...)) }
@@ -190,6 +209,9 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		warn("a sub-raça %s não pertence à raça escolhida", sub.Name)
 	}
 	out.Speed = race.Speed
+	if hasSub && sub.Speed > 0 { // sub-raça mais rápida (ex.: Sylvan Elf, 35 ft)
+		out.Speed = sub.Speed
+	}
 
 	// ----- atributos -----
 	racial := map[string]int{}
@@ -410,8 +432,10 @@ func (c *Catalog) Compute(s Sheet) Computed {
 				for n := 1; n <= 9; n++ {
 					if v := ld.Spellcasting[fmt.Sprintf("spell_slots_level_%d", n)]; v > 0 {
 						sp.Slots[n] = v
+						sp.MaxLevel = n
 					}
 				}
+				spellLimits(&sp, cl.Class, cl.Level, ld.Spellcasting["spells_known"], mod(ab))
 				out.Spellcasting = append(out.Spellcasting, sp)
 			}
 		}
@@ -419,6 +443,7 @@ func (c *Catalog) Compute(s Sheet) Computed {
 	if len(out.Spellcasting) > 1 {
 		warn("multiclasse conjuradora: some os espaços pela tabela de multiclasse do livro")
 	}
+	c.computeSpells(s, &out, warn)
 	hp += mod("con") * lvl
 	if hp < lvl {
 		hp = lvl // no mínimo 1 PV por nível
@@ -555,7 +580,8 @@ func (c *Catalog) computeEquipment(s Sheet, refs map[string]bool, out *Computed,
 
 	var armor *equipmentData
 	shield := false
-	for _, it := range s.Inventory {
+	out.Carry = Carry{Capacity: out.Abilities["str"].Score * 15, ItemWeights: make([]*float64, len(s.Inventory))}
+	for i, it := range s.Inventory {
 		if it.Kind != "equipment" {
 			continue // itens mágicos: só descrição por enquanto
 		}
@@ -563,6 +589,15 @@ func (c *Catalog) computeEquipment(s Sheet, refs map[string]bool, out *Computed,
 		if !c.get("equipment", it.Slug, &e) {
 			warn("item %q não encontrado no compêndio", it.Slug)
 			continue
+		}
+		if e.Weight > 0 {
+			qty := it.Qty
+			if qty < 1 {
+				qty = 1
+			}
+			w := e.Weight * float64(qty)
+			out.Carry.ItemWeights[i] = &w
+			out.Carry.Weight += w
 		}
 		if !it.Equipped {
 			continue

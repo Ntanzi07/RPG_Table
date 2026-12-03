@@ -39,12 +39,6 @@ export function distanceCells(a: Cell, b: Cell, diagonal: '5e' | 'alt'): number 
   return diagonal === 'alt' ? long + Math.floor(short / 2) : long
 }
 
-export function distanceLabel(a: Cell, b: Cell, diagonal: '5e' | 'alt', feetPerCell: number) {
-  const n = distanceCells(a, b, diagonal)
-  const ft = n * feetPerCell
-  return `${ft} pés · ${(ft * 0.3).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} m`
-}
-
 // Névoa: o token aparece para a mesa se algum quadrado dele está revelado
 // (mesma regra do servidor — usada aqui só na "prévia da mesa" do mestre).
 export function revealedSet(runs: [number, number, number][]) {
@@ -55,4 +49,43 @@ export function revealedSet(runs: [number, number, number][]) {
 export function anyRevealed(s: Set<string>, at: Cell, size: number) {
   for (let dr = 0; dr < size; dr++) for (let dc = 0; dc < size; dc++) if (s.has(`${at.col + dc},${at.row + dr}`)) return true
   return false
+}
+
+// ---------- deslocamento: limite do arraste ----------
+
+// Quantos quadrados o deslocamento (pés) permite. null = sem limite (move livre).
+export function reachCells(speedFeet: number | undefined, feetPerCell: number): number | null {
+  if (!speedFeet || speedFeet <= 0 || feetPerCell <= 0) return null
+  return Math.floor(speedFeet / feetPerCell)
+}
+
+// "Ímã": se `to` passa do alcance, devolve o último quadrado alcançável andando
+// em linha reta de `from` rumo a `to` (na direção do arraste). Amostra a reta
+// quadrado a quadrado — com a regra 5e, para exatamente a `max` quadrados.
+export function clampCell(from: Cell, to: Cell, max: number, diagonal: '5e' | 'alt'): Cell {
+  if (distanceCells(from, to, diagonal) <= max) return to
+  const dx = to.col - from.col
+  const dy = to.row - from.row
+  const steps = Math.max(Math.abs(dx), Math.abs(dy))
+  let best = from
+  for (let i = 1; i <= steps; i++) {
+    const c = { col: from.col + Math.round((dx * i) / steps), row: from.row + Math.round((dy * i) / steps) }
+    if (distanceCells(from, c, diagonal) > max) break
+    best = c
+  }
+  return best
+}
+
+// Área que o token pode ocupar: todo quadrado coberto por ele em alguma posição
+// alcançável (um token Grande "varre" 2×2 a partir de cada canto possível).
+// Devolve chaves "col,row" — fácil de testar vizinho para desenhar a borda.
+export function reachArea(from: Cell, max: number, diagonal: '5e' | 'alt', size: number): Set<string> {
+  const area = new Set<string>()
+  for (let dr = -max; dr <= max; dr++) {
+    for (let dc = -max; dc <= max; dc++) {
+      if (distanceCells({ col: 0, row: 0 }, { col: dc, row: dr }, diagonal) > max) continue
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) area.add(`${from.col + dc + c},${from.row + dr + r}`)
+    }
+  }
+  return area
 }

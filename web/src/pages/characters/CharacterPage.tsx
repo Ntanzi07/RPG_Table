@@ -1,11 +1,20 @@
+import { ImagePlus, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { useCharacter, useDeleteCharacter, useUploadPhoto } from '../../api/hooks'
+import { useNavigate, useParams } from 'react-router'
+import { useCampaigns, useCharacter, useDeleteCharacter, useSetCharacterCampaign, useUploadPhoto } from '../../api/hooks'
 import { isFull, type CharacterFull, type CharacterPublic } from '../../api/types'
-import { ErrorBox, Loading, Page } from '../../components/common'
-import { Combat, ComputedWarnings, CoreStats, FeaturesAndProfs, Inventory, SavesAndSkills } from './ComputedView'
+import { errorMessage } from '../../api/client'
+import { ClassIcon } from '../../components/ClassIcon'
+import { ErrorBox, Loading } from '../../components/common'
+import { IMAGE_ACCEPT, imageProblem } from '../../lib/image'
+import { Combat, ComputedWarnings, CoreStats, FeaturesAndProfs, SavesAndSkills } from './ComputedView'
+import { InventoryTab, NotesTab, StoryTab } from './SheetNotebook'
+import { SessionPanel } from './SessionPanel'
+import { LevelUpNotice } from './LevelUpNotice'
+import { useTableSocket } from '../../api/socket'
+import { SpellsTab } from './SpellsTab'
 
-const TABS = ['Combate', 'Perícias', 'Inventário', 'Recursos', 'História', 'Notas'] as const
+const TABS = ['Combate', 'Magias', 'Perícias', 'Inventário', 'Recursos', 'História', 'Notas'] as const
 type Tab = (typeof TABS)[number]
 
 // /fichas/:id — dono e mestre veem tudo; os outros, o resumo público.
@@ -17,32 +26,64 @@ export function CharacterPage() {
   if (error || !data) return <ErrorBox error={error} />
 
   return (
-    <Page title={data.name} actions={data.canEdit && <OwnerActions c={data} />}>
-      <Header c={data} />
+    <div className="page char-page">
+      <Banner c={data} />
       {isFull(data) ? <FullSheet c={data} /> : <PublicSheet c={data} />}
-    </Page>
+    </div>
   )
 }
 
-function Header({ c }: { c: CharacterPublic }) {
+// Cabeçalho da ficha: retrato pequeno (troca na hora) e a identidade ao lado.
+// (O banner com o retrato de fundo saiu a pedido do Nathan: com foto comum não fica bom.)
+function Banner({ c }: { c: CharacterPublic }) {
   const upload = useUploadPhoto(c.id)
+  const [problem, setProblem] = useState<string>()
+  const cls = c.classes[0]?.class ?? ''
+  function pick(f?: File) {
+    if (!f) return
+    const p = imageProblem(f)
+    setProblem(p ?? undefined)
+    if (!p) upload.mutate(f)
+  }
   return (
-    <div className="char-header">
-      <div className="avatar big">
-        {c.photo ? <img src={c.photo} alt={c.name} /> : <span>{c.name[0]}</span>}
-        {c.canEdit && (
-          <label className="upload">
-            trocar foto
-            <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
+    <header className="char-head">
+      <div className="char-head-portrait">
+        {c.photo ? <img src={c.photo} alt={`Retrato de ${c.name}`} /> : <ClassIcon slug={cls} size={44} />}
+        {upload.isPending && <span className="portrait-busy"><LoaderCircle size={20} aria-hidden /></span>}
+      </div>
+      <div className="char-head-info">
+        <p className="label">{[c.raceName, `nível ${c.level}`].filter(Boolean).join(' · ')}</p>
+        <h1>{c.name}</h1>
+        <p className="char-banner-class">{cls && <ClassIcon slug={cls} size={20} />}{c.classSummary || 'sem classe'}</p>
+        <div className="char-banner-meta">
+          <span><span className="label">Jogador</span> {c.ownerName}</span>
+          <span><span className="label">Campanha</span> {c.canEdit ? <CampaignSelect c={c} /> : (c.campaignName || '—')}</span>
+        </div>
+        {(problem || upload.error) && <p className="error portrait-error" role="alert">{problem ?? errorMessage(upload.error)}</p>}
+      </div>
+      {c.canEdit && (
+        <div className="char-head-tools">
+          <label className="button">
+            <ImagePlus size={16} aria-hidden />{c.photo ? 'Trocar retrato' : 'Pôr retrato'}
+            <input type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
           </label>
-        )}
-      </div>
-      <div>
-        <p className="big">{[c.raceName, c.classSummary].filter(Boolean).join(' · ')}</p>
-        <p className="muted">nível {c.level} · jogador: {c.ownerName}</p>
-        <ErrorBox error={upload.error} />
-      </div>
-    </div>
+          <OwnerActions c={c} />
+        </div>
+      )}
+    </header>
+  )
+}
+
+// Em que campanha o herói está jogando (dono ou mestre trocam; "fora" = guardado).
+function CampaignSelect({ c }: { c: CharacterPublic }) {
+  const { data } = useCampaigns()
+  const set = useSetCharacterCampaign(c.id)
+  return (
+    <select className="campaign-select" aria-label="Campanha do herói" value={c.campaignId ?? ''} disabled={set.isPending}
+      onChange={(e) => set.mutate(e.target.value || null)}>
+      <option value="">fora de campanha</option>
+      {data?.map((k) => <option key={k.id} value={k.id}>{k.name}{k.active ? ' (ativa)' : ''}</option>)}
+    </select>
   )
 }
 
@@ -51,7 +92,6 @@ function OwnerActions({ c }: { c: CharacterPublic }) {
   const nav = useNavigate()
   return (
     <>
-      <Link to={`/fichas/${c.id}/editar`} className="button">Editar</Link>
       <button
         className="danger"
         onClick={() => confirm(`Apagar ${c.name}? Não dá para desfazer.`) && del.mutate(c.id, { onSuccess: () => nav('/fichas') })}
@@ -62,42 +102,47 @@ function OwnerActions({ c }: { c: CharacterPublic }) {
   )
 }
 
+// Quem não é dono nem mestre: retrato, identidade, história e aparência.
 function PublicSheet({ c }: { c: CharacterPublic }) {
   return (
-    <div className="card">
-      <p className="muted">Você vê o resumo público desta ficha. Atributos, inventário e notas são do jogador e do mestre.</p>
-      <h3>História</h3>
+    <div className="prose sheet-story">
+      <h3 className="label">História</h3>
       <p className="pre">{c.story || '—'}</p>
-      <h3>Aparência</h3>
+      <h3 className="label">Aparência</h3>
       <p className="pre">{c.appearance || '—'}</p>
+      <p className="muted small-note">Atributos, inventário e notas são do jogador e do mestre.</p>
     </div>
   )
 }
 
 function FullSheet({ c }: { c: CharacterFull }) {
+  useTableSocket('ficha') // mudanças feitas pelo mestre na tela de jogo chegam ao vivo
   const [tab, setTab] = useState<Tab>('Combate')
   const s = c.sheet
+  // a aba Magias só aparece para quem conjura (ou já tem magias na ficha)
+  const casts = c.computed.spellcasting.some((x) => x.mode) || c.computed.spells.length > 0
   return (
     <>
+      <div className="char-stats">
+        <CoreStats c={c.computed} hpCurrent={s.hpCurrent} />
+      </div>
+      <LevelUpNotice c={c} />
+      <SessionPanel c={c} />
       <ComputedWarnings c={c.computed} />
-      <CoreStats c={c.computed} hpCurrent={s.hpCurrent} />
-      <div className="tabs">
-        {TABS.map((t) => (
-          <button key={t} className={t === tab ? 'active' : ''} onClick={() => setTab(t)}>{t}</button>
+      <div className="tabs" role="tablist">
+        {TABS.filter((t) => t !== 'Magias' || casts).map((t) => (
+          <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? 'active' : ''} onClick={() => setTab(t)}>{t}</button>
         ))}
       </div>
-      {tab === 'Combate' && <Combat c={c.computed} />}
-      {tab === 'Perícias' && <SavesAndSkills c={c.computed} />}
-      {tab === 'Inventário' && <Inventory sheet={s} />}
-      {tab === 'Recursos' && <FeaturesAndProfs c={c.computed} />}
-      {tab === 'História' && (
-        <div className="card">
-          <h3>História</h3><p className="pre">{s.story || '—'}</p>
-          <h3>Aparência</h3><p className="pre">{s.appearance || '—'}</p>
-          <h3>Personalidade</h3><p className="pre">{s.personality || '—'}</p>
-        </div>
-      )}
-      {tab === 'Notas' && <div className="card"><p className="pre">{s.notes || '—'}</p></div>}
+      <div role="tabpanel">
+        {tab === 'Combate' && <Combat c={c.computed} />}
+        {tab === 'Magias' && <SpellsTab c={c} />}
+        {tab === 'Perícias' && <SavesAndSkills c={c.computed} />}
+        {tab === 'Inventário' && <InventoryTab c={c} />}
+        {tab === 'Recursos' && <FeaturesAndProfs c={c.computed} />}
+        {tab === 'História' && <StoryTab c={c} />}
+        {tab === 'Notas' && <NotesTab c={c} />}
+      </div>
     </>
   )
 }

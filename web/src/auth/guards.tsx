@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (me.isLoading || health.isLoading) return <Loading />
   if (health.data?.setupNeeded) return <Navigate to="/setup" replace />
   if (me.error instanceof ApiError && me.error.status === 401) {
-    return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />
+    return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
   }
   if (!me.data) return <Loading />
   return <>{children}</>

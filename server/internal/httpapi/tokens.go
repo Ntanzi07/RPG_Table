@@ -2,10 +2,13 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -32,6 +35,11 @@ type tokenOut struct {
 	Row           int32  `json:"row"`
 	Hidden        bool   `json:"hidden"`
 	PhotoURL      string `json:"photoUrl,omitempty"`
+	// Deslocamento em pés (limite do arraste no controle do mestre).
+	// Só preenchido por withSpeeds nas respostas do MESTRE; 0 = desconhecido (move livre).
+	Speed int `json:"speed,omitempty"`
+
+	monsterSpeed string // JSON do compêndio ({"walk": "30 ft.", ...}); não vai para o cliente
 }
 
 func (s *Server) listTokens(ctx context.Context, mapID pgtype.UUID) ([]tokenOut, error) {
@@ -45,6 +53,7 @@ func (s *Server) listTokens(ctx context.Context, mapID pgtype.UUID) ([]tokenOut,
 			ID: t.ID.String(), MapID: t.MapID.String(), Kind: t.Kind,
 			MonsterSlug: t.MonsterSlug.String, MonsterSource: t.MonsterSource.String,
 			Label: t.Label, Size: t.Size, Col: t.Col, Row: t.Row, Hidden: t.Hidden,
+			monsterSpeed: t.MonsterSpeed,
 		}
 		if t.CharacterID.Valid {
 			o.CharacterID = t.CharacterID.String()
@@ -57,6 +66,61 @@ func (s *Server) listTokens(ctx context.Context, mapID pgtype.UUID) ([]tokenOut,
 	}
 	return out, nil
 }
+
+// withSpeeds preenche o deslocamento de cada token (só para o mestre: a mesa
+// não precisa, e a velocidade do monstro é informação do mestre).
+//   - personagem: o que o motor calcula da ficha (Computed.Speed);
+//   - monstro: o do compêndio (andar; se não anda, o maior que tiver — voo, natação…);
+//   - marcador ou sem dado: 0 = move livre.
+// Calcula a ficha a cada chamada: são poucos personagens por mapa e assim a
+// velocidade nunca fica velha (mudou a raça na ficha → muda aqui).
+func (s *Server) withSpeeds(ctx context.Context, tokens []tokenOut) ([]tokenOut, error) {
+	for i := range tokens {
+		t := &tokens[i]
+		switch t.Kind {
+		case "monster":
+			t.Speed = monsterSpeed(t.monsterSpeed)
+		case "character":
+			id, ok := parseUUID(t.CharacterID)
+			if !ok {
+				continue
+			}
+			c, err := s.queries.GetCharacter(ctx, id)
+			if errors.Is(err, pgx.ErrNoRows) {
+				continue
+			} else if err != nil {
+				return nil, err
+			}
+			t.Speed = s.catalog.Compute(rowToInput(c).Sheet).Speed
+		}
+	}
+	return tokens, nil
+}
+
+// monsterSpeed lê {"walk": "30 ft.", "fly": "60 ft. (hover)"} → 30.
+// Sem andar (fantasma: walk 0, fly 40) usa o maior dos outros.
+func monsterSpeed(raw string) int {
+	var m map[string]any
+	if raw == "" || json.Unmarshal([]byte(raw), &m) != nil {
+		return 0
+	}
+	feet := func(v any) int {
+		n, _ := strconv.Atoi(leadingDigits.FindString(strings.TrimSpace(fmt.Sprint(v))))
+		return n
+	}
+	if w := feet(m["walk"]); w > 0 {
+		return w
+	}
+	best := 0
+	for k, v := range m {
+		if k != "hover" {
+			best = max(best, feet(v))
+		}
+	}
+	return best
+}
+
+var leadingDigits = regexp.MustCompile(`^\d+`)
 
 // Tamanhos do 5e → quadrados ocupados (Miúdo e Pequeno ocupam 1 na prática).
 var sizeCells = map[string]int16{"tiny": 1, "small": 1, "medium": 1, "large": 2, "huge": 3, "gargantuan": 4}
@@ -231,6 +295,9 @@ func (s *Server) afterTokenChange(w http.ResponseWriter, r *http.Request, mapID 
 		s.publishTable(r.Context())
 	}
 	tokens, err := s.listTokens(r.Context(), mapID)
+	if err == nil {
+		tokens, err = s.withSpeeds(r.Context(), tokens)
+	}
 	if err != nil {
 		internalError(w, err)
 		return

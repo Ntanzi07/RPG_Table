@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMapActions, useMaps } from '../../../api/hooks'
+import type { MapKind } from '../../../api/types'
 import { ErrorBox, Field, Loading, Page } from '../../../components/common'
 
 // /mestre/mapas — enviar, listar, escolher o da mesa, apagar.
@@ -17,11 +18,14 @@ export function MapsPage() {
       <div className="grid">
         {data?.map((m) => (
           <div key={m.id} className={`card map-card ${m.active ? 'active-map' : ''}`}>
-            <Link to={`/mestre/mapas/${m.id}`}><img src={m.imageUrl} alt={m.name} /></Link>
+            {m.kind === 'scene'
+              ? <img src={m.imageUrl} alt={m.name} />
+              : <Link to={`/mestre/mapas/${m.id}`}><img src={m.imageUrl} alt={m.name} /></Link>}
             <strong>{m.name}</strong> {m.active && <span className="badge">na mesa</span>}
+            <span className="badge">{m.kind === 'scene' ? 'imagem do lugar' : 'mapa de mesa'}</span>
             <small className="muted"> {m.width}×{m.height}px</small>
             <div className="actions">
-              <Link to={`/mestre/mapas/${m.id}`} className="button">Abrir</Link>
+              {m.kind === 'battle' && <Link to={`/mestre/mapas/${m.id}`} className="button">Abrir</Link>}
               {m.active
                 ? <button onClick={() => actions.setActive.mutate(null)}>Tirar da mesa</button>
                 : <button onClick={() => actions.setActive.mutate(m.id)}>Mostrar na mesa</button>}
@@ -38,6 +42,7 @@ function UploadForm() {
   const { create } = useMapActions()
   const [name, setName] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [kind, setKind] = useState<MapKind>('battle')
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -47,6 +52,7 @@ function UploadForm() {
     const fd = new FormData()
     fd.append('name', name || file.name.replace(/\.[^.]+$/, ''))
     fd.append('image', file)
+    fd.append('kind', kind)
     fd.append('width', String(dims.w))
     fd.append('height', String(dims.h))
     create.mutate(fd, { onSuccess: () => { setName(''); setFile(null) } })
@@ -55,6 +61,12 @@ function UploadForm() {
   return (
     <form className="card row" onSubmit={onSubmit}>
       <Field label="Nome do mapa"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="A Fenda" /></Field>
+      <Field label="Tipo" hint={kind === 'battle' ? 'grid, tokens e névoa: para combate' : 'fundo de roleplay: a mesa mostra a imagem inteira'}>
+        <select value={kind} onChange={(e) => setKind(e.target.value as MapKind)}>
+          <option value="battle">Mapa de mesa (batalha)</option>
+          <option value="scene">Imagem do lugar</option>
+        </select>
+      </Field>
       <Field label="Imagem (até 25 MB)"><input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
       <div className="actions"><button disabled={!file || create.isPending}>{create.isPending ? 'Enviando…' : 'Enviar mapa'}</button></div>
       <ErrorBox error={create.error} />

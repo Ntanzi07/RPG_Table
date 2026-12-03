@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useEntry } from '../api/hooks'
@@ -32,8 +33,8 @@ export function EntryPeek({ kind, slug, label }: { kind: string; slug: string; l
   const { data, isLoading } = useEntry(kind, slug, open)
   return (
     <span className="peek">
-      <button type="button" className="link" onClick={() => setOpen(!open)}>
-        {open ? '▾' : '▸'} {label}
+      <button type="button" className={`peek-toggle ${open ? 'open' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <ChevronRight size={14} aria-hidden />{label}
       </button>
       {open && (
         <div className="peek-body">
@@ -41,8 +42,8 @@ export function EntryPeek({ kind, slug, label }: { kind: string; slug: string; l
           {data && (
             <>
               <EntryQuickFacts kind={kind} data={data.data} />
-              <Desc value={data.dataPt?.desc ?? data.data.desc} />
-              <Link to={`/compendio/${kind}/${slug}`}>abrir no compêndio →</Link>
+              <Desc value={data.data.desc} />
+              <Link to={`/compendio/${kind}/${slug}`} className="small-link">Abrir no compêndio</Link>
             </>
           )}
         </div>

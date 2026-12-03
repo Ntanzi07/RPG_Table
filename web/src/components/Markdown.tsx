@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { useWorld } from '../api/hooks'
 import { slugify } from '../lib/slug'
+import { entryPath } from '../pages/world/kinds'
 
 // Texto do Mundo em Markdown, com links de wiki: [[Cidadela de Vorn]] ou
 // [[cidadela-de-vorn|a cidadela]]. O react-markdown NÃO interpreta HTML cru
@@ -10,8 +11,9 @@ import { slugify } from '../lib/slug'
 //
 // O link só vira link se a entrada existe PARA QUEM ESTÁ LENDO (a lista do
 // servidor já vem filtrada): jogador vê texto puro onde o alvo é segredo.
-export function Markdown({ text }: { text: string }) {
-  const { data } = useWorld()
+// campaign: de qual campanha são os links (ADR 0029).
+export function Markdown({ text, campaign }: { text: string; campaign: string }) {
+  const { data } = useWorld({ campaign })
   const bySlug = new Map<string, string>()
   for (const e of data ?? []) {
     bySlug.set(e.slug, e.slug)
@@ -20,7 +22,7 @@ export function Markdown({ text }: { text: string }) {
   const md = text.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_m, target: string, label?: string) => {
     const shown = (label || target).trim().replace(/[[\]]/g, '')
     const slug = bySlug.get(slugify(target.trim()))
-    return slug ? `[${shown}](/mundo/${slug})` : shown
+    return slug ? `[${shown}](${entryPath(campaign, slug)})` : shown
   })
   return (
     <div className="markdown">

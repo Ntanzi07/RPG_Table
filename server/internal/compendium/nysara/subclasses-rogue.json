@@ -2,109 +2,109 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "ladrao-de-ecos",
+      "index": "echo-thief",
       "class": {
         "index": "rogue",
-        "name": "Ladino",
+        "name": "Rogue",
         "url": "/api/2014/classes/rogue"
       },
-      "name": "Ladrão de Ecos",
-      "subclass_flavor": "Arquétipo Ladino",
+      "name": "Echo Thief",
+      "subclass_flavor": "Roguish Archetype",
       "desc": [
-        "Na Fenda, cada pessoa deixa um eco. Estes ladinos aprenderam a roubá-lo: um pedaço da memória, da voz, do jeito de andar — e às vezes do nome."
+        "In the Rift, every person leaves an echo. These rogues learned to steal it: a piece of memory, of voice, of the way someone walks — and sometimes of their name."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Roubar o Eco",
-          "desc": "Quando causa dano de Ataque Furtivo, você rouba um eco do alvo: até o fim do seu próximo turno ele não consegue fazer ataques de oportunidade contra você, e você descobre uma lembrança superficial dele (o mestre escolhe)."
+          "name": "Steal the Echo",
+          "desc": "When you deal Sneak Attack damage, you steal an echo from the target: until the end of your next turn it can't make opportunity attacks against you, and you learn one of its surface memories (the GM chooses)."
         },
         {
           "level": 9,
-          "name": "Ecos Guardados",
-          "desc": "Você guarda até três ecos roubados (até um descanso longo). Gaste um para ter vantagem num teste de Carisma para se passar pela criatura dona do eco, imitando voz e jeito."
+          "name": "Kept Echoes",
+          "desc": "You can keep up to three stolen echoes (until a long rest). Spend one to have advantage on a Charisma check to pass yourself off as the echo's owner, imitating its voice and manner."
         },
         {
           "level": 13,
-          "name": "Eco Distorcido",
-          "desc": "Quando uma criatura que você possa ver ataca você, você pode usar a sua reação para deixar um eco seu no lugar: o ataque tem desvantagem. Usos: seu modificador de Destreza (mínimo 1) por descanso longo."
+          "name": "Distorted Echo",
+          "desc": "When a creature you can see attacks you, you can use your reaction to leave an echo of yourself in your place: the attack has disadvantage. Uses: your Dexterity modifier (minimum of 1) per long rest."
         },
         {
           "level": 17,
-          "name": "Roubar o Nome",
-          "desc": "Uma vez por descanso longo, quando causa dano de Ataque Furtivo, você pode obrigar o alvo a fazer uma salvaguarda de Sabedoria (CD 8 + proficiência + Destreza). Se falhar, esquece quem é e fica atordoado até o fim do seu próximo turno."
+          "name": "Steal the Name",
+          "desc": "Once per long rest, when you deal Sneak Attack damage, you can force the target to make a Wisdom saving throw (DC 8 + your proficiency bonus + your Dexterity modifier). On a failure, it forgets who it is and is stunned until the end of your next turn."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "contrabandista-da-fenda",
+      "index": "rift-smuggler",
       "class": {
         "index": "rogue",
-        "name": "Ladino",
+        "name": "Rogue",
         "url": "/api/2014/classes/rogue"
       },
-      "name": "Contrabandista da Fenda",
-      "subclass_flavor": "Arquétipo Ladino",
+      "name": "Rift Smuggler",
+      "subclass_flavor": "Roguish Archetype",
       "desc": [
-        "Tudo que é proibido em Nysara atravessa a Fenda em algum bolso. Estes ladinos conhecem as rotas escondidas — e carregam um pedaço de outro plano na roupa."
+        "Everything forbidden in Nysara crosses the Rift in someone's pocket. These rogues know the hidden routes — and carry a piece of another plane in their clothes."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Bolso de Fenda",
-          "desc": "Você tem um espaço extradimensional pessoal (até 30 cm de cada lado, 15 kg) que só você acessa. Guardar ou pegar algo dele é uma ação bônus. Quando usa Ação Ardilosa para Desengajar, você pode se teletransportar até 3 m."
+          "name": "Rift Pocket",
+          "desc": "You have a personal extradimensional space (up to 1 foot on each side, 30 pounds) that only you can access. Storing or retrieving something from it is a bonus action. When you use Cunning Action to Disengage, you can teleport up to 10 feet."
         },
         {
           "level": 9,
-          "name": "Rota Escondida",
-          "desc": "Uma vez por descanso curto ou longo, ao tocar uma porta ou passagem, você a liga a outra que tenha visto nas últimas 24 horas a até 30 m. Até o fim do seu próximo turno, quem atravessar uma sai pela outra."
+          "name": "Hidden Route",
+          "desc": "Once per short or long rest, when you touch a door or passage, you link it to another one you have seen in the last 24 hours within 100 feet. Until the end of your next turn, anyone who goes through one comes out of the other."
         },
         {
           "level": 13,
-          "name": "Mercadoria Quente",
-          "desc": "Você não pode ser rastreado nem localizado por magia de adivinhação, e tem vantagem em salvaguardas contra ela."
+          "name": "Hot Goods",
+          "desc": "You can't be tracked or located by divination magic, and you have advantage on saving throws against it."
         },
         {
           "level": 17,
-          "name": "Fuga Perfeita",
-          "desc": "Uma vez por descanso longo, quando sofre dano, você pode usar a sua reação para se teletransportar até 18 m para um espaço que possa ver e ficar invisível até o fim do seu próximo turno."
+          "name": "Perfect Escape",
+          "desc": "Once per long rest, when you take damage, you can use your reaction to teleport up to 60 feet to a space you can see and become invisible until the end of your next turn."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "cobrador",
+      "index": "collector",
       "class": {
         "index": "rogue",
-        "name": "Ladino",
+        "name": "Rogue",
         "url": "/api/2014/classes/rogue"
       },
-      "name": "Cobrador",
-      "subclass_flavor": "Arquétipo Ladino",
+      "name": "Collector",
+      "subclass_flavor": "Roguish Archetype",
       "desc": [
-        "Em Nysara, dívidas passam de pai para filho — e alguém precisa cobrá-las. O Cobrador escolhe quem deve e não desiste até receber."
+        "In Nysara, debts pass from parent to child — and someone has to collect them. The Collector chooses who owes and doesn't give up until paid."
       ],
       "features": [
         {
           "level": 3,
-          "name": "Promissória",
-          "desc": "Como ação bônus, você declara uma dívida contra uma criatura que possa ver a até 18 m (dura 1 minuto). Contra ela, você pode usar Ataque Furtivo sem precisar de vantagem nem de aliado perto (mas não com desvantagem). Você também ganha proficiência em Intimidação. Usos: seu bônus de proficiência por descanso longo."
+          "name": "Promissory Note",
+          "desc": "As a bonus action, you declare a debt against a creature you can see within 60 feet (it lasts 1 minute). Against it, you can use Sneak Attack without needing advantage or a nearby ally (but not if you have disadvantage). You also gain proficiency in Intimidation. Uses: your proficiency bonus per long rest."
         },
         {
           "level": 9,
-          "name": "Juros",
-          "desc": "Cada vez que a devedora causa dano a você, seu próximo Ataque Furtivo contra ela causa 1d6 de dano extra (acumula até 3d6; zera quando usado)."
+          "name": "Interest",
+          "desc": "Each time the debtor deals damage to you, your next Sneak Attack against it deals an extra 1d6 damage (stacks up to 3d6; resets when used)."
         },
         {
           "level": 13,
-          "name": "Ninguém Foge",
-          "desc": "Enquanto persegue a devedora, seu deslocamento aumenta em 3 m, e você tem vantagem em testes para encontrá-la ou segui-la."
+          "name": "No One Escapes",
+          "desc": "While pursuing the debtor, your speed increases by 10 feet, and you have advantage on checks to find or follow it."
         },
         {
           "level": 17,
-          "name": "Cobrança Completa",
-          "desc": "Seus ataques contra a devedora são acertos críticos com 19 ou 20 no d20. Quando você acerta um crítico nela, ela faz uma salvaguarda de Constituição (CD 8 + proficiência + Destreza) ou fica atordoada até o fim do seu próximo turno."
+          "name": "Full Collection",
+          "desc": "Your attacks against the debtor score a critical hit on a roll of 19 or 20 on the d20. When you score a critical hit against it, it must succeed on a Constitution saving throw (DC 8 + your proficiency bonus + your Dexterity modifier) or be stunned until the end of your next turn."
         }
       ],
       "source": "nysara",

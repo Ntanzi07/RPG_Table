@@ -2,109 +2,109 @@
   "kind": "subclasses",
   "entries": [
     {
-      "index": "circulo-das-cinzas",
+      "index": "circle-of-ashes",
       "class": {
         "index": "druid",
-        "name": "Druida",
+        "name": "Druid",
         "url": "/api/2014/classes/druid"
       },
-      "name": "Círculo das Cinzas",
-      "subclass_flavor": "Círculo Druídico",
+      "name": "Circle of Ashes",
+      "subclass_flavor": "Druid Circle",
       "desc": [
-        "Onde Nysara queimou, a vida volta pela cinza. Estes druidas cuidam da terra queimada e sabem que o fogo também é um começo."
+        "Where Nysara burned, life returns through the ash. These druids tend the scorched land and know that fire is also a beginning."
       ],
       "features": [
         {
           "level": 2,
-          "name": "Semear Cinzas",
-          "desc": "Como ação bônus, você gasta um uso de Forma Selvagem e cria uma nuvem de cinza quente numa esfera de 3 m de raio centrada num ponto a até 18 m, por 1 minuto. A área fica levemente obscurecida, e cada criatura à sua escolha que comece o turno lá dentro sofre dano de fogo igual ao seu modificador de Sabedoria (mínimo 1)."
+          "name": "Sow Ashes",
+          "desc": "As a bonus action, you expend one use of Wild Shape and create a cloud of hot ash in a 10-foot-radius sphere centered on a point within 60 feet, lasting 1 minute. The area is lightly obscured, and each creature of your choice that starts its turn inside takes fire damage equal to your Wisdom modifier (minimum of 1)."
         },
         {
           "level": 6,
-          "name": "Renascer das Cinzas",
-          "desc": "Quando você cai a 0 pontos de vida e não morre na hora, pode gastar um uso de Forma Selvagem para ficar com pontos de vida iguais a duas vezes o seu nível de druida. Uma vez por descanso longo."
+          "name": "Rise from the Ashes",
+          "desc": "When you drop to 0 hit points and don't die outright, you can expend one use of Wild Shape to have hit points equal to twice your druid level instead. Once per long rest."
         },
         {
           "level": 10,
-          "name": "Terra Queimada, Terra Fértil",
-          "desc": "Quando conjura uma magia de druida que restaura pontos de vida, a criatura recupera pontos de vida extras iguais ao seu modificador de Sabedoria."
+          "name": "Scorched Earth, Fertile Earth",
+          "desc": "When you cast a druid spell that restores hit points, the creature regains extra hit points equal to your Wisdom modifier."
         },
         {
           "level": 14,
-          "name": "Fênix Cinzenta",
-          "desc": "Você tem imunidade a dano de fogo. Enquanto estiver dentro de uma nuvem do Semear Cinzas, você tem deslocamento de voo de 9 m."
+          "name": "Ashen Phoenix",
+          "desc": "You have immunity to fire damage. While you are inside a Sow Ashes cloud, you have a flying speed of 30 feet."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "circulo-da-mare-estelar",
+      "index": "circle-of-the-star-tide",
       "class": {
         "index": "druid",
-        "name": "Druida",
+        "name": "Druid",
         "url": "/api/2014/classes/druid"
       },
-      "name": "Círculo da Maré Estelar",
-      "subclass_flavor": "Círculo Druídico",
+      "name": "Circle of the Star Tide",
+      "subclass_flavor": "Druid Circle",
       "desc": [
-        "Pela Fenda entra uma maré que não é de água: é a gravidade das estrelas do outro lado. Estes druidas aprenderam a surfar nela — e a afogar inimigos nela."
+        "Through the Rift comes a tide that isn't water: it is the gravity of the stars on the other side. These druids learned to ride it — and to drown enemies in it."
       ],
       "features": [
         {
           "level": 2,
-          "name": "Puxão da Maré",
-          "desc": "Como ação bônus, gaste um uso de Forma Selvagem: por 1 minuto, uma vez por turno, quando uma criatura faz uma salvaguarda contra uma magia de druida sua, você pode empurrá-la ou puxá-la 3 m (depois do efeito da magia)."
+          "name": "Pull of the Tide",
+          "desc": "As a bonus action, expend one use of Wild Shape: for 1 minute, once per turn, when a creature makes a saving throw against one of your druid spells, you can push or pull it 10 feet (after the spell's effect)."
         },
         {
           "level": 6,
-          "name": "Queda Leve",
-          "desc": "Você não sofre dano de queda e pode, à vontade, cair devagar (18 m por rodada)."
+          "name": "Featherfall",
+          "desc": "You take no falling damage and can, at will, descend slowly (60 feet per round)."
         },
         {
           "level": 10,
-          "name": "Poço de Gravidade",
-          "desc": "Como ação, você cria uma área de gravidade pesada numa esfera de 6 m de raio a até 36 m, por 1 minuto (concentração). A área é terreno difícil, e cada criatura que entrar nela ou começar o turno lá faz uma salvaguarda de Força (sua CD de magia) ou fica caída. Uma vez por descanso curto ou longo."
+          "name": "Gravity Well",
+          "desc": "As an action, you create an area of crushing gravity in a 20-foot-radius sphere within 120 feet, lasting 1 minute (concentration). The area is difficult terrain, and each creature that enters it or starts its turn there must succeed on a Strength saving throw against your spell save DC or be knocked prone. Once per short or long rest."
         },
         {
           "level": 14,
-          "name": "Corpo de Vazio",
-          "desc": "Você não precisa respirar e tem resistência a dano de força e de frio."
+          "name": "Void Body",
+          "desc": "You don't need to breathe, and you have resistance to force and cold damage."
         }
       ],
       "source": "nysara"
     },
     {
-      "index": "circulo-do-enxame-da-fenda",
+      "index": "circle-of-the-rift-swarm",
       "class": {
         "index": "druid",
-        "name": "Druida",
+        "name": "Druid",
         "url": "/api/2014/classes/druid"
       },
-      "name": "Círculo do Enxame da Fenda",
-      "subclass_flavor": "Círculo Druídico",
+      "name": "Circle of the Rift Swarm",
+      "subclass_flavor": "Druid Circle",
       "desc": [
-        "A vida que atravessou a Fenda mudou: insetos de vidro, morcegos sem olhos, ratos que pensam juntos. Estes druidas viraram parte do enxame."
+        "Life that crossed the Rift changed: glass insects, eyeless bats, rats that think together. These druids became part of the swarm."
       ],
       "features": [
         {
           "level": 2,
-          "name": "Formas Mutantes",
-          "desc": "Você pode usar Forma Selvagem para se transformar num enxame (como Enxame de Insetos ou de Morcegos) com nível de desafio de até metade do seu nível de druida (mínimo 1/2). Nessa forma, seus ataques causam 1d4 de dano de veneno extra."
+          "name": "Mutant Forms",
+          "desc": "You can use Wild Shape to transform into a swarm (such as a Swarm of Insects or Swarm of Bats) with a challenge rating up to half your druid level (minimum 1/2). In this form, your attacks deal an extra 1d4 poison damage."
         },
         {
           "level": 6,
-          "name": "Mente-Colmeia",
-          "desc": "Você consegue se comunicar telepaticamente com bestas e enxames que possa ver a até 18 m, e eles entendem você (mesmo que não respondam com palavras)."
+          "name": "Hive Mind",
+          "desc": "You can communicate telepathically with beasts and swarms you can see within 60 feet, and they understand you (even if they can't answer in words)."
         },
         {
           "level": 10,
-          "name": "Dispersar",
-          "desc": "Quando sofre dano, você pode usar a sua reação para se desfazer em enxame: sofre metade do dano e se teletransporta até 3 m. Uma vez por descanso curto ou longo."
+          "name": "Disperse",
+          "desc": "When you take damage, you can use your reaction to break apart into a swarm: you take half the damage and teleport up to 10 feet. Once per short or long rest."
         },
         {
           "level": 14,
-          "name": "Praga Viva",
-          "desc": "Você tem imunidade a dano de veneno e à condição envenenado. Uma vez por descanso longo, pode conjurar Praga de Insetos sem gastar espaço de magia."
+          "name": "Living Plague",
+          "desc": "You have immunity to poison damage and the poisoned condition. Once per long rest, you can cast insect plague without expending a spell slot."
         }
       ],
       "source": "nysara"

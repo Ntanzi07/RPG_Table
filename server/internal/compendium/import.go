@@ -32,7 +32,7 @@ const SourceSRD = "srd-5.1"
 // importerVersion entra no hash da importação. Mudou a forma de extrair o
 // meta (ou qualquer transformação)? Incremente: os ARQUIVOS não mudaram, então
 // sem isto o hash seria o mesmo e o banco ficaria com o meta antigo.
-const importerVersion = "3"
+const importerVersion = "6" // 6: subtipos (efeito da magia, subcategoria do equipamento, subtipo do monstro)
 
 //go:embed srd/en/*.json srd/pt-BR/*.json srd/NOTICE.md
 var srdFS embed.FS

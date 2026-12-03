@@ -1,8 +1,11 @@
-import { Link, useParams } from 'react-router'
-import { useEntry, useKindList, useMe, useSourceTitle } from '../../api/hooks'
+import { BookOpen } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useEntry, useKindList, useMe, useProgression, useSourceTitle } from '../../api/hooks'
 import type { Entry, Ref } from '../../api/types'
 import { Desc, ErrorBox, Loading, Page } from '../../components/common'
 import { EntryPeek, RefLink, RefList } from '../../components/compendium'
+import { ProgressionTable } from '../../components/ProgressionTable'
+import { formatCR } from '../../lib/compendiumFilters'
 import { ABILITY_PT, displayName, KIND_PT, signed } from '../../lib/format'
 
 type D = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any -- dados do SRD variam por tipo
@@ -23,10 +26,10 @@ export function EntryPage() {
     <Page title={displayName(data)} actions={mesa && me?.isMaster && <Link to={`/mestre/conteudo/${kind}/${slug}/editar`} className="button">Editar</Link>}>
       <p className="muted">
         <Link to={`/compendio?kind=${kind}`}>{KIND_PT[kind] ?? kind}</Link>
-        {data.namePt && <> · {data.name}</>} · fonte: {sourceTitle(data.source)}
-        {pageRef && <> · <span className="badge">📖 {pageRef}</span></>}
+        {' '}· fonte: {sourceTitle(data.source)}
+        {pageRef && <> · <span className="badge"><BookOpen size={11} aria-hidden />{pageRef}</span></>}
       </p>
-      <View e={data} d={(data.dataPt ?? data.data) as D} />
+      <View e={data} d={data.data as D} />
     </Page>
   )
 }
@@ -122,57 +125,136 @@ function groupSpells(spells: D[]): Record<string, Ref[]> {
   return out
 }
 
+// Par rótulo/valor: rótulo mono em maiúsculas à esquerda, valor à direita
+// (no celular, um embaixo do outro). Usado em todas as páginas de entrada.
 function KV({ k, children }: { k: string; children: React.ReactNode }) {
-  return <p><strong>{k}:</strong> {children}</p>
+  return (
+    <div className="kv">
+      <span className="label">{k}</span>
+      <div>{children}</div>
+    </div>
+  )
 }
 
-function SpellView({ d }: { e: Entry; d: D }) {
+// Célula da ficha técnica: rótulo pequeno, valor grande, detalhe opcional.
+function Cell({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="card">
-      <p><em>{d.level === 0 ? `Truque de ${d.school?.name}` : `${d.school?.name}, nível ${d.level}`}{d.ritual && ' (ritual)'}</em></p>
-      <KV k="Tempo de conjuração">{d.casting_time}</KV>
-      <KV k="Alcance">{d.range}</KV>
-      <KV k="Componentes">{d.components?.join(', ')}{d.material && ` (${d.material})`}</KV>
-      <KV k="Duração">{d.concentration && 'Concentração, '}{d.duration}</KV>
-      <Desc value={d.desc} />
-      {d.higher_level?.length > 0 && <><h3>Em níveis superiores</h3><Desc value={d.higher_level} /></>}
-      <KV k="Classes"><RefList refs={d.classes} /></KV>
+    <div>
+      <span className="label">{label}</span>
+      <strong>{value}</strong>
+      {sub && <small className="muted">{sub}</small>}
     </div>
+  )
+}
+
+// Também usada na janela de detalhes da magia (criador e ficha).
+export function SpellView({ d }: { e?: Entry; d: D }) {
+  const lead = [d.level === 0 ? 'Truque' : `${d.level}º círculo`, d.school?.name, d.ritual && 'ritual', d.concentration && 'concentração']
+  const save = d.dc && `${d.dc.dc_type?.name}${d.dc.dc_success === 'half' ? ' · metade' : d.dc.dc_success === 'none' ? ' · nada' : ''}`
+  const attack = d.attack_type && (d.attack_type === 'melee' ? 'corpo a corpo' : 'à distância')
+  // "damage" vem como lista (um item por tipo de dano) no banco; aceita objeto também.
+  const damages = (Array.isArray(d.damage) ? d.damage : d.damage ? [d.damage] : []) as D[]
+  return (
+    <>
+      <p className="lead-line label">{lead.filter(Boolean).join(' · ')}</p>
+      <div className="spec">
+        <Cell label="Tempo de conjuração" value={d.casting_time} />
+        <Cell label="Alcance" value={d.range} sub={d.area_of_effect && `${d.area_of_effect.size} ft · ${d.area_of_effect.type}`} />
+        <Cell label="Duração" value={d.duration} sub={d.concentration && 'concentração'} />
+        <Cell label="Componentes" value={d.components?.join(' · ')} />
+        {save && <Cell label="Salvaguarda" value={save} />}
+        {attack && <Cell label="Ataque" value={attack} />}
+      </div>
+      {d.material && <p className="muted small-note">Material: {d.material}</p>}
+
+      <div className="prose">
+        <Desc value={d.desc} />
+        {d.higher_level?.length > 0 && <><h3>Em círculos superiores</h3><Desc value={d.higher_level} /></>}
+      </div>
+
+      {damages.map((dmg, i) => {
+        const bySlot = dmg.damage_at_slot_level as Record<string, string> | undefined
+        const byLevel = bySlot ?? (dmg.damage_at_character_level as Record<string, string> | undefined)
+        if (!byLevel) return null
+        return (
+          <section key={i} className="entry-section">
+            <h3 className="label">
+              Dano{dmg.damage_type && <> · <RefLink r={dmg.damage_type} /></>}{bySlot ? ' · por círculo' : ' · por nível do personagem'}
+            </h3>
+            <div className="stats dice-grid">
+              {Object.entries(byLevel).map(([lvl, dice]) => (
+                <div key={lvl} className="stat"><small>{bySlot ? `${lvl}º` : `nív. ${lvl}`}</small><strong>{dice}</strong></div>
+              ))}
+            </div>
+          </section>
+        )
+      })}
+
+      <section className="entry-section">
+        <KV k="Classes">
+          <span className="ref-chips">{d.classes?.length ? d.classes.map((r: Ref) => <RefLink key={r.index} r={r} />) : '—'}</span>
+        </KV>
+      </section>
+    </>
   )
 }
 
 function MonsterView({ d }: { e: Entry; d: D }) {
   const abil: [string, string][] = [['strength', 'str'], ['dexterity', 'dex'], ['constitution', 'con'], ['intelligence', 'int'], ['wisdom', 'wis'], ['charisma', 'cha']]
   const mod = (v: number) => signed(Math.floor((v - 10) / 2))
-  const actions = (title: string, list?: D[]) =>
-    list?.length ? <><h3>{title}</h3>{list.map((a, i) => <p key={i}><strong>{a.name}.</strong> {a.desc}</p>)}</> : null
+  const profs = (d.proficiencies ?? []) as D[]
+  const profLine = (prefix: string) => profs
+    .filter((p) => p.proficiency?.name?.startsWith(prefix))
+    .map((p) => `${p.proficiency.name.slice(prefix.length)} ${signed(p.value)}`).join(', ')
+  const saves = profLine('Saving Throw: ')
+  const skills = profLine('Skill: ')
+  const list = (v?: string[]) => (v?.length ? v.join(', ') : '')
+  const ac = (d.armor_class ?? []) as D[]
+  // a pé primeiro (sem rótulo, como no livro), depois voo, natação etc.
+  const speed = Object.entries(d.speed ?? {})
+    .sort(([a], [b]) => Number(b === 'walk') - Number(a === 'walk'))
+    .map(([k, v]) => (k === 'walk' ? String(v) : `${k} ${v}`)).join(', ')
+  const senses = Object.entries(d.senses ?? {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`).join(', ')
+  const actions = (title: string, items?: D[], intro?: string) =>
+    items?.length ? (
+      <section className="entry-section action-list">
+        <h3 className="label">{title}</h3>
+        {intro && <p className="muted">{intro}</p>}
+        {items.map((a, i) => <p key={i}><strong>{a.name}.</strong> {a.desc}</p>)}
+      </section>
+    ) : null
+
   return (
-    <div className="card statblock">
-      <p><em>{d.size} {d.type}{d.subtype && ` (${d.subtype})`}, {d.alignment}</em></p>
-      <KV k="Classe de Armadura">{d.armor_class?.map((a: D) => `${a.value} (${a.type})`).join(', ')}</KV>
-      <KV k="Pontos de Vida">{d.hit_points} ({d.hit_points_roll})</KV>
-      <KV k="Deslocamento">{Object.entries(d.speed ?? {}).map(([k, v]) => `${k} ${v}`).join(', ')}</KV>
+    <>
+      <p className="lead-line label">{[`${d.size} ${d.type}${d.subtype ? ` (${d.subtype})` : ''}`, d.alignment].filter(Boolean).join(' · ')}</p>
+      <div className="spec">
+        <Cell label="CA" value={ac[0]?.value ?? '—'} sub={ac.map((a) => a.type).filter(Boolean).join(', ')} />
+        <Cell label="PV" value={d.hit_points} sub={d.hit_points_roll ?? d.hit_dice} />
+        <Cell label="Deslocamento" value={speed || '—'} />
+        <Cell label="ND" value={formatCR(d.challenge_rating)} sub={d.xp != null && `${d.xp.toLocaleString('pt-BR')} XP`} />
+        {d.proficiency_bonus != null && <Cell label="Proficiência" value={signed(d.proficiency_bonus)} />}
+      </div>
       <div className="abilities">
         {abil.map(([k, a]) => (
           <div key={k} className="ability"><small>{ABILITY_PT[a as 'str']}</small><strong>{d[k]}</strong><span>{mod(d[k])}</span></div>
         ))}
       </div>
-      {d.proficiencies?.length > 0 && (
-        <KV k="Proficiências">{d.proficiencies.map((p: D) => `${p.proficiency.name.replace(/^(Skill|Saving Throw): /, '')} ${signed(p.value)}`).join(', ')}</KV>
-      )}
-      {d.damage_resistances?.length > 0 && <KV k="Resistências">{d.damage_resistances.join(', ')}</KV>}
-      {d.damage_immunities?.length > 0 && <KV k="Imunidades">{d.damage_immunities.join(', ')}</KV>}
-      {d.condition_immunities?.length > 0 && <KV k="Imune a condições"><RefList refs={d.condition_immunities} /></KV>}
-      <KV k="Sentidos">{Object.entries(d.senses ?? {}).map(([k, v]) => `${k.replace('_', ' ')} ${v}`).join(', ')}</KV>
-      <KV k="Idiomas">{d.languages || '—'}</KV>
-      <KV k="Nível de desafio">{d.challenge_rating} ({d.xp} XP)</KV>
+      <div className="kv-list">
+        {saves && <KV k="Salvaguardas">{saves}</KV>}
+        {skills && <KV k="Perícias">{skills}</KV>}
+        {list(d.damage_vulnerabilities) && <KV k="Vulnerável a">{list(d.damage_vulnerabilities)}</KV>}
+        {list(d.damage_resistances) && <KV k="Resistências">{list(d.damage_resistances)}</KV>}
+        {list(d.damage_immunities) && <KV k="Imunidades">{list(d.damage_immunities)}</KV>}
+        {d.condition_immunities?.length > 0 && <KV k="Imune a condições"><RefList refs={d.condition_immunities} /></KV>}
+        <KV k="Sentidos">{senses || '—'}</KV>
+        <KV k="Idiomas">{d.languages || '—'}</KV>
+      </div>
       {actions('Habilidades especiais', d.special_abilities)}
       {actions('Ações', d.actions)}
       {actions('Ações bônus', d.bonus_actions)}
       {actions('Reações', d.reactions)}
-      {actions('Ações lendárias', d.legendary_actions)}
-      <p className="muted">🎯 Na Parte 11, monstros viram tokens no mapa com esses dados.</p>
-    </div>
+      {actions('Ações lendárias', d.legendary_actions, d.legendary_desc)}
+    </>
   )
 }
 
@@ -194,19 +276,58 @@ function EquipmentView({ d }: { e: Entry; d: D }) {
   )
 }
 
+// Classe: ficha técnica com o essencial, proficiências e a tabela 1–20.
+// A subclasse escolhida nos chips entra na tabela (fica na URL: ?sub=champion).
 function ClassView({ d }: { e: Entry; d: D }) {
+  const [params, setParams] = useSearchParams()
+  const sub = params.get('sub') ?? ''
+  const subs = useKindList('subclasses')
+  const sourceTitle = useSourceTitle()
+  const prog = useProgression(d.index, '')
+  const options = subs.data?.items.filter((e) => e.meta.classSlug === d.index) ?? []
+  const pick = (slug: string) => {
+    const next = new URLSearchParams(params)
+    if (slug) next.set('sub', slug)
+    else next.delete('sub')
+    setParams(next, { replace: true })
+  }
+
   return (
-    <div className="card">
-      <KV k="Dado de vida">d{d.hit_die}</KV>
-      <KV k="Salvaguardas"><RefList refs={d.saving_throws} /></KV>
-      <KV k="Proficiências"><RefList refs={d.proficiencies?.filter((p: Ref) => !p.index.startsWith('saving-throw'))} /></KV>
-      {d.proficiency_choices?.map((c: D, i: number) => (
-        <KV key={i} k={`Escolha ${c.choose}`}>{c.from?.options?.map((o: D) => o.item?.name).filter(Boolean).join(', ')}</KV>
-      ))}
-      {d.spellcasting && <KV k="Conjuração">atributo <RefLink r={d.spellcasting.spellcasting_ability} /></KV>}
-      <Options kind="subclasses" field="classSlug" parent={d.index} title="Subclasses" />
-      <p className="muted">Tabela por nível: <Link to={`/compendio?kind=levels&q=${d.index}`}>ver níveis</Link></p>
-    </div>
+    <>
+      <dl className="spec">
+        <div><dt className="label">Dado de vida</dt><dd><strong>d{d.hit_die}</strong></dd></div>
+        <div><dt className="label">Salvaguardas</dt><dd><strong>{d.saving_throws?.map((r: Ref) => r.name).join(' · ')}</strong></dd></div>
+        <div><dt className="label">Conjuração</dt><dd><strong>{d.spellcasting?.spellcasting_ability?.name ?? '—'}</strong></dd></div>
+        <div><dt className="label">Subclasse [nível]</dt><dd><strong>{prog.data?.subclassLevel ?? '—'}</strong></dd></div>
+      </dl>
+
+      <div className="card">
+        <KV k="Proficiências"><RefList refs={d.proficiencies?.filter((p: Ref) => !p.index.startsWith('saving-throw'))} /></KV>
+        {d.proficiency_choices?.map((c: D, i: number) => (
+          <KV key={i} k={`Escolha ${c.choose}`}>{c.from?.options?.map((o: D) => o.item?.name).filter(Boolean).join(', ')}</KV>
+        ))}
+      </div>
+
+      <section className="class-progression">
+        <h2>Progressão</h2>
+        {options.length > 0 && (
+          <div className="subclass-picker" role="group" aria-label="Subclasse na tabela">
+            <span className="label">Subclasse na tabela</span>
+            <div className="chips">
+              <button type="button" className={!sub ? 'active' : ''} aria-pressed={!sub} onClick={() => pick('')}>Só a classe</button>
+              {options.map((o) => (
+                <button key={o.source + o.slug} type="button" className={sub === o.slug ? 'active' : ''} aria-pressed={sub === o.slug}
+                  title={sourceTitle(o.source)} onClick={() => pick(o.slug)}>
+                  {displayName(o)}
+                </button>
+              ))}
+            </div>
+            {sub && <Link to={`/compendio/subclasses/${sub}`}>Abrir a subclasse →</Link>}
+          </div>
+        )}
+        <ProgressionTable cls={d.index} subclass={sub} />
+      </section>
+    </>
   )
 }
 

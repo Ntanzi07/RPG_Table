@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { Cell, MapData, MapView, TableState, Token } from './types'
+import type { Cell, MapData, MapView, TableScene, TableState, Token } from './types'
 
 // Mesa em tempo real (ADR 0019). Uma conexão WebSocket por tela que precisa
 // dela (a /mesa e o controle do mapa do mestre).
@@ -10,16 +10,17 @@ import type { Cell, MapData, MapView, TableState, Token } from './types'
 // TanStack Query (chave ['table']). Quem desenha continua lendo useTable().
 // Assim o primeiro carregamento (REST) e as atualizações (WS) caem no mesmo lugar.
 
-export type Screen = 'mesa' | 'controle'
+export type Screen = 'mesa' | 'controle' | 'jogo' | 'ficha'
 export type OnlineUser = { userId: string; username: string; master: boolean; screen: string }
 export type SocketStatus = 'connecting' | 'online' | 'offline'
 
 type ServerMsg =
   | { type: 'hello'; you: OnlineUser }
-  | { type: 'table'; map: MapData | null; tokens: Token[] }
+  | { type: 'table'; map: MapData | null; tokens: Token[]; scene?: TableScene | null }
   | { type: 'view'; mapId: string; view: MapView }
   | { type: 'drag'; tokenId: string; to: Cell | null }
   | { type: 'presence'; online: OnlineUser[] }
+  | { type: 'hero'; characterId: string } // ficha/sessão de um herói mudou (busca de novo pelo REST)
 
 type TableCache = TableState | undefined
 
@@ -54,9 +55,10 @@ export function useTableSocket(screen: Screen) {
         const msg = JSON.parse(e.data) as ServerMsg
         switch (msg.type) {
           case 'table':
-            qc.setQueryData<TableState>(['table'], { map: msg.map, tokens: msg.tokens })
+            qc.setQueryData<TableState>(['table'], { map: msg.map, tokens: msg.tokens, scene: msg.scene ?? null })
             setGhosts({}) // estado novo e definitivo: some qualquer fantasma
             qc.invalidateQueries({ queryKey: ['maps'] }) // selo "na mesa" da lista do mestre
+            qc.invalidateQueries({ queryKey: ['scenes'] })
             break
           case 'view':
             qc.setQueryData<TableCache>(['table'], (old) =>
@@ -72,6 +74,10 @@ export function useTableSocket(screen: Screen) {
             break
           case 'presence':
             setOnline(msg.online)
+            break
+          case 'hero':
+            qc.invalidateQueries({ queryKey: ['characters', msg.characterId] })
+            qc.invalidateQueries({ queryKey: ['game'] })
             break
         }
       }

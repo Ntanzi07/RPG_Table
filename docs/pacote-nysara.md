@@ -1,173 +1,171 @@
 # Pacote Nysara — catálogo
 
-Conteúdo **original** da mesa (ADR 0024): 18 sub-raças e 36 subclasses no clima de Nysara Hell —
-um inferno nascido de uma Fenda entre dimensões. Os dados de verdade estão em
+Conteúdo **original** da mesa (ADR 0024): 12 antecedentes, 5 sub-raças e 36 subclasses no clima de Nysara Hell —
+um inferno nascido de uma Fenda (*the Rift*) entre dimensões. Os dados de verdade estão em
 `server/internal/compendium/nysara/*.json`; este arquivo é só para ler e revisar.
 
+> **Conteúdo em inglês** (ADR 0026), como o SRD: nomes, textos e slugs. A tradução para
+> português virá como uma camada separada. Glossário usado: Fenda = *Rift*, Brasa = *Ember*,
+> Cinza = *Ash*; distâncias em pés (1,5 m = 5 ft).
+>
 > Os textos de ambientação são **sugestões**: troque à vontade para a sua lore.
 
-## Sub-raças
+## Antecedentes (backgrounds)
 
-### Anão
-- **Anão das Forjas Cinzentas** (FOR +1) — Clãs que cavaram suas forjas na borda de Nysara Hell, onde o chão nunca esfria. Aprenderam a trabalhar o metal com o calor que vem da Fenda — e a não se queimar com ele.
-  - *Forjado na Cinza:* Você tem resistência a dano de fogo.
-  - *Mão de Ferreiro:* Você tem proficiência com ferramentas de ferreiro. Quando faz um teste de Inteligência (História) sobre a origem de uma arma ou armadura de metal, adiciona o dobro do seu bônus de proficiência.
-- **Anão da Fenda Profunda** (SAB +1) — Mineiros que seguiram os veios até onde a rocha começa a 'tremer' entre dois mundos. Dizem que sentem a Fenda nos ossos antes de vê-la.
-  - *Pés de Raiz:* Você tem vantagem em salvaguardas e testes para não ser empurrado, derrubado ou teletransportado contra a sua vontade.
-  - *Sentido de Fenda:* Você sente a direção de qualquer portal, fenda ou magia de teletransporte ativa a até 18 m, mesmo através de paredes de pedra.
+12 antecedentes clássicos do D&D com nomes simples (texto próprio): 2 perícias, 2 ferramentas/
+idiomas, equipamento, ouro e um traço narrativo. Escolhas de ferramenta aparecem em "Perícias e escolhas".
 
-### Elfo
-- **Elfo Estelar** (SAB +1) — Elfos que viveram sob o céu rasgado da Fenda, onde estrelas mortas ainda brilham. Seus olhos guardam um pouco dessa luz fria.
-  - *Visão das Estrelas Mortas:* Sua visão no escuro alcança 36 m em vez de 18 m.
-  - *Luz Guardada:* Você conhece o truque Luz. Sabedoria é o seu atributo de conjuração para ele.
-- **Elfo das Cinzas** (CAR +1) — Descendentes de um reino élfico que queimou quando a Fenda se abriu. A cinza nunca saiu de seus cabelos — e às vezes eles se desfazem nela e reaparecem adiante.
-  - *Passo de Cinza:* Uma vez por descanso longo, como ação bônus, você se desfaz em cinza e se teletransporta até 4,5 m para um espaço desocupado que possa ver.
+- **Thief** (Deception · Stealth; Thieves' Tools, one gaming set; 15 gp) — You made a living outside the law: picking locks, lifting purses, moving stolen goods. You know how the underworld works and who to talk to in it.
+  - *Underworld Contact:* You have a reliable contact among thieves and fences. Through them you can send messages across long distances and find buyers for goods no honest merchant would touch.
+- **Burgher** (Insight · Persuasion; one type of artisan's tools, 1 language(s); 15 gp) — You belong to the town's merchant and craft class: a member of a guild, a shop owner, someone who knows prices, contracts, and which councilor owes whom.
+  - *Trade Guild:* Your guild gives you lodging and food when needed and will vouch for you in court. Its members can introduce you to people of influence, for a fee or a favor.
+- **Soldier** (Athletics · Intimidation; Land Vehicles, one gaming set; 10 gp) — You served in an army, a city guard, or a mercenary company. You know drills, ranks, and how to hold a line when everything goes wrong.
+  - *Old Rank:* Soldiers loyal to your former company still recognize your rank. You can get into a military camp or fort and borrow simple equipment or horses for a short time.
+- **Scholar** (Arcana · History; 2 language(s); 10 gp) — You spent years among books, teachers, and old manuscripts. You know a little about almost everything, and exactly where to look for the rest.
+  - *Knows Where to Look:* When you don't know a piece of lore, you usually know where to find it — a library, a sage, an archive — or who might. Getting there may be an adventure of its own.
+- **Noble** (History · Persuasion; one gaming set, 1 language(s); 25 gp) — You were born to a family with land, a title, and a name people recognize. You grew up with tutors, servants, and the duties that come with power.
+  - *Noble Name:* People expect you to be noble-born. You are welcome in high society, common folk try to accommodate you, and you can secure an audience with a local noble when you need it.
+- **Hermit** (Medicine · Religion; Herbalism Kit, 1 language(s); 5 gp) — You lived apart from the world for years — in a monastery, a cave, a hut in the woods — searching for something. In that silence you found an answer, or a question.
+  - *Secret of Solitude:* During your seclusion you discovered a unique secret: a truth about the world, the location of something lost, or a hidden link between people. Work out with the GM what it is.
+- **Sailor** (Athletics · Perception; Navigator's Tools, Water Vehicles; 10 gp) — You worked ships and boats for years: knots, storms, ports, and crews you'd trust with your life. You know the sea and the people who live from it.
+  - *Free Passage:* You can secure free passage on a boat or ship for yourself and your companions. In return, you're expected to help the crew during the trip.
+- **Urchin** (Sleight of Hand · Stealth; Disguise Kit, Thieves' Tools; 10 gp) — You grew up alone on the streets of a city: fast, hungry, and invisible. You know every rooftop, drain, and alley of the places you lived.
+  - *Alley Routes:* You know the hidden routes through cities. Outside of combat, you and your companions can travel between any two places in a city twice as fast as normal.
+- **Entertainer** (Acrobatics · Performance; Disguise Kit, one musical instrument; 15 gp) — You made a living on stages, in taverns, and at fairs: singing, dancing, telling stories. A good show gets you fed; a great one gets you remembered.
+  - *Crowd Favorite:* You can always find a place to perform — an inn, a tavern, a fair, a noble's hall — and in exchange you get free lodging and food of a modest standard while you perform each night.
+- **Outlander** (Athletics · Survival; one musical instrument, 1 language(s); 10 gp) — You grew up far from cities: forests, mountains, steppes. You hunt, track, and survive where others starve, and you never get lost for long.
+  - *Pathfinder:* You have an excellent memory for maps and terrain, and you can find food and fresh water for yourself and up to five other people each day, as long as the land offers them.
+- **Charlatan** (Deception · Sleight of Hand; Disguise Kit, Forgery Kit; 15 gp) — You lived by your wits: fake potions, false titles, rigged games. You read people quickly and always have a story ready.
+  - *Second Name:* You have a second identity, with documents, acquaintances, and disguises, that lets you pass as someone else. You can also forge documents if you've seen an example.
+- **Villager** (Animal Handling · Survival; Land Vehicles, one type of artisan's tools; 10 gp) — You come from a farming village or a small town, and you once stood up for your people when trouble came. Common folk see one of their own in you.
+  - *Common Folk's Shelter:* Common people will hide, feed, and shelter you and your companions, as long as it doesn't put their lives at risk. They won't fight for you, but they won't sell you out either.
 
-### Halfling
-- **Halfling Pés-de-Brasa** (CON +1) — Famílias de mercadores que atravessam os campos de brasa de Nysara descalços — por teimosia, tradição e um pouco de magia no sangue.
-  - *Sola Calejada:* Você tem resistência a dano de fogo. Cinzas quentes, brasas e chamas baixas no chão não contam como terreno difícil para você.
-- **Halfling Errante da Fenda** (SAB +1) — Andarilhos que vivem perto das bordas instáveis da Fenda, onde a sorte também é instável — e eles aprenderam a emprestá-la.
-  - *Sorte Torta:* Quando um aliado que você possa ver a até 9 m rola 1 no d20 de um ataque, teste de atributo ou salvaguarda, você pode usar sua reação para deixá-lo rolar de novo (ele usa o novo resultado). Depois de usar, só pode de novo após um descanso curto ou longo.
+## Sub-raças (subraces)
 
-### Gnomo
-- **Gnomo Vidreiro** (DES +1) — Artesãos que derretem o vidro negro que se forma onde a Fenda tocou a areia. Com ele fazem lentes que mostram mais do que deviam.
-  - *Lente de Fenda:* Você tem proficiência com ferramentas de vidreiro. Com 1 minuto examinando um objeto através de uma lente, você descobre se ele é mágico e, se for, de qual escola de magia.
-- **Gnomo Ecoante** (CAR +1) — Gnomos que brincam com os ecos estranhos da Fenda, onde um som às vezes volta antes de ser dito.
-  - *Eco Brincalhão:* Você conhece o truque Ilusão Menor. Inteligência é o seu atributo de conjuração para ele. Além disso, consegue imitar com perfeição qualquer som ou voz que tenha ouvido por pelo menos 1 minuto; quem ouve pode perceber com um teste de Sabedoria (Intuição) contra o seu teste de Carisma (Enganação).
+As sub-raças conhecidas do D&D que o SRD não traz, com **nomes trocados** e texto próprio. As do SRD
+(Hill Dwarf, High Elf, Lightfoot Halfling, Rock Gnome) continuam. Draconato, meio-elfo, meio-orc, humano e
+tiferino não têm sub-raça (como no D&D).
 
-### Draconato
-- **Draconato Escama-de-Cinza** (sem bônus extra (linhagem leve)) — Linhagem cujas escamas escureceram com a fumaça de Nysara. Seu sopro deixa um véu cinzento no ar.
-  - *Sopro Fumegante:* Quando você usa sua Arma de Sopro, a área atingida fica levemente obscurecida por fumaça até o fim do seu próximo turno.
-- **Draconato Estelar** (sem bônus extra (linhagem leve)) — Linhagem que diz descender de um dragão que voou pela Fenda e viu as estrelas mortas do outro lado.
-  - *Escamas de Céu Morto:* Você tem visão no escuro: enxerga até 18 m na penumbra como se fosse luz plena e no escuro como se fosse penumbra (só em tons de cinza).
-
-### Meio-Elfo
-- **Meio-Elfo da Fronteira** (sem bônus extra (linhagem leve)) — Crescido entre dois povos e entre dois mundos, nas vilas da borda da Fenda.
-  - *Duas Margens:* Você tem proficiência com ferramentas de cartógrafo e sabe sempre em que direção fica a Fenda mais próxima quando está no mesmo plano que ela.
-- **Meio-Elfo Cinzento** (sem bônus extra (linhagem leve)) — Filhos de quem sobreviveu à queda do reino das cinzas. Já viram o pior e não se assustam fácil.
-  - *Sangue Quieto:* Você tem vantagem em salvaguardas contra ser amedrontado.
-
-### Meio-Orc
-- **Meio-Orc Quebra-Correntes** (sem bônus extra (linhagem leve)) — Descendentes de escravos que romperam os grilhões dos senhores de Nysara. Nenhuma corrente os segura por muito tempo.
-  - *Pulso Livre:* Você tem vantagem em testes para escapar de ser agarrado e de amarras, algemas e correntes.
-- **Meio-Orc Sangue-de-Brasa** (sem bônus extra (linhagem leve)) — Uma linhagem que bebeu das fontes quentes da Fenda. Quando quase morrem, o sangue deles pega fogo.
-  - *Brasa Teimosa:* Quando você usa Resistência Implacável, cada criatura à sua escolha a até 1,5 m sofre dano de fogo igual ao seu bônus de proficiência.
-
-### Humano
-- **Humano Nascido na Fenda** (sem bônus extra (linhagem leve)) — Nascido numa noite em que a Fenda brilhou. Parteiras dizem que essas crianças 'escutam o outro lado'.
-  - *Marca da Fenda:* Você ganha proficiência em uma perícia à sua escolha entre Arcanismo, Intuição e Percepção.
-- **Humano das Cidades de Cinza** (sem bônus extra (linhagem leve)) — Gente das cidades que respiram fumaça desde sempre. Duros, desconfiados e difíceis de derrubar.
-  - *Fôlego de Cinza:* Você tem proficiência em Sobrevivência e vantagem em salvaguardas contra fumaça, gases e venenos inalados.
-
-### Tiferino
-- **Tiferino da Fenda** (sem bônus extra (linhagem leve)) — Seus chifres racharam ao atravessar a Fenda, e agora ele enxerga o que vem de outros planos.
-  - *Olhar Entre Planos:* Como ação, você sabe se uma criatura que possa ver a até 9 m é um corruptor, celestial, aberração, fada ou elemental, ou se veio de outro plano. Usos: seu bônus de proficiência por descanso longo.
-- **Tiferino de Cinza Fria** (sem bônus extra (linhagem leve)) — O fogo infernal nesta linhagem esfriou ao passar pela Fenda — queima como gelo.
-  - *Fogo que Não Aquece:* Quando conjura magias do seu Legado Infernal, pode trocar o dano de fogo por dano de frio. Você não sofre os efeitos de frio extremo do ambiente.
+- **Stoneborn Dwarf** (Dwarf; STR +2) — Dwarves of the high peaks and deep fortresses, raised among forges and shield walls. Strong, stubborn, and used to fighting in armor.
+  - *Stoneborn Armor Training:* You have proficiency with light and medium armor.
+- **Sylvan Elf** (Elf; WIS +1, 35 ft) — Elves of the old forests, quick on their feet and hard to see among the trees. They trust the bow more than walls.
+  - *Elf Weapon Training:* (traço do SRD)
+  - *Swift Stride:* Your base walking speed increases to 35 feet.
+  - *Wild Veil:* You can attempt to hide even when you are only lightly obscured by foliage, heavy rain, falling snow, mist, and other natural phenomena.
+- **Shadow Elf** (Elf; CHA +1) — Elves who made their home far below the surface, in caverns where sunlight never reaches. Their magic is born of darkness, and the sun burns their eyes.
+  - *Deep Darkvision:* Your darkvision has a radius of 120 feet instead of 60 feet.
+  - *Light Sensitivity:* You have disadvantage on attack rolls and on Wisdom (Perception) checks that rely on sight when you, the target of your attack, or whatever you are trying to perceive is in direct sunlight.
+  - *Shadow Magic:* You know the dancing lights cantrip. At 3rd level, you can cast faerie fire once per long rest; at 5th level, you can also cast darkness once per long rest. Charisma is your spellcasting ability for these spells.
+  - *Shadow Elf Weapon Training:* You have proficiency with rapiers, shortswords, and hand crossbows.
+- **Sturdyfoot Halfling** (Halfling; CON +1) — Halflings with tougher stomachs and thicker skin than their cousins — some say there's a bit of dwarf blood in the family.
+  - *Hardy Constitution:* You have advantage on saving throws against poison, and you have resistance against poison damage.
+- **Woodland Gnome** (Gnome; DEX +1) — Shy gnomes of the hidden groves, who hide behind small illusions and talk with the squirrels and foxes that share their home.
+  - *Born Illusionist:* You know the minor illusion cantrip. Intelligence is your spellcasting ability for it.
+  - *Small Friends:* Through sounds and gestures, you can communicate simple ideas with Small or smaller beasts.
 
 ## Subclasses
 
-### Bárbaro — Caminho Primal
-- **Caminho da Brasa Fria** — Em Nysara Hell o fogo nasceu do outro lado da Fenda e chegou frio. Estes bárbaros carregam essa chama gelada na fúria: quanto mais raiva, mais o ar à volta deles congela.
-  - 3º Fúria Gélida · 6º Pele de Cinza · 10º Geada que Prende · 14º Coração de Inverno Infernal
-- **Caminho das Correntes** — Os senhores de Nysara prendiam almas com correntes. Estes guerreiros arrancaram as correntes — e agora a fúria delas os obedece: elos espectrais saem dos braços e puxam os inimigos.
-  - 3º Correntes do Pacto · 6º Elo Inquebrável · 10º Âncora · 14º Grilhões do Inferno
-- **Caminho do Eco da Fenda** — Alguns que atravessaram a Fenda voltaram 'fora do lugar'. Na fúria, o corpo deles pisca entre dois mundos — um passo aqui, o próximo três metros adiante.
-  - 3º Passo Partido · 6º Sentidos da Fenda · 10º Golpe Deslocado · 14º Fúria Entre Mundos
+### Barbarian — Primal Path
+- **Path of the Cold Ember** — In Nysara Hell, fire was born on the other side of the Rift and arrived cold. These barbarians carry that frozen flame in their rage: the angrier they get, the more the air around them freezes.
+  - 3º Frozen Rage · 6º Ashen Skin · 10º Binding Frost · 14º Heart of Infernal Winter
+- **Path of Chains** — The lords of Nysara bound souls with chains. These warriors tore the chains away — and now their fury obeys them: spectral links burst from their arms and drag enemies in.
+  - 3º Chains of the Pact · 6º Unbreakable Link · 10º Anchor · 14º Shackles of Hell
+- **Path of the Rift Echo** — Some who crossed the Rift came back 'out of place'. In their rage, their bodies flicker between two worlds — one step here, the next ten feet ahead.
+  - 3º Broken Step · 6º Rift Senses · 10º Displacing Strike · 14º Rage Between Worlds
 
-### Bardo — Colégio de Bardo
-- **Colégio dos Lamentos** — Bardos que aprenderam as canções das almas presas em Nysara. Não cantam para alegrar: cantam para lembrar aos vivos do que os espera — e o medo é a sua arma.
-  - 3º Canção Fúnebre · 3º Voz dos Perdidos · 6º Coro dos Perdidos · 14º Réquiem
-- **Colégio do Vidro Estelar** — Do outro lado da Fenda há estrelas mortas cuja luz ainda viaja. Estes bardos a prendem em vidro e a tocam como música: uma luz que inspira aliados e cega inimigos.
-  - 3º Lampejo Estelar · 6º Brilho Ofuscante · 14º Céu de Estrelas Mortas
-- **Colégio dos Pactos** — Em Nysara tudo tem preço e tudo vira contrato. Estes bardos são advogados, negociadores e enganadores: palavras deles prendem tanto quanto correntes.
-  - 3º Língua de Contrato · 3º Cláusula · 6º Selo do Pacto · 14º Dívida Cobrada
+### Bard — Bard College
+- **College of Laments** — Bards who learned the songs of the souls trapped in Nysara. They don't sing to cheer: they sing to remind the living of what awaits them — and fear is their weapon.
+  - 3º Funeral Song · 3º Voice of the Lost · 6º Choir of the Lost · 14º Requiem
+- **College of Starglass** — On the other side of the Rift are dead stars whose light is still traveling. These bards trap it in glass and play it like music: a light that inspires allies and blinds enemies.
+  - 3º Starflash · 6º Dazzling Glare · 14º Sky of Dead Stars
+- **College of Pacts** — In Nysara everything has a price and everything becomes a contract. These bards are lawyers, negotiators, and deceivers: their words bind as tightly as chains.
+  - 3º Contract Tongue · 3º Clause · 6º Seal of the Pact · 14º Debt Collected
 
-### Clérigo — Domínio Divino
-- **Domínio da Brasa** — Os sacerdotes da Brasa acreditam que o fogo de Nysara pode purificar o que corrompe. Queimam o mal — e aprendem a não ser queimados.
-  - 1º Bênção da Brasa · 2º Canalizar Divindade: Labareda Expiatória · 6º Calor Protetor · 8º Conjuração Potente · 17º Coração da Fornalha
+### Cleric — Divine Domain
+- **Ember Domain** — Priests of the Ember believe the fire of Nysara can purify what corrupts. They burn evil — and learn not to be burned.
+  - 1º Blessing of the Ember · 2º Channel Divinity: Atoning Blaze · 6º Protective Warmth · 8º Potent Spellcasting · 17º Heart of the Furnace
   - magias: 1º: Burning Hands, Command · 3º: Heat Metal, Scorching Ray · 5º: Fireball, Protection From Energy · 7º: Fire Shield, Wall of Fire · 9º: Flame Strike, Dispel Evil and Good
-- **Domínio do Limiar** — Guardiões de portas, pontes e passagens — e, acima de tudo, da Fenda. Eles decidem o que entra e o que sai.
-  - 1º Proficiência Adicional · 1º Guardião da Porta · 2º Canalizar Divindade: Fechar a Fenda · 6º Passo do Limiar · 8º Golpe Divino · 17º Portal Sagrado
+- **Threshold Domain** — Keepers of doors, bridges, and passages — and above all, of the Rift. They decide what comes in and what goes out.
+  - 1º Bonus Proficiency · 1º Doorwarden · 2º Channel Divinity: Seal the Rift · 6º Threshold Step · 8º Divine Strike · 17º Sacred Portal
   - magias: 1º: Sanctuary, Protection from Evil and Good · 3º: Arcane Lock, Misty Step · 5º: Magic Circle, Blink · 7º: Dimension Door, Banishment · 9º: Teleportation Circle, Wall of Force
-- **Domínio da Última Estrela** — Do outro lado da Fenda resta uma última estrela que ainda não morreu. Seus fiéis acreditam que enquanto ela brilhar há esperança — e carregam essa luz para o escuro.
-  - 1º Brilho de Esperança · 2º Canalizar Divindade: Pequena Supernova · 6º Estrela-Guia · 8º Conjuração Potente · 17º Luz que Não Morre
+- **Domain of the Last Star** — On the other side of the Rift, one last star has not yet died. Its faithful believe that as long as it shines there is hope — and they carry that light into the dark.
+  - 1º Glimmer of Hope · 2º Channel Divinity: Little Supernova · 6º Guiding Star · 8º Potent Spellcasting · 17º Light That Does Not Die
   - magias: 1º: Guiding Bolt, Faerie Fire · 3º: Moonbeam, See Invisibility · 5º: Daylight, Beacon of Hope · 7º: Guardian of Faith, Death Ward · 9º: Greater Restoration, Mass Cure Wounds
 
-### Druida — Círculo Druídico
-- **Círculo das Cinzas** — Onde Nysara queimou, a vida volta pela cinza. Estes druidas cuidam da terra queimada e sabem que o fogo também é um começo.
-  - 2º Semear Cinzas · 6º Renascer das Cinzas · 10º Terra Queimada, Terra Fértil · 14º Fênix Cinzenta
-- **Círculo da Maré Estelar** — Pela Fenda entra uma maré que não é de água: é a gravidade das estrelas do outro lado. Estes druidas aprenderam a surfar nela — e a afogar inimigos nela.
-  - 2º Puxão da Maré · 6º Queda Leve · 10º Poço de Gravidade · 14º Corpo de Vazio
-- **Círculo do Enxame da Fenda** — A vida que atravessou a Fenda mudou: insetos de vidro, morcegos sem olhos, ratos que pensam juntos. Estes druidas viraram parte do enxame.
-  - 2º Formas Mutantes · 6º Mente-Colmeia · 10º Dispersar · 14º Praga Viva
+### Druid — Druid Circle
+- **Circle of Ashes** — Where Nysara burned, life returns through the ash. These druids tend the scorched land and know that fire is also a beginning.
+  - 2º Sow Ashes · 6º Rise from the Ashes · 10º Scorched Earth, Fertile Earth · 14º Ashen Phoenix
+- **Circle of the Star Tide** — Through the Rift comes a tide that isn't water: it is the gravity of the stars on the other side. These druids learned to ride it — and to drown enemies in it.
+  - 2º Pull of the Tide · 6º Featherfall · 10º Gravity Well · 14º Void Body
+- **Circle of the Rift Swarm** — Life that crossed the Rift changed: glass insects, eyeless bats, rats that think together. These druids became part of the swarm.
+  - 2º Mutant Forms · 6º Hive Mind · 10º Disperse · 14º Living Plague
 
-### Guerreiro — Arquétipo Marcial
-- **Guardião do Limiar** — Soldados que juraram ficar na frente: entre o grupo e o perigo, entre o mundo e a Fenda. Ninguém passa por eles sem pagar.
-  - 3º Postura do Limiar · 7º Olhos na Porta · 10º Sempre de Guarda · 15º Inabalável · 18º Último de Pé
-- **Caçador de Pactos** — Mercenários que caçam quem fez pactos com os senhores de Nysara — e quem cobra esses pactos. Sabem achar o elo entre a vítima e o credor, e cortá-lo.
-  - 3º Marca do Credor · 7º Ler o Contrato · 10º Quebrar o Elo · 15º Cobrança Final · 18º Dívida Impagável
-- **Arauto da Brasa** — Guerreiros que aqueceram as armas nas forjas da borda de Nysara até o aço lembrar do fogo. A lâmina deles acende no meio da luta — e explode quando derruba alguém.
-  - 3º Arma Incandescente · 7º Calor do Aço · 10º Rastro de Brasa · 15º Chama que Não Apaga · 18º Avatar da Fornalha
+### Fighter — Martial Archetype
+- **Threshold Guardian** — Soldiers who swore to stand in front: between the party and danger, between the world and the Rift. No one gets past them without paying.
+  - 3º Threshold Stance · 7º Eyes on the Door · 10º Always on Guard · 15º Unshakable · 18º Last One Standing
+- **Pact Hunter** — Mercenaries who hunt those who made pacts with the lords of Nysara — and those who collect on those pacts. They know how to find the link between victim and creditor, and how to cut it.
+  - 3º Creditor's Mark · 7º Read the Contract · 10º Break the Link · 15º Final Collection · 18º Unpayable Debt
+- **Ember Herald** — Warriors who heated their weapons in the forges on the edge of Nysara until the steel remembered the fire. Their blade ignites in the middle of a fight — and bursts when it brings someone down.
+  - 3º Glowing Weapon · 7º Heat of Steel · 10º Ember Trail · 15º Flame That Won't Go Out · 18º Avatar of the Furnace
 
-### Monge — Tradição Monástica
-- **Caminho da Mão Vazia** — Monges que meditaram na borda da Fenda até entenderem o vazio entre os mundos. Um golpe deles empurra o inimigo para um lugar que não existe — por um instante.
-  - 3º Toque do Vazio · 6º Passo pelo Vazio · 11º Nada a Acertar · 17º Abraço do Vazio
-- **Caminho das Cinzas Dançantes** — A dança dos monges das cinzas parece um incêndio vista de longe: brasas giram em volta deles, e quem chega perto se queima.
-  - 3º Punhos de Brasa · 6º Dança na Fumaça · 11º Turbilhão de Brasas · 17º Corpo de Cinza
-- **Caminho do Silêncio Entre Mundos** — Entre um mundo e outro não há som. Estes monges levam esse silêncio com eles: chegam sem barulho, calam inimigos e somem no meio do passo.
-  - 3º Mãos Silenciosas · 6º Golpe Mudo · 11º Ausência · 17º O Espaço Entre
+### Monk — Monastic Tradition
+- **Way of the Empty Hand** — Monks who meditated on the edge of the Rift until they understood the void between worlds. One of their strikes pushes the enemy into a place that doesn't exist — for an instant.
+  - 3º Touch of the Void · 6º Step Through the Void · 11º Nothing to Hit · 17º Embrace of the Void
+- **Way of the Dancing Ashes** — From a distance, the dance of the ash monks looks like a wildfire: embers swirl around them, and whoever gets close gets burned.
+  - 3º Ember Fists · 6º Smoke Dance · 11º Ember Whirlwind · 17º Body of Ash
+- **Way of the Silence Between Worlds** — Between one world and the next there is no sound. These monks carry that silence with them: they arrive without a sound, silence their enemies, and vanish mid-step.
+  - 3º Silent Hands · 6º Mute Strike · 11º Absence · 17º The Space Between
 
-### Paladino — Juramento Sagrado
-- **Juramento da Chama Fria** — Paladinos que juraram manter a cabeça fria diante do calor de Nysara: nem a raiva, nem o medo, nem as promessas dos senhores da Fenda os desviam. Preceitos: mantenha a calma; não negocie com o mal; vigie sempre.
-  - 3º Canalizar Divindade: Silêncio Gelado · 3º Canalizar Divindade: Vigília · 7º Aura de Frescor · 15º Impassível · 20º Inverno Sagrado
+### Paladin — Sacred Oath
+- **Oath of the Cold Flame** — Paladins who swore to keep a cool head before the heat of Nysara: neither rage, nor fear, nor the promises of the lords of the Rift turn them aside. Tenets: keep calm; don't bargain with evil; always keep watch.
+  - 3º Channel Divinity: Frozen Silence · 3º Channel Divinity: Vigil · 7º Aura of Coolness · 15º Impassive · 20º Sacred Winter
   - magias: 3º: Protection from Evil and Good, Sanctuary · 5º: Lesser Restoration, See Invisibility · 9º: Sleet Storm, Magic Circle · 13º: Ice Storm, Banishment · 17º: Cone of Cold, Dispel Evil and Good
-- **Juramento da Sentinela da Fenda** — Os primeiros a chegar quando a Fenda abriu fizeram este juramento: nada atravessa sem permissão. Preceitos: guarde o caminho; proteja quem está atrás de você; feche o que não devia estar aberto.
-  - 3º Canalizar Divindade: Fechar o Caminho · 3º Canalizar Divindade: Desafio do Guardião · 7º Aura de Âncora · 15º Vigia Eterno · 20º Portão Vivo
+- **Oath of the Rift Sentinel** — The first to arrive when the Rift opened swore this oath: nothing crosses without permission. Tenets: guard the way; protect those behind you; close what shouldn't be open.
+  - 3º Channel Divinity: Close the Way · 3º Channel Divinity: Guardian's Challenge · 7º Aura of Anchoring · 15º Eternal Watch · 20º Living Gate
   - magias: 3º: Shield, Alarm · 5º: Misty Step, Hold Person · 9º: Counterspell, Blink · 13º: Dimension Door, Guardian of Faith · 17º: Hold Monster, Wall of Force
-- **Juramento do Resgate** — Almas ficam presas em Nysara. Estes paladinos juraram buscá-las — e todos os outros perdidos no caminho. Preceitos: ninguém fica para trás; toda alma pode voltar; cure antes de punir.
-  - 3º Canalizar Divindade: Mão Estendida · 3º Canalizar Divindade: Clamor às Almas · 7º Aura da Esperança Cinzenta · 15º Ninguém Fica Para Trás · 20º Resgate Final
+- **Oath of Rescue** — Souls are trapped in Nysara. These paladins swore to bring them back — along with everyone else lost along the way. Tenets: no one is left behind; every soul can return; heal before you punish.
+  - 3º Channel Divinity: Outstretched Hand · 3º Channel Divinity: Call to the Souls · 7º Aura of Ashen Hope · 15º No One Left Behind · 20º Final Rescue
   - magias: 3º: Sanctuary, Healing Word · 5º: Aid, Calm Emotions · 9º: Revivify, Beacon of Hope · 13º: Death Ward, Freedom of Movement · 17º: Greater Restoration, Raise Dead
 
-### Patrulheiro — Arquétipo de Patrulheiro
-- **Rastreador de Fendas** — Batedores que seguem o que atravessa a Fenda — e o que foge por ela. Para eles, um teletransporte deixa pegadas como qualquer outro passo.
-  - 3º Golpe Desfiador · 3º Faro de Fenda · 7º Passo no Rastro · 11º Fechar Caminhos · 15º Âncora Viva
-- **Caçador de Almas** — Caçadores que perseguem os ladrões de almas de Nysara: corruptores, mortos-vivos e coisas sem nome que se alimentam do que resta de alguém.
-  - 3º Visão de Alma · 3º Golpe Libertador · 7º Alma Firme · 11º Libertar · 15º Selar a Alma
-- **Batedor das Cinzas** — Os campos de cinza de Nysara escondem tudo — inclusive quem nasceu neles. Estes batedores andam dentro da fumaça como peixes na água.
-  - 3º Manto de Cinza · 3º Tiro na Fumaça · 7º Pulmões de Cinza · 11º Tempestade de Cinza · 15º Fantasma das Cinzas
+### Ranger — Ranger Archetype
+- **Rift Tracker** — Scouts who follow what crosses the Rift — and what flees through it. To them, a teleport leaves footprints like any other step.
+  - 3º Unraveling Strike · 3º Rift Scent · 7º Step in the Trail · 11º Close the Paths · 15º Living Anchor
+- **Soul Hunter** — Hunters who track the soul thieves of Nysara: fiends, undead, and nameless things that feed on what remains of a person.
+  - 3º Soul Sight · 3º Freeing Strike · 7º Steadfast Soul · 11º Release · 15º Seal the Soul
+- **Ash Scout** — The ash fields of Nysara hide everything — including those born in them. These scouts move through smoke like fish through water.
+  - 3º Ash Cloak · 3º Shot in the Smoke · 7º Ash Lungs · 11º Ash Storm · 15º Ash Phantom
 
-### Ladino — Arquétipo Ladino
-- **Ladrão de Ecos** — Na Fenda, cada pessoa deixa um eco. Estes ladinos aprenderam a roubá-lo: um pedaço da memória, da voz, do jeito de andar — e às vezes do nome.
-  - 3º Roubar o Eco · 9º Ecos Guardados · 13º Eco Distorcido · 17º Roubar o Nome
-- **Contrabandista da Fenda** — Tudo que é proibido em Nysara atravessa a Fenda em algum bolso. Estes ladinos conhecem as rotas escondidas — e carregam um pedaço de outro plano na roupa.
-  - 3º Bolso de Fenda · 9º Rota Escondida · 13º Mercadoria Quente · 17º Fuga Perfeita
-- **Cobrador** — Em Nysara, dívidas passam de pai para filho — e alguém precisa cobrá-las. O Cobrador escolhe quem deve e não desiste até receber.
-  - 3º Promissória · 9º Juros · 13º Ninguém Foge · 17º Cobrança Completa
+### Rogue — Roguish Archetype
+- **Echo Thief** — In the Rift, every person leaves an echo. These rogues learned to steal it: a piece of memory, of voice, of the way someone walks — and sometimes of their name.
+  - 3º Steal the Echo · 9º Kept Echoes · 13º Distorted Echo · 17º Steal the Name
+- **Rift Smuggler** — Everything forbidden in Nysara crosses the Rift in someone's pocket. These rogues know the hidden routes — and carry a piece of another plane in their clothes.
+  - 3º Rift Pocket · 9º Hidden Route · 13º Hot Goods · 17º Perfect Escape
+- **Collector** — In Nysara, debts pass from parent to child — and someone has to collect them. The Collector chooses who owes and doesn't give up until paid.
+  - 3º Promissory Note · 9º Interest · 13º No One Escapes · 17º Full Collection
 
-### Feiticeiro — Origem de Feitiçaria
-- **Sangue da Fenda** — Alguém da sua família estava perto demais quando a Fenda se abriu. A magia que corre no seu sangue não fica parada — nem você.
-  - 1º Corpo Instável · 6º Fenda Pessoal · 14º Desdobrar · 18º Rasgo
-- **Alma de Brasa** — Uma brasa de Nysara caiu na sua alma e não apagou. Ela pede para ser alimentada — e quanto mais você queima, mais forte ela fica.
-  - 1º Brasa Interior · 6º Alimentar a Chama · 14º Pele de Carvão · 18º Cinzas e Renascimento
-- **Coração Estelar** — Você nasceu sob a luz de uma estrela que já morreu. O coração dela bate no seu peito: pesado, brilhante, e puxando tudo para perto.
-  - 1º Pulso Estelar · 6º Gravidade · 14º Órbita · 18º Colapso Estelar
+### Sorcerer — Sorcerous Origin
+- **Rift Blood** — Someone in your family was too close when the Rift opened. The magic running in your blood doesn't stay still — and neither do you.
+  - 1º Unstable Body · 6º Personal Rift · 14º Unfold · 18º Tear
+- **Ember Soul** — An ember of Nysara fell into your soul and never went out. It asks to be fed — and the more you burn, the stronger it gets.
+  - 1º Inner Ember · 6º Feed the Flame · 14º Charcoal Skin · 18º Ashes and Rebirth
+- **Star Heart** — You were born under the light of a star that has already died. Its heart beats in your chest: heavy, bright, and pulling everything close.
+  - 1º Star Pulse · 6º Gravity · 14º Orbit · 18º Stellar Collapse
 
-### Bruxo — Patrono Transcendental
-- **O Credor Cinzento** — Seu patrono é quem guarda os contratos de Nysara: uma figura de cinza que nunca esquece uma dívida. Você cobra em nome dele — e ele sempre recebe.
-  - 1º Cobrar Juros · 6º Cláusula de Fuga · 10º Contrato Blindado · 14º Execução da Dívida
+### Warlock — Otherworldly Patron
+- **The Ashen Creditor** — Your patron is the keeper of the contracts of Nysara: a figure of ash that never forgets a debt. You collect in its name — and it always gets paid.
+  - 1º Collect Interest · 6º Escape Clause · 10º Ironclad Contract · 14º Foreclosure
   - magias: 1º: Command, Charm Person · 3º: Suggestion, Zone of Truth · 5º: Bestow Curse, Magic Circle · 7º: Compulsion, Banishment · 9º: Geas, Dominate Person
-- **A Fenda Faminta** — Seu patrono não tem rosto: é a própria Fenda, que tem fome de tudo que existe deste lado. Ela empresta poder a quem lhe dá de comer.
-  - 1º Boca da Fenda · 6º Estômago da Fenda · 10º Vazio Interior · 14º Engolir
+- **The Hungry Rift** — Your patron has no face: it is the Rift itself, hungry for everything that exists on this side. It lends power to those who feed it.
+  - 1º Mouth of the Rift · 6º Belly of the Rift · 10º Inner Void · 14º Swallow
   - magias: 1º: False Life, Shield · 3º: Blindness/Deafness, Web · 5º: Blink, Slow · 7º: Arcane Eye, Dimension Door · 9º: Contact Other Plane, Wall of Force
-- **A Estrela Moribunda** — Do outro lado da Fenda, uma estrela está morrendo há mil anos. Ela fala com poucos, e o que oferece é a sua última luz: fria, pesada e linda.
-  - 1º Luz que Fere · 6º Calor Moribundo · 10º Peso da Estrela · 14º Supernova
+- **The Dying Star** — On the other side of the Rift, a star has been dying for a thousand years. It speaks to few, and what it offers is its last light: cold, heavy, and beautiful.
+  - 1º Wounding Light · 6º Dying Warmth · 10º Weight of the Star · 14º Supernova
   - magias: 1º: Faerie Fire, Color Spray · 3º: Moonbeam, See Invisibility · 5º: Fireball, Hypnotic Pattern · 7º: Fire Shield, Dimension Door · 9º: Cone of Cold, Scrying
 
-### Mago — Tradição Arcana
-- **Escola da Cartografia Planar** — Magos que desenham mapas do que não tem chão: os caminhos entre os mundos que passam pela Fenda. Para eles, distância é só um erro de cálculo.
-  - 2º Mapa Vivo · 2º Passo Calculado · 6º Atalho · 10º Fenda Controlada · 14º Mestre dos Caminhos
-- **Escola da Vinculação** — Em Nysara, o que tem nome verdadeiro pode ser preso. Estes magos estudam selos, círculos e contratos — e prendem o que atravessa a Fenda.
-  - 2º Selo Protetor · 6º Círculo Firme · 10º Selo Duplo · 14º Nome Verdadeiro
-- **Escola do Vidro de Fenda** — Onde a Fenda tocou a areia nasceu um vidro negro que prende luz e força. Estes magos o lapidam em escudos, lentes e prismas que dobram magias.
-  - 2º Escudo de Vidro · 6º Refração · 10º Prisma · 14º Catedral de Vidro
+### Wizard — Arcane Tradition
+- **School of Planar Cartography** — Wizards who draw maps of what has no ground: the paths between worlds that run through the Rift. To them, distance is just a miscalculation.
+  - 2º Living Map · 2º Calculated Step · 6º Shortcut · 10º Controlled Rift · 14º Master of Paths
+- **School of Binding** — In Nysara, whatever has a true name can be bound. These wizards study seals, circles, and contracts — and bind what crosses the Rift.
+  - 2º Protective Seal · 6º Firm Circle · 10º Double Seal · 14º True Name
+- **School of Riftglass** — Where the Rift touched the sand, a black glass was born that traps light and force. These wizards cut it into shields, lenses, and prisms that bend spells.
+  - 2º Glass Shield · 6º Refraction · 10º Prism · 14º Glass Cathedral

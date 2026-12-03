@@ -73,6 +73,28 @@ export type Sheet = {
   notes: string
 }
 
+// Conjuração de uma classe. mode: known (lista fixa), prepared (prepara da lista toda),
+// spellbook (mago: grimório + preparadas).
+export type Spellcasting = {
+  class: string
+  classSlug: string
+  ability: Ability
+  saveDc: number
+  attackBonus: number
+  cantripsKnown: number
+  slots: Record<string, number>
+  subclassSpells?: { slug: string; name: string }[] // domínio/juramento/patrono: sempre preparadas
+  mode: '' | 'known' | 'prepared' | 'spellbook'
+  maxLevel: number
+  spellsKnown: number
+  preparedMax: number
+}
+
+export type SpellOut = {
+  slug: string; name: string; level: number; school: string; prepared: boolean
+  concentration: boolean; ritual: boolean; castingTime: string; range: string; offList?: boolean
+}
+
 export type Computed = {
   level: number
   proficiencyBonus: number
@@ -97,12 +119,13 @@ export type Computed = {
     properties: string[]
     proficient: boolean
   }[]
-  spellcasting: { class: string; ability: Ability; saveDc: number; attackBonus: number; cantripsKnown: number; slots: Record<string, number>
-    subclassSpells?: { slug: string; name: string }[] // domínio/juramento/patrono: sempre preparadas
-  }[]
+  spellcasting: Spellcasting[]
+  spells: SpellOut[] // magias da ficha resolvidas no compêndio (rules/spells.go)
   proficiencies: string[]
   languages: string[]
   features: { kind: string; slug: string; name: string; level: number; from: string }[]
+  // peso (lb); itemWeights segue a ordem do inventário (null = sem peso no compêndio)
+  carry?: { weight: number; capacity: number; itemWeights: (number | null)[] | null }
   warnings: string[]
 }
 
@@ -122,9 +145,51 @@ export type CharacterPublic = {
   story?: string
   appearance?: string
   canEdit: boolean
+  campaignId: string | null // null = fora de campanha (ADR 0028)
+  campaignName: string
 }
 
-export type CharacterFull = CharacterPublic & { sheet: Sheet; computed: Computed }
+// Campanha (ADR 0028): mundo, mapas e heróis próprios; uma ativa por vez.
+export type Campaign = {
+  id: string
+  name: string
+  summary: string
+  createdAt: string
+  active: boolean
+  heroes: number
+  worldEntries: number
+  maps: number
+}
+
+// Painel de sessão (rules/session.go). PV atual/temporário ficam em sheet.
+export type DeathSaves = { successes: number; failures: number }
+export type SessionData = {
+  deathSaves: DeathSaves
+  conditions: string[]
+  exhaustion: number
+  inspiration: boolean
+  slotsUsed: Record<string, number> // círculo → gastos
+  hitDiceUsed: number
+  levelUp?: { class: string; from: number; to: number } // o mestre subiu o nível; some com levelUpSeen
+}
+// PATCH /api/characters/{id}/session: um campo por vez.
+export type SessionOp = Partial<{
+  rest: 'short' | 'long'
+  damage: number
+  heal: number
+  hpCurrent: number
+  hpTemp: number
+  deathSaves: DeathSaves
+  conditions: string[]
+  exhaustion: number
+  inspiration: boolean
+  slotsUsed: Record<string, number>
+  hitDiceUsed: number
+  spendHitDice: { count: number; roll: number } // soma dos dados físicos; o servidor soma CON
+  levelUpSeen: boolean
+}>
+
+export type CharacterFull = CharacterPublic & { sheet: Sheet; computed: Computed; session: SessionData }
 
 export function isFull(c: CharacterPublic | CharacterFull): c is CharacterFull {
   return 'sheet' in c
@@ -152,6 +217,18 @@ export type EquipSlot = { item?: ItemQty; pick?: EquipPick }
 export type EquipChoice = { desc: string; alternatives: { label: string; slots: EquipSlot[] }[] }
 export type StartingEquipment = { fixed: ItemQty[]; choices: EquipChoice[] }
 
+// GET /api/builder/progression (rules/progression.go)
+export type ProgFeature = { kind: string; slug?: string; name: string; desc?: string; subclass?: boolean }
+export type Progression = {
+  class: string
+  name: string
+  subclassLevel: number
+  subclass?: string
+  subclassName?: string
+  columns: { key: string; label: string }[]
+  levels: { level: number; profBonus: number; features: ProgFeature[]; values: Record<string, string> }[]
+}
+
 export type BuilderOptions = {
   race: { abilityBonus: { choose: number; options: { ability: Ability; bonus: number }[] } | null; picks: Pick[] }
   class: { hitDie: number; saves: Ability[]; picks: Pick[]; equipment: StartingEquipment }
@@ -161,9 +238,12 @@ export type BuilderOptions = {
 
 // ---------- mapas (ADR 0018) ----------
 export type MapView = { cx: number; cy: number; zoom: number }
+// battle = mapa de mesa (grid/tokens/névoa); scene = imagem do lugar (fundo de roleplay)
+export type MapKind = 'battle' | 'scene'
 export type MapData = {
   id: string
   name: string
+  kind: MapKind
   image: string
   imageUrl: string
   width: number
@@ -199,10 +279,14 @@ export type Token = {
   row: number
   hidden: boolean
   photoUrl?: string
+  speed?: number // deslocamento em pés (só o mestre recebe); ausente = move livre
 }
 export type Cell = { col: number; row: number }
 export type MapDetail = MapData & { tokens: Token[] }
-export type TableState = { map: MapData | null; tokens: Token[] }
+// scene: cenário do Mundo na mesa (ADR 0030) — só título e imagem; map fica null
+export type TableScene = { id: string; title: string; imageUrl: string }
+export type TableState = { map: MapData | null; tokens: Token[]; scene?: TableScene | null }
+export type SceneItem = { id: string; slug: string; title: string; imageUrl: string; revealed: boolean; active: boolean }
 export type NewToken =
   | { kind: 'character'; characterId: string; col: number; row: number; hidden?: boolean }
   | { kind: 'monster'; monsterSlug: string; monsterSource: string; col: number; row: number; hidden?: boolean }
@@ -210,7 +294,7 @@ export type NewToken =
 // (por extenso: o "Pick" do criador guiado esconde o Pick<> do TypeScript)
 export type TokenPatch = { label?: string; size?: number; col?: number; row?: number; hidden?: boolean }
 
-export type MapListItem = { id: string; name: string; imageUrl: string; width: number; height: number; active: boolean }
+export type MapListItem = { id: string; name: string; kind: MapKind; imageUrl: string; width: number; height: number; active: boolean }
 // (escrito por extenso: o tipo "Pick" do criador guiado, acima, esconde o Pick<> do TypeScript)
 export type MapSettings = {
   name: string; gridSize: number; gridOffsetX: number; gridOffsetY: number
@@ -220,7 +304,12 @@ export type MapSettings = {
 // ---------- mundo (ADR 0023) ----------
 export type WorldKind = 'place' | 'faction' | 'npc' | 'event' | 'lore'
 export type WorldRef = { slug: string; title: string; kind: WorldKind; revealed: boolean }
-export type WorldItem = WorldRef & { id: string; summary: string; imageUrl?: string; parentId?: string }
+export type WorldItem = WorldRef & {
+  id: string; summary: string; imageUrl?: string; parentId?: string
+  position: number // ordem entre irmãos: a linha do tempo (ADR 0029)
+  period?: string // "quando", no mundo do jogo
+  links?: string[] // slugs citados com [[...]] que quem lê pode ver (só na lista)
+}
 export type WorldEntry = WorldItem & {
   body: string
   ancestors: WorldRef[]
@@ -231,4 +320,5 @@ export type WorldEntry = WorldItem & {
 export type WorldInput = {
   kind: WorldKind; title: string; summary: string; body: string; masterNotes: string
   parentId: string; mapId: string; monsterSlug: string; monsterSource: string; revealed: boolean
+  period: string
 }

@@ -66,6 +66,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/compendium/kinds", s.requireUser(s.handleCompendiumKinds))
 	mux.HandleFunc("GET /api/compendium/credits", s.handleCompendiumCredits)
 	mux.HandleFunc("GET /api/compendium/sources", s.requireUser(s.handleCompendiumSources))
+	mux.HandleFunc("GET /api/compendium/facets", s.requireUser(s.handleCompendiumFacets))
 	mux.HandleFunc("GET /api/compendium/{kind}/{slug}", s.requireUser(s.handleCompendiumGet))
 
 	// conteúdo da mesa (mesa.go) — só quem está mestrando
@@ -79,9 +80,13 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/characters/preview", s.requireUser(s.handlePreviewCharacter))
 	mux.HandleFunc("GET /api/characters/{id}", s.requireUser(s.handleGetCharacter))
 	mux.HandleFunc("PUT /api/characters/{id}", s.requireUser(s.handleUpdateCharacter))
+	mux.HandleFunc("PATCH /api/characters/{id}", s.requireUser(s.handlePatchCharacter)) // edição na ficha (notebook.go)
 	mux.HandleFunc("DELETE /api/characters/{id}", s.requireUser(s.handleDeleteCharacter))
 	mux.HandleFunc("POST /api/characters/{id}/photo", s.requireUser(s.handleCharacterPhoto))
+	mux.HandleFunc("PATCH /api/characters/{id}/session", s.requireUser(s.handleCharacterSession))
+	mux.HandleFunc("POST /api/characters/{id}/level-up", s.requireMaster(s.handleLevelUp))
 	mux.HandleFunc("GET /api/builder/options", s.requireUser(s.handleBuilderOptions))
+	mux.HandleFunc("GET /api/builder/progression", s.requireUser(s.handleBuilderProgression))
 
 	// mapas e mesa (maps.go)
 	mux.HandleFunc("GET /api/maps", s.requireMaster(s.handleListMaps))
@@ -91,6 +96,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("PUT /api/maps/{id}/view", s.requireMaster(s.handleUpdateMapView))
 	mux.HandleFunc("DELETE /api/maps/{id}", s.requireMaster(s.handleDeleteMap))
 	mux.HandleFunc("PUT /api/table/active", s.requireMaster(s.handleSetActiveMap))
+	mux.HandleFunc("GET /api/table/scenes", s.requireMaster(s.handleListScenes))
 	mux.HandleFunc("GET /api/table", s.requireUser(s.handleGetTable))
 	mux.HandleFunc("GET /api/ws", s.requireUser(s.handleWS)) // mesa em tempo real (ws.go)
 
@@ -101,6 +107,14 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/maps/{id}/fog", s.requireMaster(s.handleFog)) // névoa (fog.go)
 
 	// mundo da campanha (world.go) — ler: todos (filtrado); escrever: mestre
+	// campanhas (campaigns.go, ADR 0028)
+	mux.HandleFunc("GET /api/game", s.requireMaster(s.handleGame)) // tela de jogo (game.go)
+	mux.HandleFunc("GET /api/campaigns", s.requireUser(s.handleListCampaigns))
+	mux.HandleFunc("POST /api/campaigns", s.requireMaster(s.handleCreateCampaign))
+	mux.HandleFunc("PUT /api/campaigns/active", s.requireMaster(s.handleSetActiveCampaign))
+	mux.HandleFunc("PUT /api/campaigns/{id}", s.requireMaster(s.handleUpdateCampaign))
+	mux.HandleFunc("DELETE /api/campaigns/{id}", s.requireMaster(s.handleDeleteCampaign))
+	mux.HandleFunc("PUT /api/characters/{id}/campaign", s.requireUser(s.handleCharacterCampaign))
 	mux.HandleFunc("GET /api/world", s.requireUser(s.handleListWorld))
 	mux.HandleFunc("GET /api/world/{slug}", s.requireUser(s.handleGetWorld))
 	mux.HandleFunc("POST /api/world", s.requireMaster(s.handleCreateWorld))
@@ -108,6 +122,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("PATCH /api/world/{slug}", s.requireMaster(s.handleRevealWorld))
 	mux.HandleFunc("DELETE /api/world/{slug}", s.requireMaster(s.handleDeleteWorld))
 	mux.HandleFunc("POST /api/world/{slug}/image", s.requireMaster(s.handleWorldImage))
+	mux.HandleFunc("POST /api/world/{slug}/move", s.requireMaster(s.handleMoveWorld))
 
 	// arquivos enviados (fotos e mapas)
 	mux.HandleFunc("GET /uploads/{name}", s.uploads.Handler())

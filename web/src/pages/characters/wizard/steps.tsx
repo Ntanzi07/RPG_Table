@@ -1,12 +1,21 @@
 // Os passos do criador guiado. Cada passo recebe a ficha em construção,
 // um "set" para alterá-la e as opções que o backend calculou (builder).
 
-import { useEntry, useKindList } from '../../../api/hooks'
-import type { Ability, BuilderOptions, Computed, Pick, Sheet } from '../../../api/types'
-import { EntryPeek, RefList } from '../../../components/compendium'
+import { useEntry, useKindList, useProgression } from '../../../api/hooks'
+import type { Ability, BuilderOptions, Computed, Item, Pick, Ref, Sheet } from '../../../api/types'
+import { GiTwoCoins } from 'react-icons/gi'
+import { ItemTile } from '../../../components/ItemInfo'
+import { EntryPeek } from '../../../components/compendium'
 import { Desc, Field } from '../../../components/common'
 import { ABILITIES, ABILITY_NAME_PT, ABILITY_PT, displayName, POINT_BUY_COST, signed, STANDARD_ARRAY } from '../../../lib/format'
 import type { Selections } from './equipment'
+import { ClassIcon } from '../../../components/ClassIcon'
+import { PortraitPicker } from '../../../components/PortraitPicker'
+import { SpellPicker } from '../SpellPicker'
+import { FeatureDesc, ProgressionTable } from '../../../components/ProgressionTable'
+import { armorLine, CLASS_INFO } from '../../../lib/classInfo'
+import { PHONE, useMedia } from '../../../lib/useMedia'
+import { ArrowRight } from 'lucide-react'
 
 export type StepProps = {
   s: Sheet
@@ -16,7 +25,7 @@ export type StepProps = {
 }
 
 // Cartões clicáveis para escolher uma entrada do compêndio.
-function ChoiceCards({ kind, value, onChange, filter, detail }: {
+export function ChoiceCards({ kind, value, onChange, filter, detail }: {
   kind: string; value: string; onChange: (slug: string) => void
   filter?: (m: Record<string, unknown>) => boolean
   detail?: (m: Record<string, unknown>) => string
@@ -37,9 +46,18 @@ function ChoiceCards({ kind, value, onChange, filter, detail }: {
 }
 
 // ---------- 1. Raça ----------
+// Cada traço aparece com o que ele faz — da raça e, logo abaixo, da sub-raça.
+type RaceData = {
+  speed?: number; size?: string; size_description?: string; language_desc?: string; desc?: string | string[]
+  ability_bonuses?: { ability_score: Ref; bonus: number }[]
+  traits?: Ref[]; racial_traits?: Ref[]
+}
+
 export function RaceStep({ s, set, opts }: StepProps) {
   const race = useEntry('races', s.race)
-  const d = race.data?.data as Record<string, any> | undefined // eslint-disable-line @typescript-eslint/no-explicit-any
+  const sub = useEntry('subraces', s.subrace)
+  const d = race.data?.data as RaceData | undefined
+  const sd = sub.data?.data as RaceData | undefined
   const ab = opts?.race.abilityBonus
   const chosen = s.choices.raceAbilities
 
@@ -47,16 +65,25 @@ export function RaceStep({ s, set, opts }: StepProps) {
     <>
       <ChoiceCards kind="races" value={s.race} detail={(m) => `${m.size} · ${m.speed} ft`}
         onChange={(v) => { set('race', v); set('subrace', ''); set('choices', { ...s.choices, raceAbilities: [] }) }} />
+      {s.race && d && (
+        <section className="lineage">
+          <LineageHead title={race.data?.name ?? ''} kicker="Raça" bonuses={d.ability_bonuses}
+            facts={[['Deslocamento', `${d.speed} ft`], ['Tamanho', d.size ?? '—']]} />
+          <TraitGrid refs={d.traits} empty="Sem traços próprios." />
+          {d.language_desc && <p className="muted lineage-note"><strong>Idiomas.</strong> {d.language_desc}</p>}
+        </section>
+      )}
       {s.race && (
         <>
           <h3>Sub-raça</h3>
           <ChoiceCards kind="subraces" value={s.subrace} onChange={(v) => set('subrace', v)} filter={(m) => m.raceSlug === s.race} />
-          {d && (
-            <div className="card">
-              <p><strong>Bônus:</strong> {d.ability_bonuses?.map((b: any) => `${b.ability_score.name} ${signed(b.bonus)}`).join(', ') || '—'}</p>{/* eslint-disable-line @typescript-eslint/no-explicit-any */}
-              <p><strong>Traços:</strong> <RefList refs={d.traits} /></p>
-              <Desc value={d.size_description} />
-            </div>
+          {s.subrace && sd && (
+            <section className="lineage sub">
+              <LineageHead title={sub.data?.name ?? ''} kicker="Sub-raça — soma com a raça" bonuses={sd.ability_bonuses}
+                facts={sd.speed ? [['Deslocamento', `${sd.speed} ft`]] : []} />
+              {sd.desc && <Desc value={sd.desc} />}
+              <TraitGrid refs={sd.racial_traits} empty="Só os bônus acima." />
+            </section>
           )}
           {ab && (
             <div className="card">
@@ -77,48 +104,240 @@ export function RaceStep({ s, set, opts }: StepProps) {
   )
 }
 
+function LineageHead({ title, kicker, bonuses, facts }: {
+  title: string; kicker: string; bonuses?: RaceData['ability_bonuses']; facts: [string, string][]
+}) {
+  return (
+    <header className="lineage-head">
+      <div>
+        <span className="label">{kicker}</span>
+        <h3>{title}</h3>
+      </div>
+      <dl className="lineage-facts">
+        {!!bonuses?.length && (
+          <div><dt className="label">Atributos</dt><dd>{bonuses.map((b) => (
+            <span key={b.ability_score.index} className="bonus-chip">{ABILITY_PT[b.ability_score.index as Ability] ?? b.ability_score.name} {signed(b.bonus)}</span>
+          ))}</dd></div>
+        )}
+        {facts.map(([k, v]) => <div key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </header>
+  )
+}
+
+function TraitGrid({ refs, empty }: { refs?: Ref[]; empty: string }) {
+  if (!refs?.length) return <p className="muted">{empty}</p>
+  return <div className="trait-grid">{refs.map((r) => <TraitCard key={r.index} r={r} />)}</div>
+}
+
+// Um traço com a descrição (vem do compêndio; o cache do React Query evita buscar de novo).
+function TraitCard({ r }: { r: Ref }) {
+  const { data, isLoading } = useEntry('traits', r.index)
+  return (
+    <article className="trait-card">
+      <h4>{r.name}</h4>
+      {isLoading ? <p className="muted">…</p> : <Desc value={data?.data.desc} />}
+    </article>
+  )
+}
+
 // ---------- 2. Classe ----------
-export function ClassStep({ s, set, opts }: StepProps) {
+// Escolher a classe leva direto à subtela "Nível e subclasse" (onPicked): aqui os
+// cartões ficam só para comparar e escolher. No celular os cartões são compactos (2 colunas,
+// só ícone, nome e papel): tocar escolhe e abre o cartão; "Continuar" leva à subtela.
+export function ClassStep({ s, set, onPicked }: StepProps & { onPicked: () => void }) {
+  const cl = s.classes[0] ?? { class: '', subclass: '', level: 1 }
+  const phone = useMedia(PHONE)
+  return (
+    <ClassCards value={cl.class} onContinue={onPicked} onChange={(v) => {
+      if (v !== cl.class) {
+        set('classes', [{ ...cl, class: v, subclass: '' }]); set('skills', []); set('inventory', [])
+      }
+      if (!phone) onPicked()
+    }} />
+  )
+}
+
+// ---------- 2b. Nível e subclasse (subtela da classe) ----------
+// A subclasse só aparece quando o nível alcança o da escolha (1º, 2º ou 3º, conforme a
+// classe). Começando no nível 1, a escolha fica para a tela de subir de nível.
+export function ClassLevelStep({ s, set, opts, onChangeClass }: StepProps & { onChangeClass: () => void }) {
   const cl = s.classes[0] ?? { class: '', subclass: '', level: 1 }
   const update = (p: Partial<typeof cl>) => set('classes', [{ ...cl, ...p }])
+  const prog = useProgression(cl.class, cl.subclass)
+  const { data: clsEntry } = useEntry('classes', cl.class, !!cl.class)
+  const subLevel = prog.data?.class === cl.class ? prog.data.subclassLevel : undefined
+  const canPickSub = subLevel !== undefined && cl.level >= subLevel
+
+  if (!cl.class) {
+    return (
+      <div className="note">
+        <p>Escolha uma classe primeiro.</p>
+        <button type="button" onClick={onChangeClass}>Escolher classe</button>
+      </div>
+    )
+  }
+
+  function changeLevel(level: number) {
+    const lv = Math.min(20, Math.max(1, level || 1))
+    // abaixo do nível da subclasse, a escolha deixa de valer
+    update({ level: lv, subclass: subLevel !== undefined && lv < subLevel ? '' : cl.subclass })
+  }
+
+  const info = CLASS_INFO[cl.class]
   return (
     <>
-      <ChoiceCards kind="classes" value={cl.class} detail={(m) => `dado de vida d${m.hitDie}`}
-        onChange={(v) => { update({ class: v, subclass: '' }); set('skills', []); set('inventory', []) }} />
-      {cl.class && (
-        <div className="row">
-          <Field label="Nível" hint="começando a campanha? nível 1">
-            <input type="number" min={1} max={20} value={cl.level} onChange={(e) => update({ level: Number(e.target.value) })} />
-          </Field>
-          <Field label="Subclasse" hint={`esta classe escolhe no ${SUBCLASS_LEVEL[cl.class] ?? 3}º nível`}>
-            <select value={cl.subclass} onChange={(e) => update({ subclass: e.target.value })}>
-              <option value="">— nenhuma ainda —</option>
-              <SubclassOptions classSlug={cl.class} />
-            </select>
-            {cl.subclass && cl.level < (SUBCLASS_LEVEL[cl.class] ?? 3) && (
-              <small className="warn">ainda não: no nível {cl.level} esta classe não tem subclasse</small>
-            )}
-            {cl.subclass && <EntryPeek kind="subclasses" slug={cl.subclass} label="ler a subclasse" />}
-          </Field>
+      <div className="chosen-class">
+        <ClassIcon slug={cl.class} />
+        <div>
+          <span className="label">Classe escolhida</span>
+          <strong>{clsEntry ? displayName(clsEntry) : cl.class}</strong>
+          {info && <small className="muted">{info.role}</small>}
         </div>
+        <button type="button" className="ghost" onClick={onChangeClass}>Trocar classe</button>
+      </div>
+
+      <div className="class-summary">
+        <Field label="Nível" hint="começando a campanha? nível 1">
+          <div className="stepper">
+            <button type="button" aria-label="Diminuir nível" disabled={cl.level <= 1} onClick={() => changeLevel(cl.level - 1)}>−</button>
+            <input type="number" min={1} max={20} value={cl.level} aria-label="Nível" onChange={(e) => changeLevel(Number(e.target.value))} />
+            <button type="button" aria-label="Aumentar nível" disabled={cl.level >= 20} onClick={() => changeLevel(cl.level + 1)}>+</button>
+          </div>
+        </Field>
+        {opts && (
+          <dl className="spec class-facts">
+            <div><dt className="label">Dado de vida</dt><dd><strong>d{opts.class.hitDie}</strong></dd></div>
+            <div><dt className="label">Salvaguardas</dt><dd><strong>{opts.class.saves.map((a) => ABILITY_PT[a]).join(' · ')}</strong></dd></div>
+            <div><dt className="label">Subclasse [nível]</dt><dd><strong>{subLevel ?? '—'}</strong></dd></div>
+          </dl>
+        )}
+      </div>
+
+      {canPickSub ? (
+        <>
+          <h3>Subclasse</h3>
+          <ChoiceCards kind="subclasses" value={cl.subclass} onChange={(v) => update({ subclass: v })}
+            filter={(m) => m.classSlug === cl.class} />
+          {cl.subclass && <EntryPeek kind="subclasses" slug={cl.subclass} label="ler a subclasse" />}
+        </>
+      ) : subLevel !== undefined && (
+        <p className="note">A subclasse é escolhida no {subLevel}º nível — quando o personagem chegar lá, ao subir de nível.</p>
       )}
-      {opts && cl.class && (
-        <div className="card">
-          <p><strong>Dado de vida:</strong> d{opts.class.hitDie} · <strong>Salvaguardas:</strong> {opts.class.saves.map((a) => ABILITY_PT[a]).join(', ')}</p>
-          <p className="muted">Perícias e equipamento desta classe aparecem nos próximos passos.</p>
-          <EntryPeek kind="classes" slug={cl.class} label="ver detalhes da classe" />
-        </div>
-      )}
+
+      <LevelSummary cls={cl.class} subclass={cl.subclass} level={cl.level} />
+      <ClassGives cls={cl.class} opts={opts} />
+      <ProgressionTable cls={cl.class} subclass={cl.subclass} level={cl.level} />
+      <p className="muted">Perícias e equipamento desta classe aparecem nos próximos passos.</p>
     </>
   )
 }
 
-// Em que nível cada classe escolhe a subclasse (Livro do Jogador 2014).
-const SUBCLASS_LEVEL: Record<string, number> = { cleric: 1, sorcerer: 1, warlock: 1, druid: 2, wizard: 2 }
+// Cartões de classe: ícone, papel numa frase e os números que pesam na escolha.
+function ClassCards({ value, onChange, onContinue }: { value: string; onChange: (slug: string) => void; onContinue: () => void }) {
+  const { data } = useKindList('classes')
+  return (
+    <div className="class-grid" role="radiogroup" aria-label="Classe">
+      {data?.items.flatMap((e) => {
+        const m = e.meta
+        const info = CLASS_INFO[e.slug]
+        const saves = ((m.saves as string[] | undefined) ?? []).map((a) => ABILITY_PT[a.toLowerCase() as Ability] ?? a)
+        const active = value === e.slug
+        return [
+          <button key={e.slug} type="button" role="radio" aria-checked={value === e.slug}
+            className={`class-card ${value === e.slug ? 'active' : ''}`} onClick={() => onChange(e.slug)}>
+            <span className="class-card-head">
+              <ClassIcon slug={e.slug} />
+              <strong>{displayName(e)}</strong>
+            </span>
+            {info && <span className="class-role">{info.role}</span>}
+            <span className="class-facts-mini">
+              {info && <span><span className="label">Principal</span>{info.primary.map((a) => ABILITY_PT[a]).join(' / ')}</span>}
+              <span><span className="label">Vida</span>d{String(m.hitDie)}</span>
+              <span><span className="label">Salvag.</span>{saves.join(' · ') || '—'}</span>
+              <span><span className="label">Armadura</span>{armorLine(m.armor)}</span>
+              {Boolean(m.spellcasting) && <span><span className="label">Magia</span>{ABILITY_PT[String(m.spellcasting).toLowerCase() as Ability] ?? String(m.spellcasting)}</span>}
+            </span>
+          </button>,
+          // só aparece no celular (CSS): lá escolher não avança sozinho
+          active && (
+            <button key={`${e.slug}-go`} type="button" className="primary class-card-go" onClick={onContinue}>
+              Continuar com {displayName(e)}<ArrowRight size={18} aria-hidden />
+            </button>
+          ),
+        ]
+      })}
+    </div>
+  )
+}
 
-function SubclassOptions({ classSlug }: { classSlug: string }) {
-  const { data } = useKindList('subclasses')
-  return <>{data?.items.filter((e) => e.meta.classSlug === classSlug).map((e) => <option key={e.slug} value={e.slug}>{displayName(e)}</option>)}</>
+// O que a classe dá de cara: vida, proficiências e quantas perícias escolher.
+function ClassGives({ cls, opts }: { cls: string; opts?: BuilderOptions }) {
+  const { data } = useEntry('classes', cls)
+  const d = data?.data as { proficiencies?: Ref[] } | undefined
+  const profs = d?.proficiencies ?? []
+  const armor = profs.filter((p) => /armor|shield/i.test(p.index)).map((p) => p.name)
+  const weapons = profs.filter((p) => /weapon|sword|bow|crossbow|dagger|dart|sling|club|mace|staff|spear|javelin|scimitar|sickle|rapier|hammer|axe/i.test(p.index) && !/armor/i.test(p.index)).map((p) => p.name)
+  const tools = profs.filter((p) => !armor.includes(p.name) && !weapons.includes(p.name) && !p.index.startsWith('saving-throw')).map((p) => p.name)
+  const skills = opts?.class.picks.find((p) => p.target === 'skills')
+  const rows: [string, string][] = [
+    ['Vida no 1º nível', opts ? `${opts.class.hitDie} + mod. de CON` : '—'],
+    ['Vida por nível', opts ? `1d${opts.class.hitDie} (ou ${opts.class.hitDie / 2 + 1}) + CON` : '—'],
+    ['Armaduras', armor.join(', ') || 'nenhuma'],
+    ['Armas', weapons.join(', ') || '—'],
+  ]
+  if (tools.length) rows.push(['Ferramentas', tools.join(', ')])
+  if (skills) rows.push(['Perícias', `escolha ${skills.choose} entre ${skills.options.length}`])
+  return (
+    <section className="class-gives">
+      <h3 className="label">O que a classe dá</h3>
+      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+  )
+}
+
+// Resumo do nível escolhido: bônus de proficiência, as colunas da classe e o que
+// entra NESTE nível (com a descrição aberta). O que veio antes fica numa linha só.
+function LevelSummary({ cls, subclass, level }: { cls: string; subclass: string; level: number }) {
+  const { data } = useProgression(cls, subclass)
+  if (!data || data.class !== cls) return null
+  const row = data.levels.find((l) => l.level === level)
+  if (!row) return null
+  const earlier = data.levels.filter((l) => l.level < level).flatMap((l) => l.features)
+    .filter((f) => !/ability score improvement/i.test(f.name))
+  const cols = data.columns.filter((c) => !c.key.startsWith('spell_slots_level_') && row.values[c.key] && row.values[c.key] !== '0')
+  const slots = data.columns.filter((c) => c.key.startsWith('spell_slots_level_') && Number(row.values[c.key]) > 0)
+  return (
+    <section className="level-summary">
+      <header>
+        <span className="label">Resumo</span>
+        <h3>No {level}º nível</h3>
+      </header>
+      <dl className="spec level-summary-facts">
+        <div><dt className="label">Proficiência</dt><dd><strong>+{row.profBonus}</strong></dd></div>
+        {cols.map((c) => <div key={c.key}><dt className="label">{c.label}</dt><dd><strong>{row.values[c.key]}</strong></dd></div>)}
+        {slots.length > 0 && (
+          <div><dt className="label">Espaços de magia</dt><dd><strong>{slots.map((c) => `${row.values[c.key]}×${c.key.replace('spell_slots_level_', '')}º`).join(' ')}</strong></dd></div>
+        )}
+      </dl>
+      {row.features.length > 0 ? (
+        <>
+          <p className="label">{level === 1 ? 'Você começa com' : 'Novo neste nível'}</p>
+          <div className="level-one-list">
+            {row.features.map((f) => (
+              <article key={f.slug ?? f.name} className="card">
+                <h4>{f.name}{f.subclass && <span className="badge">subclasse</span>}</h4>
+                <FeatureDesc f={f} />
+              </article>
+            ))}
+          </div>
+        </>
+      ) : <p className="muted">Nada novo neste nível além do que está acima.</p>}
+      {earlier.length > 0 && (
+        <p className="level-earlier"><span className="label">Já vem dos níveis anteriores</span>{[...new Set(earlier.map((f) => f.name))].join(' · ')}</p>
+      )}
+    </section>
+  )
 }
 
 // ---------- 3. Atributos ----------
@@ -151,7 +370,7 @@ export function AbilityStep({ s, set, computed }: StepProps) {
           const v = s.abilities[a]
           const c = computed?.abilities[a]
           return (
-            <div key={a} className="ability" title={ABILITY_NAME_PT[a]}>
+            <div key={a} className="ability ability-build" title={ABILITY_NAME_PT[a]}>
               <small>{ABILITY_NAME_PT[a]}</small>
               {s.abilityMethod === 'point-buy' && (
                 <div className="stepper">
@@ -172,7 +391,11 @@ export function AbilityStep({ s, set, computed }: StepProps) {
               {s.abilityMethod === 'rolled' && (
                 <input type="number" min={3} max={18} value={v ?? ''} onChange={(e) => setAb(a, Number(e.target.value))} />
               )}
-              {c && <span>{c.racial ? `${signed(c.racial)} raça → ` : ''}<strong>{c.score}</strong> ({signed(c.mod)})</span>}
+              {/* Embaixo do valor base: o bônus da raça e o resultado (valor final + modificador). */}
+              <div className="ability-calc">
+                <span className={c?.racial ? '' : 'muted'}>{c?.racial ? `${signed(c.racial)} raça` : 'sem bônus'}</span>
+                {c && <span className="ability-total">= {c.score} <b>{signed(c.mod)}</b></span>}
+              </div>
             </div>
           )
         })}
@@ -185,8 +408,9 @@ export function AbilityStep({ s, set, computed }: StepProps) {
 export function BackgroundStep({ s, set }: StepProps) {
   return (
     <>
-      <ChoiceCards kind="backgrounds" value={s.background} onChange={(v) => set('background', v)} />
-      <p className="muted">O SRD só traz o Acólito. Outros antecedentes entram como conteúdo da mesa (Parte 8).</p>
+      <ChoiceCards kind="backgrounds" value={s.background} onChange={(v) => set('background', v)}
+        detail={(m) => ((m.skills as string[] | undefined) ?? []).join(' · ')} />
+      <p className="muted">Perícias, ferramentas e idiomas do antecedente aparecem no passo "Perícias e escolhas"; o equipamento, em "Equipamento".</p>
       {s.background && <EntryPeek kind="backgrounds" slug={s.background} label="ver detalhes do antecedente" />}
       <Field label="Tendência">
         <select value={s.alignment} onChange={(e) => set('alignment', e.target.value)}>
@@ -252,68 +476,128 @@ export function ChoicesStep({ s, set, opts }: StepProps) {
 }
 
 // ---------- 6. Equipamento ----------
-export function EquipmentStep({ opts, sel, setSel, gold }: StepProps & {
-  sel: Selections; setSel: (s: Selections) => void; gold: number
+// Em cima, a mochila como vai ficar; embaixo, cada "(a) ou (b)" em cartões.
+// Todo item é um cartão que abre o que ele faz (dano, CA, propriedades, peso).
+export function EquipmentStep({ opts, computed, sel, setSel, gold, inventory }: StepProps & {
+  sel: Selections; setSel: (s: Selections) => void; gold: number; inventory: Item[]
 }) {
   if (!opts) return null
+  const attacks = computed?.attacks
   const groups: [string, string, BuilderOptions['class']['equipment']][] = [
     ['class', 'Da classe', opts.class.equipment],
     ['bg', 'Do antecedente', opts.background.equipment],
   ]
   return (
-    <>
-      {groups.map(([src, title, eq]) => (
-        <section key={src}>
+    <div className="equip-step">
+      <section className="backpack" aria-label="Sua mochila">
+        <div className="backpack-head">
+          <h3 className="label">Sua mochila</h3>
+          {gold > 0 && <span className="coin-chip"><GiTwoCoins aria-hidden />{gold} po</span>}
+        </div>
+        {inventory.length === 0 ? <p className="muted">Vazia — escolha abaixo.</p> : (
+          <div className="item-grid">
+            {inventory.map((it) => <ItemTile key={it.slug} slug={it.slug} name={it.name ?? it.slug} qty={it.qty} attacks={attacks} />)}
+          </div>
+        )}
+      </section>
+
+      {groups.map(([src, title, eq]) => (eq.fixed.length > 0 || eq.choices.length > 0) && (
+        <section key={src} className="equip-group">
           <h3>{title}</h3>
-          {eq.fixed.length > 0 && <p>Garantido: {eq.fixed.map((f) => `${f.qty > 1 ? `${f.qty}× ` : ''}${f.name}`).join(', ')}</p>}
+          {eq.fixed.length > 0 && (
+            <>
+              <p className="label">Já vem com</p>
+              <div className="item-grid compact">
+                {eq.fixed.map((f) => <ItemTile key={f.slug} slug={f.slug} name={f.name} qty={f.qty} attacks={attacks} />)}
+              </div>
+            </>
+          )}
           {eq.choices.map((ch, i) => {
             const key = `${src}-${i}`
             const cur = sel[key]
             return (
-              <fieldset key={key}>
-                <legend>{ch.desc || 'Escolha'}</legend>
-                {ch.alternatives.map((alt, a) => (
-                  <div key={a}>
-                    <label className="inline">
-                      <input type="radio" name={key} checked={cur?.alt === a} onChange={() => setSel({ ...sel, [key]: { alt: a, picks: {} } })} />
-                      {alt.label}
-                    </label>
-                    {cur?.alt === a && alt.slots.map((slot, j) => slot.pick && (
-                      <div key={j} className="pick-row">
-                        {Array.from({ length: slot.pick.choose }, (_, n) => (
-                          <select key={n} value={cur.picks[j]?.[n] ?? ''} onChange={(e) => {
-                            const list = [...(cur.picks[j] ?? [])]
-                            list[n] = e.target.value
-                            setSel({ ...sel, [key]: { ...cur, picks: { ...cur.picks, [j]: list } } })
-                          }}>
-                            <option value="">— {slot.pick!.desc} —</option>
-                            {slot.pick!.options.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
-                          </select>
-                        ))}
+              <fieldset key={key} className="equip-choice">
+                <legend>{ch.desc || 'Escolha uma opção'}</legend>
+                <div className="alt-grid" role="radiogroup" aria-label={ch.desc || 'Escolha'}>
+                  {ch.alternatives.map((alt, a) => {
+                    const on = cur?.alt === a
+                    return (
+                      <div key={a} className={`alt-card ${on ? 'active' : ''}`}>
+                        <label className="alt-card-head">
+                          <input type="radio" name={key} checked={on} onChange={() => setSel({ ...sel, [key]: { alt: a, picks: {} } })} />
+                          <span>{String.fromCharCode(97 + a)}) {alt.label}</span>
+                        </label>
+                        <div className="item-grid compact">
+                          {alt.slots.map((slot, j) => slot.item
+                            ? <ItemTile key={j} slug={slot.item.slug} name={slot.item.name} qty={slot.item.qty} attacks={attacks} />
+                            : slot.pick && (
+                              <div key={j} className="pick-slot">
+                                {Array.from({ length: slot.pick.choose }, (_, n) => {
+                                  const chosen = on ? cur.picks[j]?.[n] ?? '' : ''
+                                  const opt = slot.pick!.options.find((o) => o.slug === chosen)
+                                  return (
+                                    <div key={n} className="pick-one">
+                                      <select value={chosen} aria-label={slot.pick!.desc}
+                                        onChange={(e) => {
+                                          const base = on ? cur : { alt: a, picks: {} }
+                                          const list = [...(base.picks[j] ?? [])]
+                                          list[n] = e.target.value
+                                          setSel({ ...sel, [key]: { ...base, picks: { ...base.picks, [j]: list } } })
+                                        }}>
+                                        <option value="">Escolher: {slot.pick!.desc}</option>
+                                        {slot.pick!.options.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
+                                      </select>
+                                      {opt && <ItemTile slug={opt.slug} name={opt.name} attacks={attacks} />}
+                                    </div>
+                                  )
+                                })}
+                              </div>
+                            ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                ))}
+                    )
+                  })}
+                </div>
               </fieldset>
             )
           })}
         </section>
       ))}
-      {gold > 0 && <p>💰 + {gold} po do antecedente</p>}
-    </>
+    </div>
   )
 }
 
-// ---------- 7. Detalhes ----------
-export function DetailsStep({ s, set }: StepProps) {
+// ---------- 7. Magias ----------
+// Os limites (truques, conhecidas, preparadas) vêm do cálculo ao vivo do motor.
+// Duas telas: Magias (círculo 1+) e a subtela Truques. O roteiro (flow.ts) já esconde
+// a que não tem o que escolher; estes avisos são só para quem chegar por outro caminho.
+export function SpellsStep({ s, set, computed, scope }: StepProps & { scope: 'cantrips' | 'leveled' }) {
+  const sc = computed?.spellcasting[0]
+  if (!computed) return <p className="muted">Calculando…</p>
+  if (!sc || !sc.mode) return <p className="muted">Esta classe não conjura magias. Pode seguir para o próximo passo.</p>
+  if (scope === 'leveled' && sc.maxLevel === 0) {
+    return <p className="muted">{sc.class} ainda não tem magias de círculo neste nível — elas entram ao subir de nível.</p>
+  }
+  if (scope === 'cantrips' && sc.cantripsKnown === 0) return <p className="muted">{sc.class} não usa truques.</p>
+  return <SpellPicker sc={sc} scope={scope} spells={s.spells} resolved={computed.spells} onChange={(v) => set('spells', v)} />
+}
+
+// ---------- 8. Detalhes ----------
+// Retrato + nome + textos. O retrato sobe quando a ficha for criada (WizardPage.finish).
+export function DetailsStep({ s, set, portrait, setPortrait }: StepProps & {
+  portrait: { file: File; url: string } | null; setPortrait: (f: File | null) => void
+}) {
   return (
-    <>
-      <Field label="Nome do personagem"><input value={s.name} onChange={(e) => set('name', e.target.value)} autoFocus /></Field>
-      <Field label="História (todos veem)"><textarea rows={6} value={s.story} onChange={(e) => set('story', e.target.value)} /></Field>
-      <Field label="Aparência (todos veem)"><textarea rows={3} value={s.appearance} onChange={(e) => set('appearance', e.target.value)} /></Field>
-      <Field label="Personalidade (só você e o mestre)"><textarea rows={3} value={s.personality} onChange={(e) => set('personality', e.target.value)} /></Field>
-      <p className="muted">📷 A foto você coloca na ficha, depois de salvar.</p>
-    </>
+    <div className="details-step">
+      <PortraitPicker name={s.name} preview={portrait?.url} onPick={setPortrait} onRemove={() => setPortrait(null)} />
+      <div>
+        <Field label="Nome do personagem"><input value={s.name} onChange={(e) => set('name', e.target.value)} autoFocus /></Field>
+        <Field label="História (todos veem)"><textarea rows={6} value={s.story} onChange={(e) => set('story', e.target.value)} /></Field>
+        <Field label="Aparência (todos veem)"><textarea rows={3} value={s.appearance} onChange={(e) => set('appearance', e.target.value)} /></Field>
+        <Field label="Personalidade (só você e o mestre)"><textarea rows={3} value={s.personality} onChange={(e) => set('personality', e.target.value)} /></Field>
+        {portrait && <p className="muted">O retrato é enviado quando você criar o personagem.</p>}
+      </div>
+    </div>
   )
 }
 

@@ -160,6 +160,9 @@ func (c *Catalog) BuilderOptions(race, subrace, class, background string) Builde
 				granted[sk] = true
 			}
 		}
+		for _, ch := range bg.ProficiencyChoices {
+			out.Background.Picks = append(out.Background.Picks, proficiencyPick(ch, "Ferramentas do antecedente"))
+		}
 		if bg.LanguageOptions != nil {
 			out.Background.Picks = append(out.Background.Picks, c.languagePick(*bg.LanguageOptions, "Idiomas do antecedente"))
 		}

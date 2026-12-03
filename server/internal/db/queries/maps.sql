@@ -3,16 +3,17 @@
 -- name: ListMaps :many
 -- "IS NOT DISTINCT FROM" em vez de "=": sem mapa ativo, active_map_id é NULL,
 -- e em SQL NULL = x dá NULL (não false) — o Go não aceita NULL num bool.
-SELECT m.id, m.name, m.image, m.width, m.height, m.updated_at,
+SELECT m.id, m.name, m.image, m.width, m.height, m.updated_at, m.kind,
        (t.active_map_id IS NOT DISTINCT FROM m.id)::boolean AS active
 FROM maps m CROSS JOIN table_state t
+WHERE m.campaign_id = t.active_campaign_id -- só os mapas da campanha ativa (ADR 0028)
 ORDER BY m.created_at DESC;
 
 -- name: GetMap :one
 SELECT * FROM maps WHERE id = $1;
 
 -- name: CreateMap :one
-INSERT INTO maps (name, image, width, height) VALUES ($1, $2, $3, $4)
+INSERT INTO maps (name, image, width, height, kind) VALUES ($1, $2, $3, $4, $5)
 RETURNING *;
 
 -- name: UpdateMapSettings :one
@@ -31,7 +32,24 @@ DELETE FROM maps WHERE id = $1 RETURNING image;
 SELECT m.* FROM maps m JOIN table_state t ON t.active_map_id = m.id;
 
 -- name: SetActiveMap :exec
-UPDATE table_state SET active_map_id = $1 WHERE id = 1;
+-- Mapa e cenário dividem a mesa: pôr um mapa (ou limpar, com NULL) tira o cenário.
+UPDATE table_state SET active_map_id = $1, active_scene_id = NULL WHERE id = 1;
+
+-- name: SetActiveScene :exec
+UPDATE table_state SET active_scene_id = $1, active_map_id = NULL WHERE id = 1;
+
+-- name: GetActiveScene :one
+SELECT w.id, w.slug, w.title, coalesce(w.image, '')::text AS image
+FROM world_entries w JOIN table_state t ON t.active_scene_id = w.id;
+
+-- name: ListScenes :many
+-- Cenários = lugares da campanha ativa com imagem (o banner da entrada).
+SELECT w.id, w.slug, w.title, w.image::text AS image, w.revealed,
+       (t.active_scene_id IS NOT DISTINCT FROM w.id)::boolean AS active
+FROM world_entries w CROSS JOIN table_state t
+WHERE w.campaign_id = t.active_campaign_id AND w.kind = 'place'
+  AND w.image IS NOT NULL AND w.image <> ''
+ORDER BY lower(w.title);
 
 -- name: GetMapForUpdate :one
 -- FOR UPDATE trava a linha até o fim da transação: dois cliques rápidos do

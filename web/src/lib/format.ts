@@ -35,7 +35,10 @@ export function refToPath(url?: string): string | null {
 }
 
 // Nome para mostrar: tradução quando houver.
-export const displayName = (e: { name: string; namePt?: string | null }) => e.namePt || e.name
+// Conteúdo do jogo aparece em INGLÊS em todo lugar (ADR 0026): o SRD só tem pt para parte
+// das coisas, e misturar ("Anão" com "Hill Dwarf") confundia. namePt/dataPt continuam no
+// banco (a busca ainda acha "anão") e voltam quando existir a camada de tradução.
+export const displayName = (e: { name: string }) => e.name
 
 // Custos da compra de pontos (Livro do Jogador).
 export const POINT_BUY_COST: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 }

@@ -2,11 +2,16 @@
 
 -- name: ListTokens :many
 -- Personagem: nome e foto vêm da ficha (LEFT JOIN — monstros não têm ficha).
+-- Monstro: os deslocamentos do compêndio ({"walk": "30 ft.", "fly": ...}) para
+-- o limite do arraste no controle do mestre (o Go escolhe qual usar).
 SELECT t.id, t.map_id, t.kind, t.character_id, t.monster_slug, t.monster_source,
        t.label, t.size, t.col, t.row, t.hidden,
-       c.photo AS character_photo, c.name AS character_name
+       c.photo AS character_photo, c.name AS character_name,
+       coalesce(e.data->>'speed', '')::text AS monster_speed
 FROM map_tokens t
 LEFT JOIN characters c ON c.id = t.character_id
+LEFT JOIN compendium_entries e
+       ON e.kind = 'monsters' AND e.slug = t.monster_slug AND e.source = t.monster_source
 WHERE t.map_id = $1
 ORDER BY t.created_at;
 

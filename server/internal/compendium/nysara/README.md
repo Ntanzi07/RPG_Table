@@ -4,8 +4,14 @@ Conteúdo **original** da mesa (ADR 0024): sub-raças, traços e subclasses no f
 SRD (5e-database), para o motor de regras e o criador guiado funcionarem sem código novo.
 Catálogo para leitura: `docs/pacote-nysara.md`.
 
+**Em inglês** (ADR 0026), como o SRD: nomes, textos e slugs. Glossário: Fenda = Rift,
+Brasa = Ember, Cinza = Ash; distâncias em pés.
+
 ## Arquivos
-- `subraces.json` + `traits.json` — sub-raças e os traços delas (o traço aponta de volta para a sub-raça).
+- `backgrounds.json` — 12 antecedentes. Edite direto no JSON, como os outros arquivos;
+  `proficiency_choices` = ferramenta/instrumento/jogo à escolha. Slugs de perícia/ferramenta/item
+  precisam existir no compêndio (o `go test ./internal/rules/` confere).
+- `subraces.json` + `traits.json` — 5 sub-raças conhecidas do D&D com nomes trocados (`speed` opcional) e os traços delas (o traço aponta de volta para a sub-raça).
 - `subclasses-<classe>.json` — 3 subclasses por classe, com os recursos **dentro** (`features`),
   proficiências (`proficiencies`) e magias de domínio/juramento/patrono (`spells`).
 
