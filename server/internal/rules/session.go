@@ -237,3 +237,12 @@ func ApplySession(st SessionState, op SessionOp, lim Limits) (SessionState, erro
 	}
 	return out, nil
 }
+
+// AdjustHP: PV atuais depois de editar a ficha. Máximo maior soma o ganho (quem está
+// caído continua em 0); máximo menor só corta o que passar.
+func AdjustHP(current, before, after int) int {
+	if current > 0 {
+		current += max(0, after-before)
+	}
+	return min(current, after)
+}

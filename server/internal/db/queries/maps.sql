@@ -45,6 +45,7 @@ FROM world_entries w JOIN table_state t ON t.active_scene_id = w.id;
 -- name: ListScenes :many
 -- Cenários = lugares da campanha ativa com imagem (o banner da entrada).
 SELECT w.id, w.slug, w.title, w.image::text AS image, w.revealed,
+       w.image_x, w.image_y, w.image_zoom,
        (t.active_scene_id IS NOT DISTINCT FROM w.id)::boolean AS active
 FROM world_entries w CROSS JOIN table_state t
 WHERE w.campaign_id = t.active_campaign_id AND w.kind = 'place'

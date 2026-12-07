@@ -82,6 +82,10 @@ func main() {
 
 	api := httpapi.New(pool, catalog, up)
 	api.PublicURL = cfg.PublicURL
+	api.Google = cfg.Google
+	if cfg.Mail.Enabled() {
+		api.SendMail = cfg.Mail.Send
+	}
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,

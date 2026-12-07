@@ -126,12 +126,13 @@ a.new-card:hover { color: var(--text); background: var(--surface); }
 .wizard-bar-progress .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wizard-bar-progress .meter span { background: var(--text); transition: width 300ms var(--ease); }
 .wizard-bar button { min-height: 2.75rem; }
+.wizard-bar-go { display: flex; gap: var(--sp-2); }
 @media (max-width: 767px) {
   .wizard-bar { bottom: calc(3.75rem + env(safe-area-inset-bottom)); padding-bottom: 0; backdrop-filter: none; background: var(--bg); }
   .wizard-bar-inner { padding: var(--sp-2) var(--sp-4); gap: var(--sp-2); }
   .wizard-bar-progress { display: none; }
   .wizard-bar-inner { grid-template-columns: auto 1fr; }
-  .wizard-bar .primary { justify-self: end; }
+  .wizard-bar .primary, .wizard-bar-go { justify-self: end; }
   .wizard-bar .next-name { display: none; }
   .wizard-body { padding-bottom: 5rem; }
 }
@@ -212,7 +213,34 @@ button.choice.active small { color: var(--text-muted); }
 .qr-overlay { position: fixed; right: var(--sp-5); bottom: var(--sp-5); background: var(--surface); border: 1px solid var(--line); padding: var(--sp-3) var(--sp-5); border-radius: var(--radius); }
 
 /* ---------- Mundo (dentro da campanha, ADR 0029) ---------- */
-.world-thumb { width: 100%; max-height: 140px; object-fit: cover; border-radius: var(--radius-sm); margin-top: var(--sp-2); }
+/* Imagem cortada com o centro escolhido (FocusImage, ADR 0036). --r = largura/altura da
+   imagem; --w/--h = tamanho dela cobrindo a moldura, já com zoom. O ponto vai para o meio
+   da moldura, sem nunca deixar borda vazia (clamp). */
+.focus-image { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.focus-image img {
+  --w: calc(max(100cqw, 100cqh * var(--r)) * var(--zoom)); --h: calc(var(--w) / var(--r));
+  position: absolute; width: var(--w); height: var(--h); max-width: none;
+  left: clamp(100cqw - var(--w), 50cqw - var(--w) * var(--x), 0px);
+  top: clamp(100cqh - var(--h), 50cqh - var(--h) * var(--y), 0px);
+}
+/* Escolher o centro: a imagem inteira com o ponto, e os cortes de verdade ao lado */
+.focus-picker { display: flex; flex-direction: column; gap: var(--sp-3); margin: var(--sp-4) 0; }
+.focus-picker > p { margin: 0; }
+.focus-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.focus-controls { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+.focus-stage { position: relative; max-width: 100%; cursor: crosshair; user-select: none; }
+.focus-stage img { display: block; max-width: 100%; max-height: 26rem; border-radius: var(--radius-sm); }
+.focus-stage .focus-point {
+  position: absolute; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; transform: translate(-50%, -50%);
+  border: 2px solid #fff; border-radius: 50%; background: rgb(0 0 0 / 0.25); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000;
+  cursor: grab; touch-action: none;
+}
+.focus-stage .focus-point::after { content: ''; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #000; }
+.focus-zoom { width: 100%; max-width: 22rem; }
+.focus-previews { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.focus-previews .wide { grid-column: 1 / -1; }
+.focus-previews .label { display: block; margin-bottom: var(--sp-1); }
+@media (max-width: 700px) { .focus-body, .focus-previews { grid-template-columns: minmax(0, 1fr); } .focus-stage img { max-height: 60svh; } }
 .breadcrumbs { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); }
 .breadcrumbs a { color: inherit; }
 .breadcrumbs a:hover { color: var(--text); }
@@ -291,9 +319,9 @@ button.small, .button.small { min-height: 2rem; padding: 0 var(--sp-3); font-siz
 .world-banner.lg { aspect-ratio: 16 / 6; min-height: 12rem; }
 .world-banner.sm { aspect-ratio: 16 / 9; }
 .world-banner.secret { border-style: dashed; }
-.world-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 300ms var(--ease); }
+.world-banner .focus-image { z-index: -2; transition: transform 300ms var(--ease); }
 .world-banner:hover { border-color: var(--text-muted); }
-.world-banner:hover img { transform: scale(1.03); }
+.world-banner:hover .focus-image { transform: scale(1.03); }
 .world-banner.no-image { background: radial-gradient(110% 80% at 85% 0%, color-mix(in srgb, var(--art-cobalt) 18%, transparent), transparent 60%), var(--surface); }
 .world-banner-icon { position: absolute; top: var(--sp-4); right: var(--sp-4); width: 4.5rem; height: 4.5rem; stroke-width: 1; color: color-mix(in srgb, var(--text) 12%, transparent); z-index: -2; }
 .world-banner.sm .world-banner-icon { width: 2.75rem; height: 2.75rem; top: var(--sp-3); right: var(--sp-3); }
@@ -307,7 +335,7 @@ button.small, .button.small { min-height: 2rem; padding: 0 var(--sp-3); font-siz
 .world-banner-summary { color: var(--text-muted); font-size: var(--fs-small); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 60ch; }
 .secret-tag { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--status-condition); }
 .secret-tag svg { width: 0.8rem; height: 0.8rem; }
-@media (prefers-reduced-motion: reduce) { .world-banner:hover img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .world-banner:hover .focus-image { transform: none; } }
 
 /* Lugares: o de cima grande, os de dentro numa fileira logo abaixo */
 .place-tree { display: flex; flex-direction: column; gap: var(--sp-6); }
@@ -325,12 +353,24 @@ button.small, .button.small { min-height: 2rem; padding: 0 var(--sp-3); font-siz
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
 .entry-banner.no-image { aspect-ratio: auto; min-height: 10rem; background: radial-gradient(90% 120% at 90% 0%, color-mix(in srgb, var(--art-cobalt) 18%, transparent), transparent 60%), var(--surface); }
-.entry-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.entry-banner .focus-image { z-index: -2; }
 .entry-banner-icon { position: absolute; top: var(--sp-5); right: var(--sp-5); width: 6rem; height: 6rem; stroke-width: 0.9; color: color-mix(in srgb, var(--text) 10%, transparent); z-index: -2; }
 .entry-banner-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 65%, transparent) 45%, transparent 85%); }
 .entry-banner-info { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-5); min-width: 0; }
-.entry-banner-info h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400; line-height: 1.05; }
-.entry-banner-info .label { margin: 0; }
+.entry-banner-info h1, .entry-heading h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400; line-height: 1.05; }
+.entry-banner-info .label, .entry-heading .label { margin: 0; }
+/* Personagem: retrato inteiro à esquerda (notas e menções embaixo dele), textos à direita */
+.world-entry.with-portrait { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto 1fr; gap: var(--sp-5) var(--sp-6); }
+.entry-portrait { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.world-entry.with-portrait > article { grid-column: 2; grid-row: 1 / 3; min-width: 0; }
+.world-entry.with-portrait > aside { grid-column: 1; grid-row: 2; min-width: 0; }
+.entry-heading { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+@media (max-width: 700px) {
+  .world-entry.with-portrait { display: flex; flex-direction: column; align-items: stretch; }
+  .entry-portrait { width: auto; max-width: 100%; max-height: 75svh; align-self: center; }
+}
+.focus-previews .entry-banner { min-height: 0; margin: 0; }
+.focus-previews .entry-banner-info strong { font-size: 1.5rem; font-weight: 400; line-height: 1.05; }
 .entry-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-5); }
 .entry-children { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
 .entry-children .world-banner.sm { aspect-ratio: 5 / 2; }
@@ -421,6 +461,16 @@ button.feature {
 button.feature:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
 button.feature svg { transition: transform var(--dur) var(--ease); color: var(--text-muted); }
 button.feature.open svg { transform: rotate(90deg); }
+
+/* ---------- Edição do personagem (ADR 0033): o que só existe numa ficha pronta ---------- */
+.edit-extra { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.adjust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--sp-3); }
+.adjust-grid > div { display: flex; flex-direction: column; gap: var(--sp-1); }
+.adjust-grid .stepper strong { min-width: 2.5ch; text-align: center; }
+.other-class { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5rem auto; gap: var(--sp-2); align-items: end; margin-bottom: var(--sp-3); }
+.other-class .field { margin: 0; min-width: 0; }
+.other-class select, .other-class input { width: 100%; }
+@media (max-width: 600px) { .other-class { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Criador: atributos ---------- */
 .ability-build { gap: var(--sp-2); }
@@ -1102,7 +1152,7 @@ main:has(.session-dash) { max-width: 1480px; }
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-weight: 400;
 }
 .dash-maps button:disabled { opacity: 1; cursor: default; }
-.dash-maps img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.dash-maps button { aspect-ratio: 16 / 10; }
 .dash-map-name {
   position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-4) var(--sp-2) var(--sp-1);
   background: linear-gradient(transparent, rgb(0 0 0 / 0.85)); color: #fff; font-size: var(--fs-small);

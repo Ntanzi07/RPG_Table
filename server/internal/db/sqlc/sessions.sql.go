@@ -57,7 +57,7 @@ func (q *Queries) DeleteUserSessions(ctx context.Context, userID pgtype.UUID) er
 }
 
 const getSessionUser = `-- name: GetSessionUser :one
-SELECT u.id, u.username, u.is_admin, u.is_master
+SELECT u.id, u.username, u.is_admin, u.is_master, u.email
 FROM sessions s
 JOIN users u ON u.id = s.user_id
 WHERE s.token_hash = $1
@@ -69,6 +69,7 @@ type GetSessionUserRow struct {
 	Username string      `json:"username"`
 	IsAdmin  bool        `json:"isAdmin"`
 	IsMaster bool        `json:"isMaster"`
+	Email    pgtype.Text `json:"email"`
 }
 
 // Uma query só resolve "o cookie é válido?" e "quem é o usuário?".
@@ -80,6 +81,7 @@ func (q *Queries) GetSessionUser(ctx context.Context, tokenHash []byte) (GetSess
 		&i.Username,
 		&i.IsAdmin,
 		&i.IsMaster,
+		&i.Email,
 	)
 	return i, err
 }

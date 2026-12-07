@@ -52,7 +52,7 @@ func TestNysaraBackgrounds(t *testing.T) {
 			}
 		}
 
-		opts := c.BuilderOptions("human", "", "fighter", slug)
+		opts := c.BuilderOptions("human", "", "fighter", slug, "", 1)
 		if len(opts.Background.Picks) != len(bg.ProficiencyChoices)+boolInt(bg.LanguageOptions != nil) {
 			t.Errorf("%s: criador mostra %d escolhas", slug, len(opts.Background.Picks))
 		}

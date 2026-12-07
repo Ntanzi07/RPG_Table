@@ -313,7 +313,14 @@ func (c *Catalog) Compute(s Sheet) Computed {
 	if len(s.Choices.Languages) > langChoices {
 		warn("%d idiomas escolhidos; a regra permite %d", len(s.Choices.Languages), langChoices)
 	}
-	// Perícias que já vieram de raça/antecedente não gastam escolha.
+	for _, cl := range s.Classes {
+		fixed, skills := c.subclassGrants(cl.Subclass, cl.Level)
+		for _, p := range fixed {
+			addProf(p)
+		}
+		extraSkillChoices += skills
+	}
+	// Perícias que já vieram de raça/antecedente/subclasse não gastam escolha.
 	granted := map[string]bool{}
 	for p := range profs {
 		if after, ok := strings.CutPrefix(p, "skill-"); ok {
@@ -386,8 +393,6 @@ func (c *Catalog) Compute(s Sheet) Computed {
 					Level int    `json:"level"`
 					Name  string `json:"name"`
 				} `json:"features"`
-				// Proficiências que a subclasse dá (ex.: armadura pesada de um domínio).
-				Proficiencies []ref `json:"proficiencies"`
 				// Magias de domínio/juramento/patrono, liberadas por nível da classe.
 				Spells []struct {
 					Prerequisites []struct {
@@ -402,9 +407,6 @@ func (c *Catalog) Compute(s Sheet) Computed {
 					if f.Level <= cl.Level {
 						out.Features = append(out.Features, Feature{"subclasses", cl.Subclass, f.Name, f.Level, sc.Name})
 					}
-				}
-				for _, p := range sc.Proficiencies {
-					addProf(p.Index)
 				}
 				for _, sp := range sc.Spells {
 					if spellUnlocked(sp.Prerequisites, cl.Class, cl.Level) {

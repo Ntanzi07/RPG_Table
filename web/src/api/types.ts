@@ -6,11 +6,23 @@ export type Health = {
   db: string
   setupNeeded: boolean
   publicUrl: string
+  googleEnabled: boolean
+  mailEnabled: boolean // SMTP configurado ("esqueci a senha" por e-mail)
   lanIps: string[] | null // IPs de rede do servidor (vazio no Docker)
   inContainer: boolean
 }
 
-export type User = { id: string; username: string; isAdmin: boolean; isMaster: boolean }
+export type User = {
+  id: string
+  username: string
+  isAdmin: boolean
+  isMaster: boolean
+  email: string // vazio = sem e-mail
+  google: boolean // entra com Google (ADR 0035)
+  hasPassword: boolean // false = conta criada pelo Google, ainda sem senha
+}
+export type GoogleStart = { id: string; code: string; url: string; interval: number }
+export type GoogleStatus = { status: 'pending' | 'ok' | 'new'; user?: User; email?: string; name?: string; emailTaken?: boolean }
 
 // ---------- compêndio ----------
 export type KindCount = { kind: string; total: number }
@@ -286,7 +298,7 @@ export type MapDetail = MapData & { tokens: Token[] }
 // scene: cenário do Mundo na mesa (ADR 0030) — só título e imagem; map fica null
 export type TableScene = { id: string; title: string; imageUrl: string }
 export type TableState = { map: MapData | null; tokens: Token[]; scene?: TableScene | null }
-export type SceneItem = { id: string; slug: string; title: string; imageUrl: string; revealed: boolean; active: boolean }
+export type SceneItem = { id: string; slug: string; title: string; imageUrl: string; focus: ImageFocus; revealed: boolean; active: boolean }
 export type NewToken =
   | { kind: 'character'; characterId: string; col: number; row: number; hidden?: boolean }
   | { kind: 'monster'; monsterSlug: string; monsterSource: string; col: number; row: number; hidden?: boolean }
@@ -304,8 +316,10 @@ export type MapSettings = {
 // ---------- mundo (ADR 0023) ----------
 export type WorldKind = 'place' | 'faction' | 'npc' | 'event' | 'lore'
 export type WorldRef = { slug: string; title: string; kind: WorldKind; revealed: boolean }
+// enquadramento: o ponto da imagem (em %) que fica no centro do corte, e o zoom (100 a 300)
+export type ImageFocus = { x: number; y: number; zoom: number }
 export type WorldItem = WorldRef & {
-  id: string; summary: string; imageUrl?: string; parentId?: string
+  id: string; summary: string; imageUrl?: string; focus: ImageFocus; parentId?: string
   position: number // ordem entre irmãos: a linha do tempo (ADR 0029)
   period?: string // "quando", no mundo do jogo
   links?: string[] // slugs citados com [[...]] que quem lê pode ver (só na lista)
@@ -320,5 +334,5 @@ export type WorldEntry = WorldItem & {
 export type WorldInput = {
   kind: WorldKind; title: string; summary: string; body: string; masterNotes: string
   parentId: string; mapId: string; monsterSlug: string; monsterSource: string; revealed: boolean
-  period: string
+  period: string; focus: ImageFocus
 }

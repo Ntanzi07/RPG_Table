@@ -21,6 +21,7 @@ import type {
   MapSettings,
   MapView,
   BuilderOptions,
+  GoogleStart, GoogleStatus,
   Campaign, CharacterFull, CharacterPublic, Computed, Entry, Health, KindCount, SearchResult, SessionOp, Sheet, User,
 } from './types'
 
@@ -30,7 +31,8 @@ export const useHealth = () => useQuery({ queryKey: ['health'], queryFn: () => a
 export const useMe = () =>
   useQuery({ queryKey: ['me'], queryFn: () => api.get<User>('/api/me'), retry: false, staleTime: 60_000 })
 
-type Credentials = { username: string; password: string }
+// username: no login e no "esqueci a senha" vale também o e-mail (ADR 0034)
+type Credentials = { username: string; password: string; email?: string; code?: string }
 
 function useAuthMutation(path: string) {
   const qc = useQueryClient()
@@ -45,6 +47,20 @@ function useAuthMutation(path: string) {
 export const useLogin = () => useAuthMutation('/api/login')
 export const useRegister = () => useAuthMutation('/api/register')
 export const useSetup = () => useAuthMutation('/api/setup')
+export const useResetPassword = () => useAuthMutation('/api/password/reset') // com o código do e-mail; já entra
+export const useForgotPassword = () =>
+  useMutation({ mutationFn: (b: { username: string }) => api.post('/api/password/forgot', b) })
+
+// Login com Google por código (ADR 0035); quem usa é o GoogleFlow.
+export const useGoogleStart = () => useMutation({ mutationFn: () => api.post<GoogleStart>('/api/google/start') })
+export const useGoogleLink = () =>
+  useMutation({ mutationFn: (b: { password: string }) => api.post<GoogleStart>('/api/me/google', b) })
+export const useGoogleFinish = () =>
+  useMutation({ mutationFn: (b: { id: string; username: string; password: string }) => api.post<GoogleStatus>('/api/google/finish', b) })
+export function useGoogleUnlink() {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: () => api.del<User>('/api/me/google'), onSuccess: (u) => qc.setQueryData(['me'], u) })
+}
 
 export function useLogout() {
   const qc = useQueryClient()
@@ -54,10 +70,27 @@ export function useLogout() {
   })
 }
 
-export const useChangePassword = () =>
-  useMutation({ mutationFn: (b: { current: string; new: string }) => api.put('/api/me/password', b) })
+export function useChangePassword() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (b: { current: string; new: string }) => api.put('/api/me/password', b),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }), // conta do Google passa a ter senha
+  })
+}
+
+export function useChangeEmail() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (b: { email: string; password: string }) => api.put<User>('/api/me/email', b),
+    onSuccess: (user) => {
+      qc.setQueryData(['me'], user)
+      qc.invalidateQueries({ queryKey: ['users'] })
+    },
+  })
+}
 
 // ---------- admin ----------
+export const useTestMail = () => useMutation({ mutationFn: () => api.post('/api/mail/test') })
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => api.get<User[]>('/api/users') })
 
 export function useAdminActions() {
@@ -253,7 +286,10 @@ export function useUploadPhoto(id: string) {
 }
 
 // Escolhas oferecidas pela combinação raça/classe/antecedente (criador guiado).
-export function useBuilderOptions(p: { race: string; subrace: string; class: string; background: string }) {
+// (a subclasse e o nível contam: o Colégio do Conhecimento dá 3 perícias no 3º)
+export function useBuilderOptions(p: {
+  race: string; subrace: string; class: string; background: string; subclass: string; level: string
+}) {
   const qs = new URLSearchParams(p)
   return useQuery({
     queryKey: ['builder', p],
@@ -409,6 +445,7 @@ export function useWorldActions(campaign?: string) {
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['world'] })
     qc.invalidateQueries({ queryKey: ['campaigns'] }) // as contagens da lista de campanhas
+    qc.invalidateQueries({ queryKey: ['scenes'] }) // as miniaturas do painel do mestre
   }
   const qs = worldQS(campaign)
   return {

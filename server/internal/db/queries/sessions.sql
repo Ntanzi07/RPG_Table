@@ -6,7 +6,7 @@ VALUES ($1, $2, $3);
 
 -- name: GetSessionUser :one
 -- Uma query só resolve "o cookie é válido?" e "quem é o usuário?".
-SELECT u.id, u.username, u.is_admin, u.is_master
+SELECT u.id, u.username, u.is_admin, u.is_master, u.email
 FROM sessions s
 JOIN users u ON u.id = s.user_id
 WHERE s.token_hash = $1

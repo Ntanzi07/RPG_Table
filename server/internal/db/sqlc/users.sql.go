@@ -43,40 +43,32 @@ func (q *Queries) CountUsers(ctx context.Context) (int64, error) {
 }
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (username, password_hash, is_admin, is_master)
-VALUES ($1, $2, $3, $4)
-RETURNING id, username, is_admin, is_master
+INSERT INTO users (username, password_hash, is_admin, is_master, email, google_sub)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id
 `
 
 type CreateUserParams struct {
-	Username     string `json:"username"`
-	PasswordHash string `json:"passwordHash"`
-	IsAdmin      bool   `json:"isAdmin"`
-	IsMaster     bool   `json:"isMaster"`
+	Username     string      `json:"username"`
+	PasswordHash string      `json:"passwordHash"`
+	IsAdmin      bool        `json:"isAdmin"`
+	IsMaster     bool        `json:"isMaster"`
+	Email        pgtype.Text `json:"email"`
+	GoogleSub    pgtype.Text `json:"googleSub"`
 }
 
-type CreateUserRow struct {
-	ID       pgtype.UUID `json:"id"`
-	Username string      `json:"username"`
-	IsAdmin  bool        `json:"isAdmin"`
-	IsMaster bool        `json:"isMaster"`
-}
-
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (pgtype.UUID, error) {
 	row := q.db.QueryRow(ctx, createUser,
 		arg.Username,
 		arg.PasswordHash,
 		arg.IsAdmin,
 		arg.IsMaster,
+		arg.Email,
+		arg.GoogleSub,
 	)
-	var i CreateUserRow
-	err := row.Scan(
-		&i.ID,
-		&i.Username,
-		&i.IsAdmin,
-		&i.IsMaster,
-	)
-	return i, err
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const deleteUser = `-- name: DeleteUser :execrows
@@ -92,32 +84,79 @@ func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) (int64, error)
 	return result.RowsAffected(), nil
 }
 
-const getUserByUsername = `-- name: GetUserByUsername :one
-SELECT id, username, password_hash, is_admin, is_master
-FROM users
-WHERE lower(username) = lower($1)
+const getUser = `-- name: GetUser :one
+SELECT id, username, is_admin, is_master, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password
+FROM users WHERE id = $1
 `
 
-type GetUserByUsernameRow struct {
+type GetUserRow struct {
+	ID          pgtype.UUID `json:"id"`
+	Username    string      `json:"username"`
+	IsAdmin     bool        `json:"isAdmin"`
+	IsMaster    bool        `json:"isMaster"`
+	Email       pgtype.Text `json:"email"`
+	Google      bool        `json:"google"`
+	HasPassword bool        `json:"hasPassword"`
+}
+
+// O que a própria pessoa vê da conta. Sem senha = entra só pelo Google (ADR 0035).
+func (q *Queries) GetUser(ctx context.Context, id pgtype.UUID) (GetUserRow, error) {
+	row := q.db.QueryRow(ctx, getUser, id)
+	var i GetUserRow
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.IsAdmin,
+		&i.IsMaster,
+		&i.Email,
+		&i.Google,
+		&i.HasPassword,
+	)
+	return i, err
+}
+
+const getUserByLogin = `-- name: GetUserByLogin :one
+SELECT id, username, password_hash, is_admin, is_master, email
+FROM users
+WHERE lower(username) = lower($1::text) OR lower(email) = lower($1::text)
+ORDER BY lower(username) = lower($1::text) DESC
+LIMIT 1
+`
+
+type GetUserByLoginRow struct {
 	ID           pgtype.UUID `json:"id"`
 	Username     string      `json:"username"`
 	PasswordHash string      `json:"passwordHash"`
 	IsAdmin      bool        `json:"isAdmin"`
 	IsMaster     bool        `json:"isMaster"`
+	Email        pgtype.Text `json:"email"`
 }
 
-// lower() dos dois lados usa o índice users_username_lower_idx.
-func (q *Queries) GetUserByUsername(ctx context.Context, lower string) (GetUserByUsernameRow, error) {
-	row := q.db.QueryRow(ctx, getUserByUsername, lower)
-	var i GetUserByUsernameRow
+// Nome de usuário ou e-mail (ADR 0034). lower() dos dois lados usa os índices.
+// Se um nome antigo for igual ao e-mail de outra conta, vale o nome.
+func (q *Queries) GetUserByLogin(ctx context.Context, login string) (GetUserByLoginRow, error) {
+	row := q.db.QueryRow(ctx, getUserByLogin, login)
+	var i GetUserByLoginRow
 	err := row.Scan(
 		&i.ID,
 		&i.Username,
 		&i.PasswordHash,
 		&i.IsAdmin,
 		&i.IsMaster,
+		&i.Email,
 	)
 	return i, err
+}
+
+const getUserIDByGoogle = `-- name: GetUserIDByGoogle :one
+SELECT id FROM users WHERE google_sub = $1
+`
+
+func (q *Queries) GetUserIDByGoogle(ctx context.Context, googleSub pgtype.Text) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, getUserIDByGoogle, googleSub)
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const getUserPasswordHash = `-- name: GetUserPasswordHash :one
@@ -131,18 +170,37 @@ func (q *Queries) GetUserPasswordHash(ctx context.Context, id pgtype.UUID) (stri
 	return password_hash, err
 }
 
+const linkGoogle = `-- name: LinkGoogle :execrows
+UPDATE users SET google_sub = $2 WHERE id = $1 AND (google_sub IS NULL OR google_sub = $2)
+`
+
+type LinkGoogleParams struct {
+	ID        pgtype.UUID `json:"id"`
+	GoogleSub pgtype.Text `json:"googleSub"`
+}
+
+func (q *Queries) LinkGoogle(ctx context.Context, arg LinkGoogleParams) (int64, error) {
+	result, err := q.db.Exec(ctx, linkGoogle, arg.ID, arg.GoogleSub)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const listUsers = `-- name: ListUsers :many
-SELECT id, username, is_admin, is_master, created_at
+SELECT id, username, is_admin, is_master, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password
 FROM users
 ORDER BY is_admin DESC, is_master DESC, lower(username)
 `
 
 type ListUsersRow struct {
-	ID        pgtype.UUID        `json:"id"`
-	Username  string             `json:"username"`
-	IsAdmin   bool               `json:"isAdmin"`
-	IsMaster  bool               `json:"isMaster"`
-	CreatedAt pgtype.Timestamptz `json:"createdAt"`
+	ID          pgtype.UUID `json:"id"`
+	Username    string      `json:"username"`
+	IsAdmin     bool        `json:"isAdmin"`
+	IsMaster    bool        `json:"isMaster"`
+	Email       pgtype.Text `json:"email"`
+	Google      bool        `json:"google"`
+	HasPassword bool        `json:"hasPassword"`
 }
 
 func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
@@ -159,7 +217,9 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 			&i.Username,
 			&i.IsAdmin,
 			&i.IsMaster,
-			&i.CreatedAt,
+			&i.Email,
+			&i.Google,
+			&i.HasPassword,
 		); err != nil {
 			return nil, err
 		}
@@ -181,6 +241,32 @@ func (q *Queries) SetMaster(ctx context.Context, id pgtype.UUID) (int64, error) 
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const unlinkGoogle = `-- name: UnlinkGoogle :execrows
+UPDATE users SET google_sub = NULL WHERE id = $1 AND password_hash <> ''
+`
+
+func (q *Queries) UnlinkGoogle(ctx context.Context, id pgtype.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, unlinkGoogle, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateUserEmail = `-- name: UpdateUserEmail :exec
+UPDATE users SET email = $2 WHERE id = $1
+`
+
+type UpdateUserEmailParams struct {
+	ID    pgtype.UUID `json:"id"`
+	Email pgtype.Text `json:"email"`
+}
+
+func (q *Queries) UpdateUserEmail(ctx context.Context, arg UpdateUserEmailParams) error {
+	_, err := q.db.Exec(ctx, updateUserEmail, arg.ID, arg.Email)
+	return err
 }
 
 const updateUserPassword = `-- name: UpdateUserPassword :execrows

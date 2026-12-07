@@ -262,6 +262,15 @@ _Atualizado em: 2026-12-02_
   `PATCH /api/characters/{id}` (só o "caderno", nunca PV/nível/sessão); o `PUT` passou a manter o PV do
   banco. Testado em cópia descartável (dano do mestre no meio da edição não se perde). Sem tela ainda:
   PV máx. manual, bônus de CA, XP.
+- **Editar personagem** (ADR 0033): `/fichas/:id/editar` = o criador com a ficha dentro, muda tudo; salvar
+  não desfaz o que o mestre mudou no meio. Subclasse do SRD que dá proficiência (Vida: armadura pesada;
+  Conhecimento: 3 perícias) e perícias de subclasse de Nysara agora contam (`rules/subclass.go`).
+- **E-mail na conta e "esqueci a senha"** (ADR 0034): entra com nome ou e-mail; código de 8 dígitos por
+  e-mail; SMTP no `.env` (sem ele, desligado).
+- **Login com Google por código** (ADR 0035): fluxo das TVs, sem domínio nem HTTPS; `GOOGLE_CLIENT_*` no `.env`
+  (sem isso, o botão some). Ainda não testado com o Google de verdade.
+- **Imagens do Mundo** (ADR 0036): centro e zoom escolhidos no editor, com prévias; personagem com o retrato
+  inteiro à esquerda e os textos à direita. Migração 00021.
 - **Compêndio com barra lateral** (ADR 0032): tipos em grupos à esquerda e subtipos em árvore (magias por
   efeito tirado do texto — cura, fogo…; equipamento por subcategoria; monstros por tipo; itens mágicos por
   categoria). Meta novo → `importerVersion` 6: a API **reimporta o compêndio** na próxima subida.
@@ -321,7 +330,7 @@ _Atualizado em: 2026-12-02_
   o motor de regras já tem testes unitários.
 - Motor: modelar traços que hoje são só texto (Robustez Anã, Defesa sem Armadura) e itens mágicos.
 - Open5e: Tome of Heroes (raças/classes/antecedentes) exige mapear regras.
-- Assistente: passo de multiclasse; ouro inicial alternativo.
+- Assistente: ouro inicial alternativo.
 - Limite de tentativas de login (não prioritário).
 
 ## Ambiente de execução

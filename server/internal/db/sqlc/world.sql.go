@@ -13,12 +13,14 @@ import (
 
 const createWorldEntry = `-- name: CreateWorldEntry :one
 INSERT INTO world_entries (slug, kind, title, summary, body, master_notes, parent_id, map_id,
-                           monster_slug, monster_source, revealed, links, period, campaign_id, position)
+                           monster_slug, monster_source, revealed, links, period, campaign_id,
+                           image_x, image_y, image_zoom, position)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::uuid,
+        $15, $16, $17,
         -- entra no fim da lista dos irmãos (linha do tempo)
         (SELECT coalesce(max(position), 0) + 1 FROM world_entries
          WHERE campaign_id = $14::uuid AND kind = $2 AND parent_id IS NOT DISTINCT FROM $7))
-RETURNING id, slug, kind, title, summary, body, master_notes, image, parent_id, map_id, monster_slug, monster_source, revealed, links, created_at, updated_at, campaign_id, position, period
+RETURNING id, slug, kind, title, summary, body, master_notes, image, parent_id, map_id, monster_slug, monster_source, revealed, links, created_at, updated_at, campaign_id, position, period, image_x, image_y, image_zoom
 `
 
 type CreateWorldEntryParams struct {
@@ -36,6 +38,9 @@ type CreateWorldEntryParams struct {
 	Links         []string    `json:"links"`
 	Period        string      `json:"period"`
 	CampaignID    pgtype.UUID `json:"campaignId"`
+	ImageX        int32       `json:"imageX"`
+	ImageY        int32       `json:"imageY"`
+	ImageZoom     int32       `json:"imageZoom"`
 }
 
 func (q *Queries) CreateWorldEntry(ctx context.Context, arg CreateWorldEntryParams) (WorldEntry, error) {
@@ -54,6 +59,9 @@ func (q *Queries) CreateWorldEntry(ctx context.Context, arg CreateWorldEntryPara
 		arg.Links,
 		arg.Period,
 		arg.CampaignID,
+		arg.ImageX,
+		arg.ImageY,
+		arg.ImageZoom,
 	)
 	var i WorldEntry
 	err := row.Scan(
@@ -76,6 +84,9 @@ func (q *Queries) CreateWorldEntry(ctx context.Context, arg CreateWorldEntryPara
 		&i.CampaignID,
 		&i.Position,
 		&i.Period,
+		&i.ImageX,
+		&i.ImageY,
+		&i.ImageZoom,
 	)
 	return i, err
 }
@@ -97,7 +108,7 @@ func (q *Queries) DeleteWorldEntry(ctx context.Context, arg DeleteWorldEntryPara
 }
 
 const getWorldEntry = `-- name: GetWorldEntry :one
-SELECT id, slug, kind, title, summary, body, master_notes, image, parent_id, map_id, monster_slug, monster_source, revealed, links, created_at, updated_at, campaign_id, position, period FROM world_entries WHERE slug = $1 AND campaign_id = $2
+SELECT id, slug, kind, title, summary, body, master_notes, image, parent_id, map_id, monster_slug, monster_source, revealed, links, created_at, updated_at, campaign_id, position, period, image_x, image_y, image_zoom FROM world_entries WHERE slug = $1 AND campaign_id = $2
 `
 
 type GetWorldEntryParams struct {
@@ -128,12 +139,15 @@ func (q *Queries) GetWorldEntry(ctx context.Context, arg GetWorldEntryParams) (W
 		&i.CampaignID,
 		&i.Position,
 		&i.Period,
+		&i.ImageX,
+		&i.ImageY,
+		&i.ImageZoom,
 	)
 	return i, err
 }
 
 const getWorldEntryByID = `-- name: GetWorldEntryByID :one
-SELECT id, slug, kind, title, summary, body, master_notes, image, parent_id, map_id, monster_slug, monster_source, revealed, links, created_at, updated_at, campaign_id, position, period FROM world_entries WHERE id = $1
+SELECT id, slug, kind, title, summary, body, master_notes, image, parent_id, map_id, monster_slug, monster_source, revealed, links, created_at, updated_at, campaign_id, position, period, image_x, image_y, image_zoom FROM world_entries WHERE id = $1
 `
 
 func (q *Queries) GetWorldEntryByID(ctx context.Context, id pgtype.UUID) (WorldEntry, error) {
@@ -159,13 +173,17 @@ func (q *Queries) GetWorldEntryByID(ctx context.Context, id pgtype.UUID) (WorldE
 		&i.CampaignID,
 		&i.Position,
 		&i.Period,
+		&i.ImageX,
+		&i.ImageY,
+		&i.ImageZoom,
 	)
 	return i, err
 }
 
 const listWorld = `-- name: ListWorld :many
 
-SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period, links
+SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period, links,
+       image_x, image_y, image_zoom
 FROM world_entries
 WHERE campaign_id = $1::uuid
   AND (NOT $2::boolean OR revealed)
@@ -183,17 +201,20 @@ type ListWorldParams struct {
 }
 
 type ListWorldRow struct {
-	ID       pgtype.UUID `json:"id"`
-	Slug     string      `json:"slug"`
-	Kind     string      `json:"kind"`
-	Title    string      `json:"title"`
-	Summary  string      `json:"summary"`
-	Image    pgtype.Text `json:"image"`
-	ParentID pgtype.UUID `json:"parentId"`
-	Revealed bool        `json:"revealed"`
-	Position int32       `json:"position"`
-	Period   string      `json:"period"`
-	Links    []string    `json:"links"`
+	ID        pgtype.UUID `json:"id"`
+	Slug      string      `json:"slug"`
+	Kind      string      `json:"kind"`
+	Title     string      `json:"title"`
+	Summary   string      `json:"summary"`
+	Image     pgtype.Text `json:"image"`
+	ParentID  pgtype.UUID `json:"parentId"`
+	Revealed  bool        `json:"revealed"`
+	Position  int32       `json:"position"`
+	Period    string      `json:"period"`
+	Links     []string    `json:"links"`
+	ImageX    int32       `json:"imageX"`
+	ImageY    int32       `json:"imageY"`
+	ImageZoom int32       `json:"imageZoom"`
 }
 
 // Mundo (ADR 0023). onlyRevealed = true para quem não é mestre.
@@ -225,6 +246,9 @@ func (q *Queries) ListWorld(ctx context.Context, arg ListWorldParams) ([]ListWor
 			&i.Position,
 			&i.Period,
 			&i.Links,
+			&i.ImageX,
+			&i.ImageY,
+			&i.ImageZoom,
 		); err != nil {
 			return nil, err
 		}
@@ -290,7 +314,8 @@ func (q *Queries) SetWorldRevealed(ctx context.Context, arg SetWorldRevealedPara
 const updateWorldEntry = `-- name: UpdateWorldEntry :exec
 UPDATE world_entries w SET kind = $2, title = $3, summary = $4, body = $5, master_notes = $6,
     parent_id = $7, map_id = $8, monster_slug = $9, monster_source = $10, revealed = $11,
-    links = $12, period = $13, updated_at = now(),
+    links = $12, period = $13, image_x = $14, image_y = $15,
+    image_zoom = $16, updated_at = now(),
     position = CASE WHEN w.kind = $2 AND w.parent_id IS NOT DISTINCT FROM $7 THEN w.position
                ELSE (SELECT coalesce(max(s.position), 0) + 1 FROM world_entries s
                      WHERE s.campaign_id = w.campaign_id AND s.kind = $2 AND s.parent_id IS NOT DISTINCT FROM $7) END
@@ -311,6 +336,9 @@ type UpdateWorldEntryParams struct {
 	Revealed      bool        `json:"revealed"`
 	Links         []string    `json:"links"`
 	Period        string      `json:"period"`
+	ImageX        int32       `json:"imageX"`
+	ImageY        int32       `json:"imageY"`
+	ImageZoom     int32       `json:"imageZoom"`
 }
 
 // Mudou de tipo ou de "dentro de"? Vai para o fim da lista nova.
@@ -329,6 +357,9 @@ func (q *Queries) UpdateWorldEntry(ctx context.Context, arg UpdateWorldEntryPara
 		arg.Revealed,
 		arg.Links,
 		arg.Period,
+		arg.ImageX,
+		arg.ImageY,
+		arg.ImageZoom,
 	)
 	return err
 }
@@ -437,7 +468,8 @@ func (q *Queries) WorldBacklinks(ctx context.Context, arg WorldBacklinksParams) 
 }
 
 const worldChildren = `-- name: WorldChildren :many
-SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period
+SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period,
+       image_x, image_y, image_zoom
 FROM world_entries
 WHERE parent_id = $1 AND (NOT $2::boolean OR revealed)
 ORDER BY kind, position, search_norm(title)
@@ -449,16 +481,19 @@ type WorldChildrenParams struct {
 }
 
 type WorldChildrenRow struct {
-	ID       pgtype.UUID `json:"id"`
-	Slug     string      `json:"slug"`
-	Kind     string      `json:"kind"`
-	Title    string      `json:"title"`
-	Summary  string      `json:"summary"`
-	Image    pgtype.Text `json:"image"`
-	ParentID pgtype.UUID `json:"parentId"`
-	Revealed bool        `json:"revealed"`
-	Position int32       `json:"position"`
-	Period   string      `json:"period"`
+	ID        pgtype.UUID `json:"id"`
+	Slug      string      `json:"slug"`
+	Kind      string      `json:"kind"`
+	Title     string      `json:"title"`
+	Summary   string      `json:"summary"`
+	Image     pgtype.Text `json:"image"`
+	ParentID  pgtype.UUID `json:"parentId"`
+	Revealed  bool        `json:"revealed"`
+	Position  int32       `json:"position"`
+	Period    string      `json:"period"`
+	ImageX    int32       `json:"imageX"`
+	ImageY    int32       `json:"imageY"`
+	ImageZoom int32       `json:"imageZoom"`
 }
 
 func (q *Queries) WorldChildren(ctx context.Context, arg WorldChildrenParams) ([]WorldChildrenRow, error) {
@@ -481,6 +516,9 @@ func (q *Queries) WorldChildren(ctx context.Context, arg WorldChildrenParams) ([
 			&i.Revealed,
 			&i.Position,
 			&i.Period,
+			&i.ImageX,
+			&i.ImageY,
+			&i.ImageZoom,
 		); err != nil {
 			return nil, err
 		}

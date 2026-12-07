@@ -1,12 +1,15 @@
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles, UserRound } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, ArrowRight, Check, RotateCcw, Save, Sparkles, UserRound, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useBlocker, useNavigate, useParams } from 'react-router'
 import { api, errorMessage } from '../../../api/client'
-import { useBuilderOptions, usePreview, useProgression, useSaveCharacter } from '../../../api/hooks'
-import { emptySheet, type Sheet } from '../../../api/types'
+import { useBuilderOptions, useCharacter, usePreview, useProgression, useSaveCharacter } from '../../../api/hooks'
+import { emptySheet, isFull, type CharacterFull, type Sheet } from '../../../api/types'
 import { ErrorBox, Loading, Page } from '../../../components/common'
 import { InfoDialog } from '../../../components/InfoDialog'
 import { Combat, ComputedWarnings, CoreStats, SpellSlots, FeaturesAndProfs, SavesAndSkills } from '../ComputedView'
+import { InventoryEditor } from '../InventoryEditor'
+import { changedKeys, mergeEdits } from './edit'
 import { buildInventory, pendingEquipment, type Selections } from './equipment'
 import { draftStep, makeFlow, STEP, STEPS, stepStatus, visibleSteps, type Flow } from './flow'
 import {
@@ -32,8 +35,24 @@ function loadDraft(): Draft | null {
 
 // /fichas/nova — criador guiado (Parte 7).
 export function WizardPage() {
-  const [initial] = useState(loadDraft)
-  const [s, setS] = useState<Sheet>(initial?.sheet ?? emptySheet())
+  return <Wizard />
+}
+
+// /fichas/:id/editar — a mesma tela com a ficha pronta dentro (ADR 0033).
+export function EditCharacterPage() {
+  const { id = '' } = useParams()
+  const { data, isLoading, error } = useCharacter(id)
+  if (isLoading) return <Loading />
+  if (error || !data) return <ErrorBox error={error} />
+  if (!isFull(data)) return <Page title={data.name}><p>Só o dono da ficha ou o mestre podem editar.</p></Page>
+  return <Wizard key={id} hero={data} />
+}
+
+function Wizard({ hero }: { hero?: CharacterFull }) {
+  const editing = !!hero
+  const [initial] = useState(() => (hero ? null : loadDraft()))
+  const [base] = useState<Sheet>(() => hero?.sheet ?? emptySheet()) // como estava ao abrir
+  const [s, setS] = useState<Sheet>(initial?.sheet ?? base)
   const [wantedStep, setStep] = useState(initial?.step ?? 0)
   const [sel, setSel] = useState<Selections>(initial?.sel ?? {})
   const [selFor, setSelFor] = useState(initial?.selFor ?? '')
@@ -48,7 +67,10 @@ export function WizardPage() {
   const set = <K extends keyof Sheet>(k: K, v: Sheet[K]) => setS((prev) => ({ ...prev, [k]: v }))
 
   const cl = s.classes[0]?.class ?? ''
-  const opts = useBuilderOptions({ race: s.race, subrace: s.subrace, class: cl, background: s.background })
+  const opts = useBuilderOptions({
+    race: s.race, subrace: s.subrace, class: cl, background: s.background,
+    subclass: s.classes[0]?.subclass ?? '', level: String(s.classes[0]?.level ?? 1),
+  })
 
   // As escolhas de equipamento valem para UMA combinação classe+antecedente;
   // trocou a classe, as escolhas antigas não fazem mais sentido.
@@ -58,41 +80,71 @@ export function WizardPage() {
 
   // A ficha "final" = o que o jogador escolheu + inventário montado das escolhas.
   const full = useMemo<Sheet>(() => {
-    if (!opts.data) return s
+    if (!opts.data || editing) return s // na edição valem os itens e moedas que ele já tem
     return {
       ...s,
       inventory: buildInventory(opts.data, activeSel),
       currency: opts.data.background.gold ? { gp: opts.data.background.gold } : {},
     }
-  }, [s, opts.data, activeSel])
+  }, [s, opts.data, activeSel, editing])
 
   const debounced = useDebounced(full, 250)
   const preview = usePreview(debounced)
   // Enquanto o rascunho mudou e o cálculo novo não chegou, avisa que é provisório.
   const stale = debounced !== full || preview.isFetching
-  const save = useSaveCharacter()
+  const save = useSaveCharacter(hero?.id)
   const nav = useNavigate()
+  const qc = useQueryClient()
 
   useEffect(() => {
+    if (editing) return // o rascunho é só de ficha nova
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({ sheet: s, sel, selFor, stepName: STEPS[wantedStep].name }))
     } catch { /* sem armazenamento: segue sem rascunho */ }
-  }, [s, sel, selFor, wantedStep])
+  }, [s, sel, selFor, wantedStep, editing])
+
+  async function uploadPortrait(id: string, done: string) {
+    if (!portrait) return
+    const fd = new FormData()
+    fd.append('photo', portrait.file)
+    try {
+      await api.post(`/api/characters/${id}/photo`, fd)
+      await qc.invalidateQueries({ queryKey: ['characters'] })
+    } catch (err) {
+      alert(`${done}, mas o retrato não subiu (${errorMessage(err)}). Dá para enviar de novo na ficha.`)
+    }
+    setPortrait(null)
+  }
+
+  // ----- edição -----
+  const changed = editing && changedKeys(base, s).length > 0
+  const saved = useRef(false) // já salvou: sai sem perguntar
+  useLeaveGuard(changed || (editing && !!portrait), saved)
+  const [saving, setSaving] = useState(false)
+  const [editError, setEditError] = useState<unknown>()
+  async function saveEdit(h: CharacterFull) {
+    setSaving(true)
+    setEditError(undefined)
+    try {
+      if (changed) {
+        const fresh = await api.get<CharacterFull>(`/api/characters/${h.id}`)
+        const merged = mergeEdits(base, s, fresh.sheet)
+        await save.mutateAsync({ ...merged, name: merged.name.trim() || h.name })
+      }
+      await uploadPortrait(h.id, 'As mudanças foram salvas')
+      saved.current = true
+      nav(`/fichas/${h.id}`)
+    } catch (err) {
+      setEditError(err)
+      setSaving(false)
+    }
+  }
 
   function finish() {
     save.mutate({ ...full, name: full.name.trim() || 'Sem nome' }, {
       onSuccess: async (res) => {
         try { localStorage.removeItem(DRAFT_KEY) } catch { /* ok */ }
-        if (portrait) {
-          const fd = new FormData()
-          fd.append('photo', portrait.file)
-          try {
-            await api.post(`/api/characters/${res.id}/photo`, fd)
-          } catch (err) {
-            alert(`A ficha foi criada, mas o retrato não subiu (${errorMessage(err)}). Dá para enviar de novo na ficha.`)
-          }
-        }
-        setPortrait(null)
+        await uploadPortrait(res.id!, 'A ficha foi criada')
         nav(`/fichas/${res.id}`)
       },
     })
@@ -105,8 +157,8 @@ export function WizardPage() {
 
   const prog = useProgression(cl, s.classes[0]?.subclass ?? '')
   const subLevel = prog.data?.class === cl ? prog.data.subclassLevel : undefined
-  const status = stepStatus(full, opts.data ? pendingEquipment(opts.data, activeSel) : 0, preview.data, subLevel)
-  const props = { s, set, opts: opts.data, computed: preview.data }
+  const status = stepStatus(full, opts.data && !editing ? pendingEquipment(opts.data, activeSel) : 0, preview.data, subLevel)
+  const props = { s, set, opts: opts.data, computed: preview.data, editing }
   // Magias/Truques somem se a classe não tem o que escolher neste nível
   const visibleKey = visibleSteps(preview.data).join()
   const flow = useMemo(() => makeFlow(visibleKey.split(',').map((v) => v === 'true')), [visibleKey])
@@ -128,8 +180,9 @@ export function WizardPage() {
   }, [step])
 
   return (
-    <Page title="Nova ficha" actions={
-      <button type="button" className="ghost wizard-restart" onClick={restart}><RotateCcw size={15} aria-hidden />Recomeçar</button>
+    <Page title={hero ? `Editar ${hero.name}` : 'Nova ficha'} actions={hero
+      ? <button type="button" className="ghost" onClick={() => nav(`/fichas/${hero.id}`)}><X size={15} aria-hidden />Cancelar</button>
+      : <button type="button" className="ghost wizard-restart" onClick={restart}><RotateCcw size={15} aria-hidden />Recomeçar</button>
     }>
       <WizardTimeline step={step} status={status} flow={flow} onGo={setStep} />
 
@@ -138,7 +191,7 @@ export function WizardPage() {
           <header className="wizard-step-head">
             <span className="label">Passo {flow.number(step)} de {flow.count}{parentName && ` · ${parentName}`}</span>
             <h2 ref={titleRef} tabIndex={-1}>{STEPS[step].name}</h2>
-            <p className="muted">{STEPS[step].hint}</p>
+            <p className="muted">{(editing && STEPS[step].editHint) || STEPS[step].hint}</p>
           </header>
           {step === STEP['Raça'] && <RaceStep {...props} />}
           {step === STEP['Classe'] && <ClassStep {...props} onPicked={() => setStep(STEP['Nível e subclasse'])} />}
@@ -146,10 +199,15 @@ export function WizardPage() {
           {step === STEP['Atributos'] && <AbilityStep {...props} />}
           {step === STEP['Antecedente'] && <BackgroundStep {...props} />}
           {step === STEP['Perícias e escolhas'] && <ChoicesStep {...props} />}
-          {step === STEP['Equipamento'] && <EquipmentStep {...props} sel={activeSel} setSel={updateSel} gold={opts.data?.background.gold ?? 0} inventory={full.inventory} />}
+          {step === STEP['Equipamento'] && editing && (
+            <InventoryEditor inventory={s.inventory} currency={s.currency} carry={preview.data?.carry}
+              editInv={(fn) => setS((p) => ({ ...p, inventory: fn(p.inventory) }))}
+              editCoins={(fn) => setS((p) => ({ ...p, currency: fn(p.currency) }))} />
+          )}
+          {step === STEP['Equipamento'] && !editing && <EquipmentStep {...props} sel={activeSel} setSel={updateSel} gold={opts.data?.background.gold ?? 0} inventory={full.inventory} />}
           {step === STEP['Magias'] && <SpellsStep {...props} scope="leveled" />}
           {step === STEP['Truques'] && <SpellsStep {...props} scope="cantrips" />}
-          {step === STEP['Detalhes'] && <DetailsStep {...props} portrait={portrait} setPortrait={setPortrait} />}
+          {step === STEP['Detalhes'] && <DetailsStep {...props} photo={hero?.photo} portrait={portrait} setPortrait={setPortrait} />}
           {step === STEP['Revisão'] && (preview.data ? (
             <>
               <h3 className="review-name">{full.name || 'Sem nome'}</h3>
@@ -159,9 +217,10 @@ export function WizardPage() {
               <SavesAndSkills c={preview.data} />
               <Combat c={preview.data} />
               <FeaturesAndProfs c={preview.data} />
-              <ErrorBox error={save.error} />
+              {!editing && <ErrorBox error={save.error} />}
             </>
           ) : <Loading />)}
+          <ErrorBox error={editError} />
         </div>
 
         <aside className="editor-preview">
@@ -180,14 +239,17 @@ export function WizardPage() {
           <InfoDialog open={peek} onClose={() => setPeek(false)} title={full.name || 'Seu personagem'} kicker="Até agora"
             icon={<UserRound aria-hidden />}>
             <CharacterNumbers c={preview.data} />
-            <button type="button" className="ghost" onClick={() => { setPeek(false); restart() }}>
-              <RotateCcw size={15} aria-hidden />Recomeçar do zero
-            </button>
+            {!editing && (
+              <button type="button" className="ghost" onClick={() => { setPeek(false); restart() }}>
+                <RotateCcw size={15} aria-hidden />Recomeçar do zero
+              </button>
+            )}
           </InfoDialog>
         </>
       )}
 
-      {/* Barra fixa embaixo: voltar / avançar sempre à mão; no último passo vira "Criar personagem". */}
+      {/* Barra fixa embaixo: voltar / avançar sempre à mão; no último passo vira "Criar personagem".
+          Na edição, Salvar está em todos os passos (muda uma coisa só e sai). */}
       <nav className="wizard-bar" aria-label="Passos do criador">
         <div className="wizard-bar-inner">
           <button type="button" className="ghost" disabled={prev === undefined} onClick={() => prev !== undefined && setStep(prev)}>
@@ -197,7 +259,14 @@ export function WizardPage() {
             <span className="label">{flow.number(step)}/{flow.count} · {STEPS[step].name}</span>
             <span className="meter"><span style={{ width: `${((flow.order.indexOf(step) + 1) / flow.order.length) * 100}%` }} /></span>
           </div>
-          {last ? (
+          {hero ? (
+            <div className="wizard-bar-go">
+              {!last && <button type="button" onClick={() => setStep(next)}>Próximo<ArrowRight size={18} aria-hidden /></button>}
+              <button type="button" className="primary" onClick={() => saveEdit(hero)} disabled={saving}>
+                <Save size={18} aria-hidden />{saving ? 'Salvando…' : 'Salvar'}
+              </button>
+            </div>
+          ) : last ? (
             <button type="button" className="primary" onClick={finish} disabled={save.isPending || stale || !preview.data}>
               <Sparkles size={18} aria-hidden />{save.isPending ? 'Criando…' : 'Criar personagem'}
             </button>
@@ -210,6 +279,23 @@ export function WizardPage() {
       </nav>
     </Page>
   )
+}
+
+// Edição com mudanças não salvas: pergunta antes de sair (link, voltar, fechar a aba).
+function useLeaveGuard(dirty: boolean, saved: RefObject<boolean>) {
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    dirty && !saved.current && currentLocation.pathname !== nextLocation.pathname)
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    if (confirm('Sair sem salvar? As mudanças somem.')) blocker.proceed()
+    else blocker.reset()
+  }, [blocker])
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
 }
 
 // Os números do personagem até agora (painel lateral e janela do botão flutuante).

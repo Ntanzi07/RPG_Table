@@ -91,11 +91,12 @@ type BuilderOptions struct {
 		Equipment StartingEquipment `json:"equipment"`
 		Gold      int               `json:"gold"` // em po
 	} `json:"background"`
-	GrantedSkills []string `json:"grantedSkills"` // já vêm de raça/antecedente: não gastam escolha
+	GrantedSkills []string `json:"grantedSkills"` // já vêm de raça/antecedente/subclasse: não gastam escolha
 }
 
 // BuilderOptions monta as escolhas a partir dos slugs (qualquer um pode ser vazio).
-func (c *Catalog) BuilderOptions(race, subrace, class, background string) BuilderOptions {
+// subclass e level só importam para as proficiências que a subclasse dá (subclass.go).
+func (c *Catalog) BuilderOptions(race, subrace, class, background, subclass string, level int) BuilderOptions {
 	var out BuilderOptions
 	out.Race.Picks = []Pick{}
 	out.Class.Picks = []Pick{}
@@ -150,6 +151,18 @@ func (c *Catalog) BuilderOptions(race, subrace, class, background string) Builde
 			out.Class.Picks = append(out.Class.Picks, proficiencyPick(ch, cd.Name))
 		}
 		out.Class.Equipment = c.startingEquipment(cd.StartingEquipment, cd.StartingEquipmentOption)
+	}
+
+	fixed, skills := c.subclassGrants(subclass, level)
+	for _, p := range fixed {
+		if sk, ok := strings.CutPrefix(p, "skill-"); ok {
+			granted[sk] = true
+		}
+	}
+	if skills > 0 {
+		out.Class.Picks = append(out.Class.Picks, Pick{
+			Desc: c.Name("subclasses", subclass), Choose: skills, Target: "skills", Options: c.allOf("skills"),
+		})
 	}
 
 	// ----- antecedente -----

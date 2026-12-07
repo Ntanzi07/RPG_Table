@@ -146,14 +146,20 @@ func (s *Server) handleUpdateCharacter(w http.ResponseWriter, r *http.Request) {
 	p.ID = c.ID
 	// PV atuais/temporários são da sessão (PATCH …/session, subir de nível): o PUT da ficha
 	// inteira mantém os do banco, para um rascunho aberto há tempo não desfazer o dano do mestre.
+	// Se a edição muda o máximo, acompanha como ao subir de nível: o ganho entra, e nunca passa do teto.
 	p.HpCurrent, p.HpTemp = c.HpCurrent, c.HpTemp
+	computed := s.catalog.Compute(in.Sheet)
+	if c.HpCurrent.Valid {
+		hp := rules.AdjustHP(int(c.HpCurrent.Int32), s.catalog.Compute(rowToInput(c).Sheet).HPMax, computed.HPMax)
+		p.HpCurrent = pgtype.Int4{Int32: int32(hp), Valid: hp < computed.HPMax} // cheio = null
+	}
 	if _, err := s.queries.UpdateCharacter(r.Context(), p); err != nil {
 		internalError(w, err)
 		return
 	}
 	s.publishTable(r.Context()) // nome/foto do token na mesa acompanham a ficha
 	s.publishHero(c.ID)         // tela de jogo e fichas abertas
-	writeJSON(w, http.StatusOK, map[string]any{"computed": s.catalog.Compute(in.Sheet)})
+	writeJSON(w, http.StatusOK, map[string]any{"computed": computed})
 }
 
 // POST /api/characters/preview — calcula sem salvar. O criador de ficha
@@ -335,11 +341,12 @@ func normalizeChoices(c *rules.Choices) {
 	}
 }
 
-// GET /api/builder/options?race=&subrace=&class=&background=
+// GET /api/builder/options?race=&subrace=&class=&background=&subclass=&level=
 // Escolhas que o criador guiado deve oferecer (ver rules/builder.go).
 func (s *Server) handleBuilderOptions(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	writeJSON(w, http.StatusOK, s.catalog.BuilderOptions(q.Get("race"), q.Get("subrace"), q.Get("class"), q.Get("background")))
+	level, _ := strconv.Atoi(q.Get("level"))
+	writeJSON(w, http.StatusOK, s.catalog.BuilderOptions(q.Get("race"), q.Get("subrace"), q.Get("class"), q.Get("background"), q.Get("subclass"), level))
 }
 
 // GET /api/builder/progression?class=&subclass=

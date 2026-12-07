@@ -14,6 +14,8 @@ import { PortraitPicker } from '../../../components/PortraitPicker'
 import { SpellPicker } from '../SpellPicker'
 import { FeatureDesc, ProgressionTable } from '../../../components/ProgressionTable'
 import { armorLine, CLASS_INFO } from '../../../lib/classInfo'
+import { fits, groupPicks } from './edit'
+import { AbilityAdjust, ExtraProficiencies, ManualNumbers, OtherClasses } from './editSteps'
 import { PHONE, useMedia } from '../../../lib/useMedia'
 import { ArrowRight } from 'lucide-react'
 
@@ -22,6 +24,7 @@ export type StepProps = {
   set: <K extends keyof Sheet>(k: K, v: Sheet[K]) => void
   opts?: BuilderOptions
   computed?: Computed
+  editing?: boolean // ficha que já existe (ADR 0033): mostra também os ajustes à mão
 }
 
 // Cartões clicáveis para escolher uma entrada do compêndio.
@@ -151,7 +154,9 @@ export function ClassStep({ s, set, onPicked }: StepProps & { onPicked: () => vo
   return (
     <ClassCards value={cl.class} onContinue={onPicked} onChange={(v) => {
       if (v !== cl.class) {
-        set('classes', [{ ...cl, class: v, subclass: '' }]); set('skills', []); set('inventory', [])
+        set('classes', [{ ...cl, class: v, subclass: '' }, ...s.classes.slice(1)]); set('skills', [])
+        // as magias eram da classe antiga (com multiclasse não dá para saber de quem são: ficam)
+        if (s.classes.length < 2) set('spells', [])
       }
       if (!phone) onPicked()
     }} />
@@ -161,9 +166,9 @@ export function ClassStep({ s, set, onPicked }: StepProps & { onPicked: () => vo
 // ---------- 2b. Nível e subclasse (subtela da classe) ----------
 // A subclasse só aparece quando o nível alcança o da escolha (1º, 2º ou 3º, conforme a
 // classe). Começando no nível 1, a escolha fica para a tela de subir de nível.
-export function ClassLevelStep({ s, set, opts, onChangeClass }: StepProps & { onChangeClass: () => void }) {
+export function ClassLevelStep({ s, set, opts, editing, onChangeClass }: StepProps & { onChangeClass: () => void }) {
   const cl = s.classes[0] ?? { class: '', subclass: '', level: 1 }
-  const update = (p: Partial<typeof cl>) => set('classes', [{ ...cl, ...p }])
+  const update = (p: Partial<typeof cl>) => set('classes', [{ ...cl, ...p }, ...s.classes.slice(1)])
   const prog = useProgression(cl.class, cl.subclass)
   const { data: clsEntry } = useEntry('classes', cl.class, !!cl.class)
   const subLevel = prog.data?.class === cl.class ? prog.data.subclassLevel : undefined
@@ -198,7 +203,7 @@ export function ClassLevelStep({ s, set, opts, onChangeClass }: StepProps & { on
       </div>
 
       <div className="class-summary">
-        <Field label="Nível" hint="começando a campanha? nível 1">
+        <Field label="Nível" hint={editing ? 'nível nesta classe' : 'começando a campanha? nível 1'}>
           <div className="stepper">
             <button type="button" aria-label="Diminuir nível" disabled={cl.level <= 1} onClick={() => changeLevel(cl.level - 1)}>−</button>
             <input type="number" min={1} max={20} value={cl.level} aria-label="Nível" onChange={(e) => changeLevel(Number(e.target.value))} />
@@ -225,6 +230,7 @@ export function ClassLevelStep({ s, set, opts, onChangeClass }: StepProps & { on
         <p className="note">A subclasse é escolhida no {subLevel}º nível — quando o personagem chegar lá, ao subir de nível.</p>
       )}
 
+      {editing && <OtherClasses s={s} set={set} />}
       <LevelSummary cls={cl.class} subclass={cl.subclass} level={cl.level} />
       <ClassGives cls={cl.class} opts={opts} />
       <ProgressionTable cls={cl.class} subclass={cl.subclass} level={cl.level} />
@@ -341,13 +347,15 @@ function LevelSummary({ cls, subclass, level }: { cls: string; subclass: string;
 }
 
 // ---------- 3. Atributos ----------
-export function AbilityStep({ s, set, computed }: StepProps) {
+export function AbilityStep({ s, set, computed, editing }: StepProps) {
   const setAb = (a: Ability, v: number) => set('abilities', { ...s.abilities, [a]: v })
   const spent = ABILITIES.reduce((sum, a) => sum + (POINT_BUY_COST[s.abilities[a] ?? 8] ?? 0), 0)
   const used = ABILITIES.map((a) => s.abilities[a])
 
   function changeMethod(m: Sheet['abilityMethod']) {
+    if (m === s.abilityMethod) return
     set('abilityMethod', m)
+    if (editing && m === 'rolled') return // valores livres: parte dos que ele já tem
     // Cada método começa de um ponto que faz sentido.
     if (m === 'point-buy') set('abilities', { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 })
     if (m === 'standard-array') set('abilities', {})
@@ -394,12 +402,14 @@ export function AbilityStep({ s, set, computed }: StepProps) {
               {/* Embaixo do valor base: o bônus da raça e o resultado (valor final + modificador). */}
               <div className="ability-calc">
                 <span className={c?.racial ? '' : 'muted'}>{c?.racial ? `${signed(c.racial)} raça` : 'sem bônus'}</span>
+                {!!c?.adjust && <span>{signed(c.adjust)} ajuste</span>}
                 {c && <span className="ability-total">= {c.score} <b>{signed(c.mod)}</b></span>}
               </div>
             </div>
           )
         })}
       </div>
+      {editing && <AbilityAdjust s={s} set={set} />}
     </>
   )
 }
@@ -415,54 +425,58 @@ export function BackgroundStep({ s, set }: StepProps) {
       <Field label="Tendência">
         <select value={s.alignment} onChange={(e) => set('alignment', e.target.value)}>
           <option value="">—</option>
-          <AlignmentOptions />
+          <AlignmentOptions current={s.alignment} />
         </select>
       </Field>
     </>
   )
 }
 
-function AlignmentOptions() {
+// Na ficha o alinhamento é texto livre: o que não está na lista aparece como opção própria.
+function AlignmentOptions({ current }: { current: string }) {
   const { data } = useKindList('alignments')
-  return <>{data?.items.map((e) => <option key={e.slug} value={e.slug}>{displayName(e)}</option>)}</>
+  const custom = current && data && !data.items.some((e) => e.slug === current)
+  return <>{custom && <option value={current}>{current}</option>}{data?.items.map((e) => <option key={e.slug} value={e.slug}>{displayName(e)}</option>)}</>
 }
 
 // ---------- 5. Perícias e escolhas ----------
-export function ChoicesStep({ s, set, opts }: StepProps) {
+export function ChoicesStep({ s, set, opts, editing }: StepProps) {
   if (!opts) return null
-  const picks: [string, Pick][] = [
-    ...opts.class.picks.map((p) => ['Classe', p] as [string, Pick]),
-    ...opts.race.picks.map((p) => ['Raça', p] as [string, Pick]),
-    ...opts.background.picks.map((p) => ['Antecedente', p] as [string, Pick]),
-  ]
-  const valueOf = (p: Pick) =>
-    p.target === 'skills' ? s.skills : p.target === 'languages' ? s.choices.languages : s.choices.proficiencies
-  const setValue = (p: Pick, v: string[]) => {
-    if (p.target === 'skills') set('skills', v)
-    else if (p.target === 'languages') set('choices', { ...s.choices, languages: v })
+  const groups = groupPicks([
+    ...opts.class.picks.map((pick) => ({ from: 'Classe', pick })),
+    ...opts.race.picks.map((pick) => ({ from: 'Raça', pick })),
+    ...opts.background.picks.map((pick) => ({ from: 'Antecedente', pick })),
+  ])
+  const valueOf = (t: Pick['target']) =>
+    t === 'skills' ? s.skills : t === 'languages' ? s.choices.languages : s.choices.proficiencies
+  const setValue = (t: Pick['target'], v: string[]) => {
+    if (t === 'skills') set('skills', v)
+    else if (t === 'languages') set('choices', { ...s.choices, languages: v })
     else set('choices', { ...s.choices, proficiencies: v })
   }
 
   return (
     <>
       {opts.grantedSkills.length > 0 && (
-        <p>Já garantidas pela raça/antecedente: <strong>{opts.grantedSkills.join(', ')}</strong> — não gastam escolha.</p>
+        <p>Já garantidas pela raça, antecedente ou subclasse: <strong>{opts.grantedSkills.join(', ')}</strong> — não gastam escolha.</p>
       )}
-      {picks.length === 0 && <p className="muted">Nada para escolher com esta combinação.</p>}
-      {picks.map(([from, p], i) => {
-        const current = valueOf(p)
-        const mine = p.options.filter((o) => current.includes(o.slug)).length
+      {groups.length === 0 && <p className="muted">Nada para escolher com esta combinação.</p>}
+      {groups.map((g) => {
+        const current = valueOf(g.target)
+        const isGranted = (slug: string) => g.target === 'skills' && opts.grantedSkills.includes(slug)
+        const mine = g.options.map((o) => o.slug).filter((slug) => current.includes(slug) && !isGranted(slug))
+        const title = g.picks.map((x) => `${x.from}: ${x.pick.desc}${g.picks.length > 1 ? ` (${x.pick.choose})` : ''}`).join(' + ')
         return (
-          <fieldset key={i}>
-            <legend>{from}: {p.desc} — {mine}/{p.choose}</legend>
+          <fieldset key={title}>
+            <legend>{title} — {mine.length}/{g.choose}</legend>
             <div className="columns">
-              {p.options.map((o) => {
-                const granted = p.target === 'skills' && opts.grantedSkills.includes(o.slug)
+              {g.options.map((o) => {
+                const granted = isGranted(o.slug)
                 const on = current.includes(o.slug) || granted
                 return (
                   <label key={o.slug} className="inline">
-                    <input type="checkbox" checked={on} disabled={granted || (!on && mine >= p.choose)}
-                      onChange={() => setValue(p, toggle(current, o.slug))} />
+                    <input type="checkbox" checked={on} disabled={granted || (!on && !fits(g, [...mine, o.slug]))}
+                      onChange={() => setValue(g.target, toggle(current, o.slug))} />
                     {o.name}{granted && <small className="muted"> (já tem)</small>}
                   </label>
                 )
@@ -471,6 +485,10 @@ export function ChoicesStep({ s, set, opts }: StepProps) {
           </fieldset>
         )
       })}
+      {editing && (
+        <ExtraProficiencies valueOf={valueOf} setValue={setValue} granted={opts.grantedSkills}
+          offered={(t, slug) => groups.some((g) => g.target === t && g.options.some((o) => o.slug === slug))} />
+      )}
     </>
   )
 }
@@ -584,18 +602,20 @@ export function SpellsStep({ s, set, computed, scope }: StepProps & { scope: 'ca
 
 // ---------- 8. Detalhes ----------
 // Retrato + nome + textos. O retrato sobe quando a ficha for criada (WizardPage.finish).
-export function DetailsStep({ s, set, portrait, setPortrait }: StepProps & {
+export function DetailsStep({ s, set, editing, photo, portrait, setPortrait }: StepProps & {
+  photo?: string // retrato já salvo (edição)
   portrait: { file: File; url: string } | null; setPortrait: (f: File | null) => void
 }) {
   return (
     <div className="details-step">
-      <PortraitPicker name={s.name} preview={portrait?.url} onPick={setPortrait} onRemove={() => setPortrait(null)} />
+      <PortraitPicker name={s.name} src={photo} preview={portrait?.url} onPick={setPortrait} onRemove={() => setPortrait(null)} />
       <div>
-        <Field label="Nome do personagem"><input value={s.name} onChange={(e) => set('name', e.target.value)} autoFocus /></Field>
+        <Field label="Nome do personagem"><input value={s.name} onChange={(e) => set('name', e.target.value)} maxLength={60} autoFocus={!editing} /></Field>
         <Field label="História (todos veem)"><textarea rows={6} value={s.story} onChange={(e) => set('story', e.target.value)} /></Field>
         <Field label="Aparência (todos veem)"><textarea rows={3} value={s.appearance} onChange={(e) => set('appearance', e.target.value)} /></Field>
         <Field label="Personalidade (só você e o mestre)"><textarea rows={3} value={s.personality} onChange={(e) => set('personality', e.target.value)} /></Field>
-        {portrait && <p className="muted">O retrato é enviado quando você criar o personagem.</p>}
+        {editing && <ManualNumbers s={s} set={set} />}
+        {portrait && <p className="muted">O retrato é enviado quando você {editing ? 'salvar' : 'criar o personagem'}.</p>}
       </div>
     </div>
   )

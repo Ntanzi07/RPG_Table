@@ -3,7 +3,8 @@
 -- mundo de qualquer uma, não só da ativa. O handler resolve qual (world.go).
 
 -- name: ListWorld :many
-SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period, links
+SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period, links,
+       image_x, image_y, image_zoom
 FROM world_entries
 WHERE campaign_id = sqlc.arg(campaign_id)::uuid
   AND (NOT sqlc.arg(only_revealed)::boolean OR revealed)
@@ -45,7 +46,8 @@ WITH RECURSIVE down AS (
 SELECT EXISTS (SELECT 1 FROM down WHERE id = sqlc.arg(candidate)::uuid);
 
 -- name: WorldChildren :many
-SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period
+SELECT id, slug, kind, title, summary, image, parent_id, revealed, position, period,
+       image_x, image_y, image_zoom
 FROM world_entries
 WHERE parent_id = $1 AND (NOT sqlc.arg(only_revealed)::boolean OR revealed)
 ORDER BY kind, position, search_norm(title);
@@ -60,8 +62,10 @@ ORDER BY search_norm(title);
 
 -- name: CreateWorldEntry :one
 INSERT INTO world_entries (slug, kind, title, summary, body, master_notes, parent_id, map_id,
-                           monster_slug, monster_source, revealed, links, period, campaign_id, position)
+                           monster_slug, monster_source, revealed, links, period, campaign_id,
+                           image_x, image_y, image_zoom, position)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, sqlc.arg(campaign_id)::uuid,
+        sqlc.arg(image_x), sqlc.arg(image_y), sqlc.arg(image_zoom),
         -- entra no fim da lista dos irmãos (linha do tempo)
         (SELECT coalesce(max(position), 0) + 1 FROM world_entries
          WHERE campaign_id = sqlc.arg(campaign_id)::uuid AND kind = $2 AND parent_id IS NOT DISTINCT FROM $7))
@@ -71,7 +75,8 @@ RETURNING *;
 -- Mudou de tipo ou de "dentro de"? Vai para o fim da lista nova.
 UPDATE world_entries w SET kind = $2, title = $3, summary = $4, body = $5, master_notes = $6,
     parent_id = $7, map_id = $8, monster_slug = $9, monster_source = $10, revealed = $11,
-    links = $12, period = $13, updated_at = now(),
+    links = $12, period = $13, image_x = sqlc.arg(image_x), image_y = sqlc.arg(image_y),
+    image_zoom = sqlc.arg(image_zoom), updated_at = now(),
     position = CASE WHEN w.kind = $2 AND w.parent_id IS NOT DISTINCT FROM $7 THEN w.position
                ELSE (SELECT coalesce(max(s.position), 0) + 1 FROM world_entries s
                      WHERE s.campaign_id = w.campaign_id AND s.kind = $2 AND s.parent_id IS NOT DISTINCT FROM $7) END

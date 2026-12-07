@@ -30,6 +30,15 @@ services:
       # "db" é o nome do serviço: o DNS interno do compose resolve para o container.
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
       PUBLIC_URL: ${PUBLIC_URL}
+      # E-mail do "esqueci a senha" (ADR 0034). Sem SMTP_HOST, fica desligado.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      # Login com Google por código (ADR 0035). Vazio = desligado.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - uploads:/data/uploads   # fotos (e depois mapas) sobrevivem a rebuilds
     depends_on:

@@ -12,18 +12,23 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"rpgtable/internal/db/sqlc"
+	"rpgtable/internal/google"
 	"rpgtable/internal/realtime"
 	"rpgtable/internal/rules"
 	"rpgtable/internal/uploads"
 )
 
 type Server struct {
-	PublicURL  string // endereço para os usuários (QR code da mesa)
-	pool       *pgxpool.Pool
-	queries    *sqlc.Queries
-	catalog    *rules.Catalog
-	uploads    *uploads.Store // fotos (5 MB)
-	mapUploads *uploads.Store // mapas (25 MB), mesma pasta
+	PublicURL string // endereço para os usuários (QR code da mesa)
+	// SendMail envia um e-mail de texto; nil = e-mail não configurado (ADR 0034)
+	SendMail    func(to, subject, body string) error
+	Google      google.Client // login com Google por código (google.go, ADR 0035)
+	googleFlows googleFlows
+	pool        *pgxpool.Pool
+	queries     *sqlc.Queries
+	catalog     *rules.Catalog
+	uploads     *uploads.Store // fotos (5 MB)
+	mapUploads  *uploads.Store // mapas (25 MB), mesma pasta
 
 	// mesa em tempo real (ws.go, ADR 0019)
 	hub       *realtime.Hub
@@ -54,6 +59,15 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/logout", s.handleLogout)
 	mux.HandleFunc("GET /api/me", s.requireUser(s.handleMe))
 	mux.HandleFunc("PUT /api/me/password", s.requireUser(s.handleChangePassword))
+	mux.HandleFunc("PUT /api/me/email", s.requireUser(s.handleChangeEmail)) // recovery.go
+	mux.HandleFunc("POST /api/password/forgot", s.handleForgotPassword)
+	mux.HandleFunc("POST /api/password/reset", s.handleResetByCode)
+	mux.HandleFunc("POST /api/google/start", s.handleGoogleStart) // google.go
+	mux.HandleFunc("POST /api/google/poll", s.handleGooglePoll)
+	mux.HandleFunc("POST /api/google/finish", s.handleGoogleFinish)
+	mux.HandleFunc("POST /api/me/google", s.requireUser(s.handleGoogleLink))
+	mux.HandleFunc("DELETE /api/me/google", s.requireUser(s.handleGoogleUnlink))
+	mux.HandleFunc("POST /api/mail/test", s.requireAdmin(s.handleTestMail))
 
 	// administração de contas (users.go) — só o admin
 	mux.HandleFunc("GET /api/users", s.requireAdmin(s.handleListUsers))
@@ -143,12 +157,14 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	}
 	ips, inContainer := lanIPs()
 	writeJSON(w, http.StatusOK, map[string]any{
-		"status":      "ok",
-		"db":          "ok",
-		"setupNeeded": n == 0,
-		"publicUrl":   s.PublicURL,
-		"lanIps":      ips,         // para o QR code quando não há PUBLIC_URL
-		"inContainer": inContainer, // no Docker os IPs não servem: precisa do PUBLIC_URL
+		"status":        "ok",
+		"db":            "ok",
+		"setupNeeded":   n == 0,
+		"publicUrl":     s.PublicURL,
+		"mailEnabled":   s.SendMail != nil, // sem isso, "esqueci a senha" manda falar com o admin
+		"googleEnabled": s.Google.Enabled(),
+		"lanIps":        ips,         // para o QR code quando não há PUBLIC_URL
+		"inContainer":   inContainer, // no Docker os IPs não servem: precisa do PUBLIC_URL
 	})
 }
 

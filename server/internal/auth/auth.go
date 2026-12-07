@@ -7,6 +7,8 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"fmt"
+	"math/big"
 	"strings"
 	"unicode/utf8"
 
@@ -42,6 +44,9 @@ func NormalizeUsername(s string) (string, error) {
 	if n < 2 || n > 32 {
 		return "", errors.New("o nome deve ter de 2 a 32 caracteres")
 	}
+	if strings.Contains(s, "@") { // o login aceita nome ou e-mail: um nome não pode parecer e-mail
+		return "", errors.New("o nome não pode ter @")
+	}
 	return s, nil
 }
 
@@ -66,6 +71,16 @@ func NewToken() (token string, hash []byte, err error) {
 	}
 	token = base64.RawURLEncoding.EncodeToString(b)
 	return token, HashToken(token), nil
+}
+
+// NewCode: 8 dígitos para digitar ("esqueci a senha"). É curto, então só é seguro
+// com prazo e limite de tentativas (queries/password_resets.sql).
+func NewCode() (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(100_000_000))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%08d", n), nil
 }
 
 // HashToken: SHA-256 basta aqui (diferente de senha). O token já é

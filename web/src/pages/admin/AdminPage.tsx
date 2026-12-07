@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAdminActions, useMe, useUsers } from '../../api/hooks'
+import { useAdminActions, useHealth, useMe, useTestMail, useUsers } from '../../api/hooks'
 import type { User } from '../../api/types'
 import { ErrorBox, Loading, Page } from '../../components/common'
 
@@ -18,16 +18,40 @@ export function AdminPage() {
         <ErrorBox error={actions.setMaster.error} />
       </section>
 
+      <MailCard />
+
       <section>
         <h2>Contas</h2>
         {isLoading && <Loading />}
         <ErrorBox error={error ?? actions.remove.error} />
-        <table>
-          <thead><tr><th>Usuário</th><th>Papel</th><th>Ações</th></tr></thead>
+        <div className="scroll-x"><table>
+          <thead><tr><th>Usuário</th><th>E-mail</th><th>Papel</th><th>Ações</th></tr></thead>
           <tbody>{users?.map((u) => <UserRow key={u.id} u={u} />)}</tbody>
-        </table>
+        </table></div>
       </section>
     </Page>
+  )
+}
+
+// E-mail do "esqueci a senha" (ADR 0034): diz se está ligado e deixa testar.
+function MailCard() {
+  const { data: health } = useHealth()
+  const { data: me } = useMe()
+  const test = useTestMail()
+  return (
+    <section className="card">
+      <h2>Envio de e-mail</h2>
+      {!health?.mailEnabled ? (
+        <p>Desligado: quem esquecer a senha precisa pedir a você. Para ligar, preencha os campos <code>SMTP_</code> no <code>.env</code> e suba de novo.</p>
+      ) : (
+        <>
+          <p>Ligado.{!me?.email && ' Ponha um e-mail em Minha conta para testar.'}</p>
+          <button disabled={!me?.email || test.isPending} onClick={() => test.mutate()}>{test.isPending ? 'Enviando…' : 'Enviar teste para mim'}</button>
+          {test.isSuccess && <p className="ok" role="status">Enviado para {me?.email}.</p>}
+          <ErrorBox error={test.error} />
+        </>
+      )}
+    </section>
   )
 }
 
@@ -40,6 +64,7 @@ function UserRow({ u }: { u: User }) {
   return (
     <tr>
       <td>{u.username}{u.id === me?.id && ' (você)'}</td>
+      <td>{u.email || <span className="muted">—</span>}</td>
       <td>{[u.isAdmin && 'admin', u.isMaster && 'mestre'].filter(Boolean).join(', ') || 'jogador'}</td>
       <td className="actions">
         {!u.isMaster && <button onClick={() => actions.setMaster.mutate(u.id)}>Tornar mestre</button>}

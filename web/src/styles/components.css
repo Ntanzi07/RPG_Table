@@ -122,7 +122,7 @@ option { background: var(--surface); }
 
 /* Rótulo de campo no padrão "ficha técnica": mono, maiúsculo, pequeno. */
 .field { display: flex; flex-direction: column; gap: var(--sp-1); margin-bottom: var(--sp-4); }
-.field > span:first-child {
+.field > span:first-child, .field > label:first-child {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: 500;
@@ -131,6 +131,11 @@ option { background: var(--surface); }
   color: var(--text-muted);
 }
 .field small { font-size: var(--fs-small); }
+.password-box { position: relative; }
+.password-box input { width: 100%; padding-right: 3rem; }
+.password-box button { position: absolute; inset: 0 0 0 auto; }
+.account-cards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-4); }
+.account-cards > form { flex: 1 1 18rem; margin: 0; }
 .field.inline { flex-direction: row; align-items: center; }
 
 fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-4); margin: 0 0 var(--sp-4); }

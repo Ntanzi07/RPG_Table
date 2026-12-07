@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { useWorldActions } from '../../api/hooks'
 import type { WorldItem } from '../../api/types'
+import { FocusImage } from '../../components/FocusImage'
 import { entryPath, kindInfo, newEntryPath } from '../world/kinds'
 
 // Peças das telas de campanha (ADR 0029): banner de entrada, menções e linha do tempo.
@@ -13,10 +14,21 @@ import { entryPath, kindInfo, newEntryPath } from '../world/kinds'
 export function WorldBanner({ e, cid, size = 'md', extra }: {
   e: WorldItem; cid: string; size?: 'lg' | 'md' | 'sm'; extra?: ReactNode
 }) {
-  const { Icon, label } = kindInfo(e.kind)
   return (
     <Link to={entryPath(cid, e.slug)} className={`world-banner ${size} ${e.imageUrl ? '' : 'no-image'} ${e.revealed ? '' : 'secret'}`}>
-      {e.imageUrl ? <img src={e.imageUrl} alt="" loading="lazy" /> : <Icon className="world-banner-icon" aria-hidden />}
+      <BannerFace e={e} size={size} extra={extra} />
+    </Link>
+  )
+}
+
+// O conteúdo do banner, sem o link (o editor de imagem usa como prévia).
+export function BannerFace({ e, size, extra }: {
+  e: Pick<WorldItem, 'kind' | 'title' | 'summary' | 'imageUrl' | 'focus' | 'revealed'>; size: 'lg' | 'md' | 'sm'; extra?: ReactNode
+}) {
+  const { Icon, label } = kindInfo(e.kind)
+  return (
+    <>
+      {e.imageUrl ? <FocusImage src={e.imageUrl} focus={e.focus} /> : <Icon className="world-banner-icon" aria-hidden />}
       <span className="world-banner-shade" aria-hidden />
       <span className="world-banner-info">
         <span className="label">
@@ -27,7 +39,7 @@ export function WorldBanner({ e, cid, size = 'md', extra }: {
         {size !== 'sm' && e.summary && <span className="world-banner-summary">{e.summary}</span>}
         {extra}
       </span>
-    </Link>
+    </>
   )
 }
 

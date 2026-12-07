@@ -5,19 +5,20 @@ import type { Computed, Sheet } from '../../../api/types'
 // parent = subtela do passo de cima (Classe → Nível e subclasse, Magias → Truques): não conta
 // no "Passo X de N" e aparece menor e tracejada na linha do tempo. Se o passo de cima some
 // (ex.: classe sem magias de círculo), a subtela vira um passo normal.
-export type Step = { name: string; hint: string; parent?: string }
+// editHint: o texto quando a ficha já existe (edição).
+export type Step = { name: string; hint: string; editHint?: string; parent?: string }
 export const STEPS: Step[] = [
   { name: 'Raça', hint: 'De onde o personagem vem: a raça dá atributos, deslocamento e traços.' },
   { name: 'Classe', hint: 'O que ele sabe fazer. Escolha uma — nível e subclasse vêm logo depois.' },
-  { name: 'Nível e subclasse', parent: 'Classe', hint: 'Com que nível ele começa e, se já der, a subclasse. Veja o resumo do nível.' },
-  { name: 'Atributos', hint: 'Força, destreza e companhia — o bônus da raça já entra na conta.' },
+  { name: 'Nível e subclasse', parent: 'Classe', hint: 'Com que nível ele começa e, se já der, a subclasse. Veja o resumo do nível.', editHint: 'Nível, subclasse e, se tiver, as outras classes.' },
+  { name: 'Atributos', hint: 'Força, destreza e companhia — o bônus da raça já entra na conta.', editHint: 'Valores base e os ajustes que vieram depois (subir de nível, itens).' },
   { name: 'Antecedente', hint: 'Quem ele era antes da aventura: perícias, ferramentas e um pouco de ouro.' },
   { name: 'Perícias e escolhas', hint: 'Perícias, idiomas e ferramentas que você escolhe.' },
-  { name: 'Equipamento', hint: 'O que vai na mochila. Toque num item para ver o que ele faz.' },
+  { name: 'Equipamento', hint: 'O que vai na mochila. Toque num item para ver o que ele faz.', editHint: 'O inventário e as moedas como estão hoje.' },
   { name: 'Magias', hint: 'Magias de círculo da classe, dentro do limite do nível. Toque no ⓘ para ler.' },
   { name: 'Truques', parent: 'Magias', hint: 'Truques: magias simples que ele usa à vontade, sem gastar espaço.' },
-  { name: 'Detalhes', hint: 'Nome, retrato e história.' },
-  { name: 'Revisão', hint: 'Confira tudo antes de criar.' },
+  { name: 'Detalhes', hint: 'Nome, retrato e história.', editHint: 'Nome, retrato, textos e os números mudados à mão.' },
+  { name: 'Revisão', hint: 'Confira tudo antes de criar.', editHint: 'Confira tudo antes de salvar.' },
 ]
 export const STEP = Object.fromEntries(STEPS.map((x, i) => [x.name, i])) as Record<string, number>
 

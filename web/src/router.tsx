@@ -6,12 +6,11 @@ import { GuestOnly, RequireAuth, RequireRole } from './auth/guards'
 import { AppLayout, AuthLayout } from './layouts/AppLayout'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/admin/AdminPage'
-import { LoginPage, RegisterPage, SetupPage } from './pages/auth/AuthPages'
-import { EditRedirect } from './pages/characters/EditRedirect'
+import { ForgotPasswordPage, LoginPage, RegisterPage, SetupPage } from './pages/auth/AuthPages'
 import { LevelUpPage } from './pages/characters/LevelUpPage'
 import { CharacterListPage } from './pages/characters/CharacterListPage'
 import { CharacterPage } from './pages/characters/CharacterPage'
-import { WizardPage } from './pages/characters/wizard/WizardPage'
+import { EditCharacterPage, WizardPage } from './pages/characters/wizard/WizardPage'
 import { CompendiumPage } from './pages/compendium/CompendiumPage'
 import { EntryPage } from './pages/compendium/EntryPage'
 import { HomePage } from './pages/HomePage'
@@ -38,6 +37,7 @@ export const router = createBrowserRouter([
       { path: '/setup', element: <SetupPage /> },
       { path: '/login', element: <GuestOnly><LoginPage /></GuestOnly> },
       { path: '/cadastro', element: <GuestOnly><RegisterPage /></GuestOnly> },
+      { path: '/esqueci-senha', element: <GuestOnly><ForgotPasswordPage /></GuestOnly> },
     ],
   },
 
@@ -54,7 +54,7 @@ export const router = createBrowserRouter([
       { path: '/fichas/nova/livre', element: <Navigate to="/fichas/nova" replace /> }, // o modo livre saiu do criador
       { path: '/fichas/:id', element: <CharacterPage /> },
       { path: '/fichas/:id/subir-nivel', element: <LevelUpPage /> },
-      { path: '/fichas/:id/editar', element: <EditRedirect /> }, // formulário livre removido (ADR 0030)
+      { path: '/fichas/:id/editar', element: <EditCharacterPage /> },
       { path: '/compendio', element: <CompendiumPage /> },
       { path: '/compendio/:kind/:slug', element: <EntryPage /> },
       // Campanhas (ADR 0029): cada uma com o mundo separado por seção

@@ -6,8 +6,10 @@ import { useCompendiumSearch, useMaps, useWorldActions, useWorldEntry } from '..
 import type { WorldEntry, WorldInput, WorldKind } from '../../api/types'
 import { ErrorBox, Field, Loading, Page } from '../../components/common'
 import { Markdown } from '../../components/Markdown'
+import { CENTER } from '../../lib/focus'
 import { KINDS, TEMPLATES, entryPath, kindInfo, sectionPath } from '../world/kinds'
 import { useCampaignCtx } from './ctx'
+import { FocusPicker } from './FocusPicker'
 
 // /campanhas/:cid/nova?tipo=place&dentro=<id> e /campanhas/:cid/e/:slug/editar — só o mestre.
 export function WorldNewPage() {
@@ -28,13 +30,13 @@ export function WorldEditPage() {
 
 const EMPTY: WorldInput = {
   kind: 'place', title: '', summary: '', body: '', masterNotes: '', parentId: '',
-  mapId: '', monsterSlug: '', monsterSource: '', revealed: false, period: '',
+  mapId: '', monsterSlug: '', monsterSource: '', revealed: false, period: '', focus: CENTER,
 }
 
 const fromEntry = (e: WorldEntry): WorldInput => ({
   kind: e.kind, title: e.title, summary: e.summary, body: e.body, masterNotes: e.master?.notes ?? '',
   parentId: e.parentId ?? '', mapId: e.master?.mapId ?? '', monsterSlug: e.master?.monsterSlug ?? '',
-  monsterSource: e.master?.monsterSource ?? '', revealed: e.revealed, period: e.period ?? '',
+  monsterSource: e.master?.monsterSource ?? '', revealed: e.revealed, period: e.period ?? '', focus: e.focus,
 })
 
 // "Dentro de" sugerido por tipo: lugar dentro de lugar, evento dentro de um capítulo da lore…
@@ -56,6 +58,10 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
   const [preview, setPreview] = useState(false)
   const set = <K extends keyof WorldInput>(k: K, v: WorldInput[K]) => setF({ ...f, [k]: v })
   const { save, image } = useWorldActions(cid)
+  const [file, setFile] = useState<File | null>(null)
+  // a entrada nova já criada: se só o envio da imagem falhar, salvar de novo não duplica
+  const [created, setCreated] = useState<string>()
+  const busy = save.isPending || image.isPending
   const maps = useMaps()
   const nav = useNavigate()
 
@@ -68,7 +74,16 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
 
   function submit(ev: React.FormEvent) {
     ev.preventDefault()
-    save.mutate({ slug: entry?.slug, data: f }, { onSuccess: (r) => nav(entryPath(cid, r.slug)) })
+    if (busy) return
+    image.reset()
+    save.mutate({ slug: entry?.slug ?? created, data: f }, {
+      onSuccess: ({ slug }) => {
+        const done = () => nav(entryPath(cid, slug))
+        if (!file) return done()
+        setCreated(slug)
+        image.mutate({ slug, file }, { onSuccess: done })
+      },
+    })
   }
   // voltar/cancelar: para a entrada; numa nova "dentro de" algo, para esse algo
   const from = world.find((e) => e.id === initial.parentId)
@@ -143,20 +158,17 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
           </div>
         </fieldset>
 
-        {entry && (
-          <Field label="Imagem (vira o banner da entrada)" hint="até 5 MB; paisagem fica melhor">
-            <input type="file" accept="image/*" onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) image.mutate({ slug: entry.slug, file })
-            }} />
-            {(image.data?.imageUrl || entry.imageUrl) && <img className="world-thumb" src={image.data?.imageUrl || entry.imageUrl} alt="" />}
-          </Field>
-        )}
-        {!entry && <p className="muted">A imagem (banner) você coloca depois de salvar.</p>}
+        <FocusPicker url={entry?.imageUrl} entry={f} file={file}
+          onFile={(next) => {
+            setFile(next)
+            // imagem nova começa no centro; retrato, mais no alto (o rosto). Desistiu dela: volta o que estava
+            set('focus', !next ? initial.focus : f.kind === 'npc' ? { ...CENTER, y: 35 } : CENTER)
+          }}
+          onFocus={(focus) => set('focus', focus)} />
 
         <ErrorBox error={save.error ?? image.error} />
         <div className="row compact">
-          <button type="submit" disabled={save.isPending}>{save.isPending ? 'Salvando…' : 'Salvar'}</button>
+          <button type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button>
           <button type="button" className="ghost" onClick={cancel}>Cancelar</button>
         </div>
       </form>

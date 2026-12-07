@@ -179,7 +179,7 @@ func TestUnknownContentWarns(t *testing.T) {
 
 func TestBuilderFighter(t *testing.T) {
 	c := srdCatalog(t)
-	o := c.BuilderOptions("dwarf", "hill-dwarf", "fighter", "acolyte")
+	o := c.BuilderOptions("dwarf", "hill-dwarf", "fighter", "acolyte", "", 1)
 
 	if o.Class.HitDie != 10 || len(o.Class.Saves) != 2 {
 		t.Errorf("classe: %+v", o.Class)
@@ -220,7 +220,7 @@ func TestBuilderFighter(t *testing.T) {
 func TestBuilderNestedAndRaceChoices(t *testing.T) {
 	c := srdCatalog(t)
 	// Monge: ferramenta OU instrumento — escolha aninhada achatada numa lista só.
-	monk := c.BuilderOptions("", "", "monk", "")
+	monk := c.BuilderOptions("", "", "monk", "", "", 1)
 	var tools *Pick
 	for i := range monk.Class.Picks {
 		if monk.Class.Picks[i].Target == "proficiencies" {
@@ -231,7 +231,7 @@ func TestBuilderNestedAndRaceChoices(t *testing.T) {
 		t.Errorf("monge deveria ter ferramentas+instrumentos: %+v", tools)
 	}
 	// Meio-elfo: +1 em 2 atributos à escolha e 2 perícias (Versatilidade).
-	he := c.BuilderOptions("half-elf", "", "", "")
+	he := c.BuilderOptions("half-elf", "", "", "", "", 1)
 	if he.Race.AbilityBonus == nil || he.Race.AbilityBonus.Choose != 2 {
 		t.Errorf("meio-elfo bônus: %+v", he.Race.AbilityBonus)
 	}

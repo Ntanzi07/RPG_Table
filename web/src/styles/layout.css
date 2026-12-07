@@ -161,8 +161,19 @@ main {
 }
 .auth-side h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1; margin: 0; }
 .auth-main { display: grid; place-items: center; padding: var(--sp-6) var(--sp-5); }
-.auth-main form { width: 100%; max-width: 360px; }
+.auth-main form, .auth-main .google-flow, .auth-options { width: 100%; max-width: 360px; }
+.auth-or { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.google-button { width: 100%; justify-content: center; min-height: 2.75rem; }
+.google-flow { display: flex; flex-direction: column; gap: var(--sp-3); }
+.google-flow > * { margin: 0; }
+.google-flow > .button, .google-flow > button { justify-content: center; }
+.google-code {
+  padding: var(--sp-4) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius);
+  font-family: var(--font-mono); font-size: 1.5rem; text-align: center; user-select: all; overflow-wrap: anywhere;
+}
 .auth-main form button[type='submit'] { width: 100%; margin-top: var(--sp-2); }
+.auth-main .auth-links { display: flex; justify-content: space-between; gap: var(--sp-3); margin: var(--sp-4) 0 0; }
 .auth-main form h2 { margin-bottom: var(--sp-4); }
 .auth-main form > p:last-child { margin: var(--sp-4) 0 0; }
 @media (max-width: 760px) {

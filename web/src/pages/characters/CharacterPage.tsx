@@ -1,6 +1,6 @@
-import { ImagePlus, LoaderCircle } from 'lucide-react'
+import { ImagePlus, LoaderCircle, Pencil } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useCampaigns, useCharacter, useDeleteCharacter, useSetCharacterCampaign, useUploadPhoto } from '../../api/hooks'
 import { isFull, type CharacterFull, type CharacterPublic } from '../../api/types'
 import { errorMessage } from '../../api/client'
@@ -92,6 +92,7 @@ function OwnerActions({ c }: { c: CharacterPublic }) {
   const nav = useNavigate()
   return (
     <>
+      <Link to={`/fichas/${c.id}/editar`} className="button"><Pencil size={16} aria-hidden />Editar personagem</Link>
       <button
         className="danger"
         onClick={() => confirm(`Apagar ${c.name}? Não dá para desfazer.`) && del.mutate(c.id, { onSuccess: () => nav('/fichas') })}

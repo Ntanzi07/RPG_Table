@@ -242,6 +242,7 @@ func (q *Queries) ListMaps(ctx context.Context) ([]ListMapsRow, error) {
 
 const listScenes = `-- name: ListScenes :many
 SELECT w.id, w.slug, w.title, w.image::text AS image, w.revealed,
+       w.image_x, w.image_y, w.image_zoom,
        (t.active_scene_id IS NOT DISTINCT FROM w.id)::boolean AS active
 FROM world_entries w CROSS JOIN table_state t
 WHERE w.campaign_id = t.active_campaign_id AND w.kind = 'place'
@@ -250,12 +251,15 @@ ORDER BY lower(w.title)
 `
 
 type ListScenesRow struct {
-	ID       pgtype.UUID `json:"id"`
-	Slug     string      `json:"slug"`
-	Title    string      `json:"title"`
-	Image    string      `json:"image"`
-	Revealed bool        `json:"revealed"`
-	Active   bool        `json:"active"`
+	ID        pgtype.UUID `json:"id"`
+	Slug      string      `json:"slug"`
+	Title     string      `json:"title"`
+	Image     string      `json:"image"`
+	Revealed  bool        `json:"revealed"`
+	ImageX    int32       `json:"imageX"`
+	ImageY    int32       `json:"imageY"`
+	ImageZoom int32       `json:"imageZoom"`
+	Active    bool        `json:"active"`
 }
 
 // Cenários = lugares da campanha ativa com imagem (o banner da entrada).
@@ -274,6 +278,9 @@ func (q *Queries) ListScenes(ctx context.Context) ([]ListScenesRow, error) {
 			&i.Title,
 			&i.Image,
 			&i.Revealed,
+			&i.ImageX,
+			&i.ImageY,
+			&i.ImageZoom,
 			&i.Active,
 		); err != nil {
 			return nil, err

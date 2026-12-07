@@ -6,7 +6,9 @@ import { Link } from 'react-router'
 import { api } from '../../api/client'
 import { useGame, useMapActions, useMaps, useScenes, useTable } from '../../api/hooks'
 import { useTableSocket, type OnlineUser } from '../../api/socket'
+import type { ImageFocus } from '../../api/types'
 import { ErrorBox, Loading, Page } from '../../components/common'
+import { FocusImage } from '../../components/FocusImage'
 import { HeroCard } from './HeroCard'
 
 // /mestre — painel da sessão: tudo o que o mestre mexe durante o jogo numa tela só.
@@ -108,7 +110,7 @@ function TablePicker({ campaignId }: { campaignId?: string }) {
     ? battles.map((m) => ({ id: m.id, name: m.name, imageUrl: m.imageUrl, active: m.active, show: () => setActive.mutate(m.id) }))
     : [
         ...(scenes.data ?? []).map((e) => ({
-          id: e.id, name: e.title, imageUrl: e.imageUrl, active: e.active, secret: !e.revealed, show: () => setScene.mutate(e.id),
+          id: e.id, name: e.title, imageUrl: e.imageUrl, focus: e.focus, active: e.active, secret: !e.revealed, show: () => setScene.mutate(e.id),
         })),
         ...uploaded.map((m) => ({ id: m.id, name: m.name, imageUrl: m.imageUrl, active: m.active, show: () => setActive.mutate(m.id) })),
       ]
@@ -155,14 +157,14 @@ function TablePicker({ campaignId }: { campaignId?: string }) {
   )
 }
 
-type Thumb = { id: string; name: string; imageUrl: string; active: boolean; secret?: boolean; show: () => void }
+type Thumb = { id: string; name: string; imageUrl: string; focus?: ImageFocus; active: boolean; secret?: boolean; show: () => void }
 
 function MapThumb({ t, busy }: { t: Thumb; busy: boolean }) {
   return (
     <li className={t.active ? 'active' : ''}>
       <button type="button" disabled={busy || t.active} onClick={t.show}
         aria-label={t.active ? `${t.name} (na mesa)` : `Mostrar ${t.name} na mesa`}>
-        <img src={t.imageUrl} alt="" loading="lazy" />
+        <FocusImage src={t.imageUrl} focus={t.focus} />
         <span className="dash-map-name">{t.name}{t.secret && <small> · secreto</small>}</span>
         {t.active ? <span className="badge">na mesa</span> : <span className="dash-map-go"><MonitorUp size={14} aria-hidden />mostrar</span>}
       </button>

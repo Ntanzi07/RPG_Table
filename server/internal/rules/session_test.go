@@ -107,3 +107,16 @@ func TestSpendHitDice(t *testing.T) {
 		t.Errorf("rolagem + CON negativa não tira PV: %d", hpOf(low))
 	}
 }
+
+func TestAdjustHP(t *testing.T) {
+	for _, c := range []struct{ cur, before, after, want int }{
+		{5, 10, 18, 13},  // ganhou 8 de máximo
+		{9, 18, 10, 9},   // baixou, ainda cabe
+		{15, 18, 10, 10}, // baixou e passou do teto
+		{0, 10, 18, 0},   // caído continua caído
+	} {
+		if got := AdjustHP(c.cur, c.before, c.after); got != c.want {
+			t.Errorf("AdjustHP(%d, %d, %d) = %d, quero %d", c.cur, c.before, c.after, got, c.want)
+		}
+	}
+}

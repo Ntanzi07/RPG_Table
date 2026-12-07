@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -16,8 +17,9 @@ import (
 const sessionTTL = 30 * 24 * time.Hour // um mês logado: a mesa é entre conhecidos
 
 type credentials struct {
-	Username string `json:"username"`
+	Username string `json:"username"` // no login e no "esqueci a senha": nome ou e-mail
 	Password string `json:"password"`
+	Email    string `json:"email"` // só no cadastro; opcional
 }
 
 // userResponse é o que sai pela API. Um tipo próprio (DTO) em vez da struct
@@ -27,6 +29,39 @@ type userResponse struct {
 	Username string      `json:"username"`
 	IsAdmin  bool        `json:"isAdmin"`
 	IsMaster bool        `json:"isMaster"`
+	Email    string      `json:"email"` // vazio = sem e-mail; só a própria pessoa e o admin recebem
+	Google   bool        `json:"google"`
+	// false = conta criada pelo Google, ainda sem senha
+	HasPassword bool `json:"hasPassword"`
+}
+
+func (s *Server) userView(ctx context.Context, id pgtype.UUID) (userResponse, error) {
+	u, err := s.queries.GetUser(ctx, id)
+	return userResponse{u.ID, u.Username, u.IsAdmin, u.IsMaster, u.Email.String, u.Google, u.HasPassword}, err
+}
+
+func (s *Server) writeUser(w http.ResponseWriter, r *http.Request, status int, id pgtype.UUID) {
+	u, err := s.userView(r.Context(), id)
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	writeJSON(w, status, u)
+}
+
+// confirmPassword pede a senha atual antes de mexer no acesso da conta. Quem ainda não
+// tem senha (conta do Google) passa direto. Em caso de erro já responde.
+func (s *Server) confirmPassword(w http.ResponseWriter, r *http.Request, id pgtype.UUID, pw string) bool {
+	hash, err := s.queries.GetUserPasswordHash(r.Context(), id)
+	if err != nil {
+		internalError(w, err)
+		return false
+	}
+	if hash != "" && !auth.CheckPassword(hash, pw) {
+		writeError(w, http.StatusBadRequest, "senha atual incorreta")
+		return false
+	}
+	return true
 }
 
 // POST /api/setup — cria a primeira conta: admin E mestre. Só funciona com o banco vazio.
@@ -66,6 +101,10 @@ func (s *Server) createAccount(w http.ResponseWriter, r *http.Request, first boo
 	if err == nil {
 		err = auth.ValidatePassword(c.Password)
 	}
+	var email pgtype.Text
+	if err == nil {
+		email, err = parseEmail(c.Email)
+	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -75,24 +114,24 @@ func (s *Server) createAccount(w http.ResponseWriter, r *http.Request, first boo
 		internalError(w, err)
 		return
 	}
-	u, err := s.queries.CreateUser(r.Context(), sqlc.CreateUserParams{
-		Username: name, PasswordHash: hash, IsAdmin: first, IsMaster: first,
+	id, err := s.queries.CreateUser(r.Context(), sqlc.CreateUserParams{
+		Username: name, PasswordHash: hash, IsAdmin: first, IsMaster: first, Email: email,
 	})
 	if isUniqueViolation(err) {
 		// Pode ser nome repetido — ou dois setups ao mesmo tempo, que o
 		// índice de admin único barra. O banco é a última linha de defesa.
-		writeError(w, http.StatusConflict, "esse nome já está em uso")
+		writeError(w, http.StatusConflict, "esse nome ou e-mail já está em uso")
 		return
 	}
 	if err != nil {
 		internalError(w, err)
 		return
 	}
-	if err := s.startSession(r.Context(), w, u.ID); err != nil {
+	if err := s.startSession(r.Context(), w, id); err != nil {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, userResponse{u.ID, u.Username, u.IsAdmin, u.IsMaster})
+	s.writeUser(w, r, http.StatusCreated, id)
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -100,19 +139,8 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &c) {
 		return
 	}
-	u, err := s.queries.GetUserByUsername(r.Context(), c.Username)
-	if errors.Is(err, pgx.ErrNoRows) {
-		auth.CheckPasswordDummy(c.Password) // mesmo tempo de resposta
-		writeError(w, http.StatusUnauthorized, "usuário ou senha incorretos")
-		return
-	}
-	if err != nil {
-		internalError(w, err)
-		return
-	}
-	if !auth.CheckPassword(u.PasswordHash, c.Password) {
-		// Mesma mensagem do "não existe": não revela quais nomes existem.
-		writeError(w, http.StatusUnauthorized, "usuário ou senha incorretos")
+	u, ok := s.checkLogin(w, r, c)
+	if !ok {
 		return
 	}
 	_ = s.queries.DeleteExpiredSessions(r.Context()) // faxina oportunista
@@ -120,7 +148,27 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, userResponse{u.ID, u.Username, u.IsAdmin, u.IsMaster})
+	s.writeUser(w, r, http.StatusOK, u.ID)
+}
+
+// checkLogin confere nome/e-mail e senha. Em caso de erro já responde.
+func (s *Server) checkLogin(w http.ResponseWriter, r *http.Request, c credentials) (sqlc.GetUserByLoginRow, bool) {
+	u, err := s.queries.GetUserByLogin(r.Context(), strings.TrimSpace(c.Username))
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && u.PasswordHash == "") { // não existe, ou só entra pelo Google
+		auth.CheckPasswordDummy(c.Password) // mesmo tempo de resposta
+		writeError(w, http.StatusUnauthorized, "usuário ou senha incorretos")
+		return u, false
+	}
+	if err != nil {
+		internalError(w, err)
+		return u, false
+	}
+	if !auth.CheckPassword(u.PasswordHash, c.Password) {
+		// Mesma mensagem do "não existe": não revela quais nomes existem.
+		writeError(w, http.StatusUnauthorized, "usuário ou senha incorretos")
+		return u, false
+	}
+	return u, true
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
@@ -132,8 +180,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
-	u := currentUser(r)
-	writeJSON(w, http.StatusOK, userResponse{u.ID, u.Username, u.IsAdmin, u.IsMaster})
+	s.writeUser(w, r, http.StatusOK, currentUser(r).ID)
 }
 
 // PUT /api/me/password {"current": "...", "new": "..."}
@@ -146,16 +193,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	me := currentUser(r)
-	hash, err := s.queries.GetUserPasswordHash(r.Context(), me.ID)
-	if err != nil {
-		internalError(w, err)
-		return
-	}
-	if !auth.CheckPassword(hash, body.Current) {
-		writeError(w, http.StatusBadRequest, "senha atual incorreta")
-		return
-	}
-	if s.setPassword(w, r, me.ID, body.New) {
+	if s.confirmPassword(w, r, me.ID, body.Current) && s.setPassword(w, r, me.ID, body.New) {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }

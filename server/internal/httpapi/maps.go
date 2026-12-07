@@ -275,7 +275,7 @@ func (s *Server) handleListScenes(w http.ResponseWriter, r *http.Request) {
 	for _, e := range rows {
 		out = append(out, map[string]any{
 			"id": e.ID.String(), "slug": e.Slug, "title": e.Title, "imageUrl": uploads.URL(e.Image),
-			"revealed": e.Revealed, "active": e.Active,
+			"revealed": e.Revealed, "active": e.Active, "focus": imageFocus{e.ImageX, e.ImageY, e.ImageZoom},
 		})
 	}
 	writeJSON(w, http.StatusOK, out)

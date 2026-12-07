@@ -112,6 +112,14 @@ type MapToken struct {
 	UpdatedAt     pgtype.Timestamptz `json:"updatedAt"`
 }
 
+type PasswordReset struct {
+	UserID    pgtype.UUID        `json:"userId"`
+	CodeHash  string             `json:"codeHash"`
+	Attempts  int32              `json:"attempts"`
+	ExpiresAt pgtype.Timestamptz `json:"expiresAt"`
+	CreatedAt pgtype.Timestamptz `json:"createdAt"`
+}
+
 type Session struct {
 	TokenHash []byte             `json:"tokenHash"`
 	UserID    pgtype.UUID        `json:"userId"`
@@ -133,6 +141,8 @@ type User struct {
 	IsMaster     bool               `json:"isMaster"`
 	CreatedAt    pgtype.Timestamptz `json:"createdAt"`
 	IsAdmin      bool               `json:"isAdmin"`
+	Email        pgtype.Text        `json:"email"`
+	GoogleSub    pgtype.Text        `json:"googleSub"`
 }
 
 type WorldEntry struct {
@@ -155,4 +165,7 @@ type WorldEntry struct {
 	CampaignID    pgtype.UUID        `json:"campaignId"`
 	Position      int32              `json:"position"`
 	Period        string             `json:"period"`
+	ImageX        int32              `json:"imageX"`
+	ImageY        int32              `json:"imageY"`
+	ImageZoom     int32              `json:"imageZoom"`
 }

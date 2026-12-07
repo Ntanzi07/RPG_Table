@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useMapActions, useMaps, useWorldActions, useWorldEntry } from '../../api/hooks'
 import type { WorldEntry, WorldItem } from '../../api/types'
 import { EntryPeek } from '../../components/compendium'
+import { FocusImage } from '../../components/FocusImage'
 import { BackLink, ErrorBox, Loading } from '../../components/common'
 import { Markdown } from '../../components/Markdown'
 import { byPosition, entryPath, indexBySlug, kindInfo, newEntryPath, sectionPath } from '../world/kinds'
@@ -35,37 +36,49 @@ function Entry({ e }: { e: WorldEntry }) {
   const events = kids.filter((c) => c.kind === 'event').sort(byPosition)
   const others = kids.filter((c) => c.kind !== 'event')
 
+  // Personagem com imagem: retrato inteiro à esquerda, textos à direita (ADR 0036).
+  const portrait = e.kind === 'npc' && !!e.imageUrl
+
+  const heading = (
+    <>
+      <nav className="breadcrumbs" aria-label="Caminho">
+        <Link to={sectionPath(cid, e.kind)}>{k.plural}</Link>
+        {e.ancestors.map((a) => <span key={a.slug}> › <Link to={entryPath(cid, a.slug)}>{a.title}</Link></span>)}
+      </nav>
+      <h1>{e.title}</h1>
+      <p className="label">{[k.label, e.period].filter(Boolean).join(' · ')}{!e.revealed && ' · secreta'}</p>
+    </>
+  )
+  const tools = master && (
+    <div className="entry-tools">
+      <button type="button" aria-pressed={e.revealed} disabled={reveal.isPending}
+        onClick={() => reveal.mutate({ slug: e.slug, revealed: !e.revealed })}>
+        {e.revealed ? <><Eye size={16} aria-hidden />Revelada aos jogadores</> : <><EyeOff size={16} aria-hidden />Secreta — revelar</>}
+      </button>
+      <Link className="button" to={`${entryPath(cid, e.slug)}/editar`}><Pencil size={15} aria-hidden />Editar</Link>
+      {e.kind === 'place' && <Link className="button ghost" to={newEntryPath(cid, 'place', e.id)}><Plus size={15} aria-hidden />Lugar dentro</Link>}
+      {e.kind === 'lore' && <Link className="button ghost" to={newEntryPath(cid, 'event', e.id)}><Plus size={15} aria-hidden />Evento neste capítulo</Link>}
+      <ErrorBox error={reveal.error} />
+    </div>
+  )
+
   return (
     <div className="page world-page">
       <BackLink {...back} />
-      <header className={`entry-banner ${e.imageUrl ? '' : 'no-image'}`}>
-        {e.imageUrl ? <img src={e.imageUrl} alt="" /> : <k.Icon className="entry-banner-icon" aria-hidden />}
-        <span className="entry-banner-shade" aria-hidden />
-        <div className="entry-banner-info">
-          <nav className="breadcrumbs" aria-label="Caminho">
-            <Link to={sectionPath(cid, e.kind)}>{k.plural}</Link>
-            {e.ancestors.map((a) => <span key={a.slug}> › <Link to={entryPath(cid, a.slug)}>{a.title}</Link></span>)}
-          </nav>
-          <h1>{e.title}</h1>
-          <p className="label">{[k.label, e.period].filter(Boolean).join(' · ')}{!e.revealed && ' · secreta'}</p>
-        </div>
-      </header>
-
-      {master && (
-        <div className="entry-tools">
-          <button type="button" aria-pressed={e.revealed} disabled={reveal.isPending}
-            onClick={() => reveal.mutate({ slug: e.slug, revealed: !e.revealed })}>
-            {e.revealed ? <><Eye size={16} aria-hidden />Revelada aos jogadores</> : <><EyeOff size={16} aria-hidden />Secreta — revelar</>}
-          </button>
-          <Link className="button" to={`${entryPath(cid, e.slug)}/editar`}><Pencil size={15} aria-hidden />Editar</Link>
-          {e.kind === 'place' && <Link className="button ghost" to={newEntryPath(cid, 'place', e.id)}><Plus size={15} aria-hidden />Lugar dentro</Link>}
-          {e.kind === 'lore' && <Link className="button ghost" to={newEntryPath(cid, 'event', e.id)}><Plus size={15} aria-hidden />Evento neste capítulo</Link>}
-          <ErrorBox error={reveal.error} />
-        </div>
+      {!portrait && (
+        <header className={`entry-banner ${e.imageUrl ? '' : 'no-image'}`}>
+          {e.imageUrl ? <FocusImage src={e.imageUrl} focus={e.focus} /> : <k.Icon className="entry-banner-icon" aria-hidden />}
+          <span className="entry-banner-shade" aria-hidden />
+          <div className="entry-banner-info">{heading}</div>
+        </header>
       )}
+      {!portrait && tools}
 
-      <div className="world-entry">
+      <div className={`world-entry ${portrait ? 'with-portrait' : ''}`}>
+        {portrait && <img className="entry-portrait" src={e.imageUrl} alt={`Retrato de ${e.title}`} />}
         <article>
+          {portrait && <header className="entry-heading">{heading}</header>}
+          {portrait && tools}
           {e.summary && <p className="lead">{e.summary}</p>}
           {e.body ? <Markdown text={e.body} campaign={cid} /> : <p className="muted">(sem texto ainda)</p>}
           {events.length > 0 && (
