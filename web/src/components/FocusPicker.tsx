@@ -1,10 +1,8 @@
-import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
-import type { ImageFocus, WorldInput } from '../../api/types'
-import { Field } from '../../components/common'
-import { FocusImage } from '../../components/FocusImage'
-import { CENTER } from '../../lib/focus'
-import { BannerFace } from './parts'
+import type { ImageFocus } from '../api/types'
+import { CENTER } from '../lib/focus'
+import { Field } from './common'
 
 // os mesmos limites do servidor (internal/uploads)
 const MAX = 5 << 20
@@ -12,19 +10,16 @@ const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
 const clamp = (n: number) => Math.round(Math.min(100, Math.max(0, n)))
 
-// Imagem de uma entrada do mundo (ADR 0036): escolher o arquivo, o ponto que fica no
-// centro e o zoom, vendo os cortes de verdade. Nada é enviado aqui: vai no "Salvar".
-export function FocusPicker({ url, entry, file, onFile, onFocus }: {
-  url?: string; entry: WorldInput; file: File | null
-  onFile: (f: File | null) => void; onFocus: (f: ImageFocus) => void
+// Escolher uma imagem, o ponto que fica no centro e o zoom (ADR 0036), vendo os cortes
+// de verdade (`previews`). Nada é enviado aqui: vai no "Salvar" de quem usa.
+export function FocusPicker({ url, hint, focus, file, onFile, onFocus, previews }: {
+  url?: string; hint: string; focus: ImageFocus; file: File | null
+  onFile: (f: File | null) => void; onFocus: (f: ImageFocus) => void; previews: (src: string) => ReactNode
 }) {
   const [local, setLocal] = useState('')
   const [error, setError] = useState('')
   useEffect(() => () => { if (local) URL.revokeObjectURL(local) }, [local])
   const src = file ? local : url
-  const { focus } = entry
-  const npc = entry.kind === 'npc'
-  const card = { ...entry, title: entry.title || 'Título', imageUrl: src }
 
   function pick(f?: File) {
     if (!f) return
@@ -53,7 +48,7 @@ export function FocusPicker({ url, entry, file, onFile, onFocus }: {
 
   return (
     <section className="focus-picker" aria-label="Imagem">
-      <Field label="Imagem" hint={npc ? 'até 5 MB; na página do personagem ela aparece inteira' : 'até 5 MB; vira o banner da página'}>
+      <Field label="Imagem" hint={hint}>
         <input type="file" accept={TYPES.join(',')} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
       </Field>
       {error && <p className="error" role="alert">{error}</p>}
@@ -78,20 +73,7 @@ export function FocusPicker({ url, entry, file, onFile, onFocus }: {
               {file && <button type="button" className="ghost small" onClick={() => onFile(null)}>{url ? 'Voltar à imagem salva' : 'Tirar imagem'}</button>}
             </div>
           </div>
-          <div className="focus-previews">
-            {!npc && (
-              <div className="wide">
-                <span className="label">Página</span>
-                <div className="entry-banner">
-                  <FocusImage src={src} focus={focus} />
-                  <span className="entry-banner-shade" aria-hidden />
-                  <div className="entry-banner-info"><strong>{card.title}</strong></div>
-                </div>
-              </div>
-            )}
-            <div><span className="label">Cartão</span><div className="world-banner"><BannerFace e={card} size="md" /></div></div>
-            <div><span className="label">Miniatura</span><div className="world-banner sm"><BannerFace e={card} size="sm" /></div></div>
-          </div>
+          <div className="focus-previews">{previews(src)}</div>
         </div>
       )}
     </section>

@@ -10,6 +10,14 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AppSetting struct {
+	ID             int32  `json:"id"`
+	LoginImage     string `json:"loginImage"`
+	LoginImageX    int32  `json:"loginImageX"`
+	LoginImageY    int32  `json:"loginImageY"`
+	LoginImageZoom int32  `json:"loginImageZoom"`
+}
+
 type Campaign struct {
 	ID        pgtype.UUID        `json:"id"`
 	Name      string             `json:"name"`

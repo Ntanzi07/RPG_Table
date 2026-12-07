@@ -1,7 +1,8 @@
 import { BookOpen, Castle, Crown, Flag, House, LogOut, Monitor, ScrollText, ShieldUser, UserRound } from 'lucide-react'
 import { GiDiceTwentyFacesTwenty } from 'react-icons/gi'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { useActiveCampaign, useLogout, useMe } from '../api/hooks'
+import { useActiveCampaign, useHealth, useLogout, useMe } from '../api/hooks'
+import { FocusImage } from '../components/FocusImage'
 
 // Marca do app. O d20 é "coisa do jogo", por isso vem do Game Icons (DESIGN.md §4).
 function Brand() {
@@ -68,14 +69,21 @@ export function AppLayout() {
   )
 }
 
-// Moldura das telas de entrada (setup/login/cadastro): marca à esquerda, formulário à direita.
+// Moldura das telas de entrada (setup/login/cadastro): imagem na tela toda, marca à esquerda
+// e o formulário num painel de vidro à direita. A imagem se troca em /admin (ADR 0037).
 export function AuthLayout() {
+  const { data: health } = useHealth()
+  const bg = health?.loginImage
   return (
     <div className="auth">
+      <div className="auth-bg" aria-hidden>{bg?.url && <FocusImage src={bg.url} focus={bg.focus} />}</div>
       <aside className="auth-side">
         <Brand />
-        <h1>D&amp;D Table</h1>
-        <p className="label">Fichas · compêndio · campanhas · mapa da mesa</p>
+        <div>
+          <h1>D&amp;D Table</h1>
+          <p className="label auth-tagline">Fichas · compêndio · campanhas · mapa da mesa</p>
+          <p className="label">Versão {import.meta.env.VITE_APP_VERSION}</p>
+        </div>
       </aside>
       <div className="auth-main">
         <Outlet />

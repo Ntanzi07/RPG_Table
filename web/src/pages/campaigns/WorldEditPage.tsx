@@ -9,7 +9,7 @@ import { Markdown } from '../../components/Markdown'
 import { CENTER } from '../../lib/focus'
 import { KINDS, TEMPLATES, entryPath, kindInfo, sectionPath } from '../world/kinds'
 import { useCampaignCtx } from './ctx'
-import { FocusPicker } from './FocusPicker'
+import { EntryImagePicker } from './EntryImagePicker'
 
 // /campanhas/:cid/nova?tipo=place&dentro=<id> e /campanhas/:cid/e/:slug/editar — só o mestre.
 export function WorldNewPage() {
@@ -158,7 +158,7 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
           </div>
         </fieldset>
 
-        <FocusPicker url={entry?.imageUrl} entry={f} file={file}
+        <EntryImagePicker url={entry?.imageUrl} entry={f} file={file}
           onFile={(next) => {
             setFile(next)
             // imagem nova começa no centro; retrato, mais no alto (o rosto). Desistiu dela: volta o que estava

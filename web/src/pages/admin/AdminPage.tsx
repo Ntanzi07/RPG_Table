@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { useAdminActions, useHealth, useMe, useTestMail, useUsers } from '../../api/hooks'
-import type { User } from '../../api/types'
+import { useAdminActions, useHealth, useLoginImage, useMe, useTestMail, useUsers } from '../../api/hooks'
+import type { Health, ImageFocus, User } from '../../api/types'
 import { ErrorBox, Loading, Page } from '../../components/common'
+import { FocusImage } from '../../components/FocusImage'
+import { FocusPicker } from '../../components/FocusPicker'
+import { CENTER } from '../../lib/focus'
 
 // /admin — contas e quem é o mestre (ADR 0010). Só o admin.
 export function AdminPage() {
   const { data: users, isLoading, error } = useUsers()
+  const { data: health } = useHealth()
   const actions = useAdminActions()
   const master = users?.find((u) => u.isMaster)
 
@@ -19,6 +23,7 @@ export function AdminPage() {
       </section>
 
       <MailCard />
+      {health && <LoginImageCard saved={health.loginImage} />}
 
       <section>
         <h2>Contas</h2>
@@ -51,6 +56,51 @@ function MailCard() {
           <ErrorBox error={test.error} />
         </>
       )}
+    </section>
+  )
+}
+
+// Fundo da tela de entrada (ADR 0037).
+function LoginImageCard({ saved }: { saved: Health['loginImage'] }) {
+  const { save, remove } = useLoginImage()
+  const [file, setFile] = useState<File | null>(null)
+  const [draft, setDraft] = useState<ImageFocus | null>(null) // null = sem mudança
+  const focus = draft ?? saved.focus
+  const busy = save.isPending || remove.isPending
+  const reset = () => { setFile(null); setDraft(null) }
+  const edit = () => { save.reset(); remove.reset() } // some o "salvo" da vez anterior
+
+  return (
+    <section className="card">
+      <h2>Tela de entrada</h2>
+      <p className="muted">{saved.url || file ? 'A imagem de fundo do login e do cadastro.' : 'Sem imagem: o fundo fica liso.'}</p>
+      <FocusPicker url={saved.url || undefined} hint="até 5 MB; de preferência deitada" file={file} focus={focus}
+        onFile={(f) => { edit(); setFile(f); setDraft(f ? CENTER : null) }} onFocus={(f) => { edit(); setDraft(f) }}
+        previews={(src) => (
+          <>
+            <div className="wide">
+              <span className="label">Computador</span>
+              <div className="login-preview"><FocusImage src={src} focus={focus} /><span className="auth-glass" /></div>
+            </div>
+            <div>
+              <span className="label">Celular</span>
+              <div className="login-preview phone"><FocusImage src={src} focus={focus} /><span className="auth-glass" /></div>
+            </div>
+          </>
+        )} />
+      <ErrorBox error={save.error ?? remove.error} />
+      {(save.isSuccess || remove.isSuccess) && <p className="ok" role="status">{remove.isSuccess ? 'Imagem removida.' : 'Imagem salva.'}</p>}
+      <div className="row compact">
+        <button className="primary" disabled={busy || (!file && !draft)}
+          onClick={() => { remove.reset(); save.mutate({ file, focus }, { onSuccess: reset }) }}>
+          {save.isPending ? 'Salvando…' : 'Salvar imagem'}
+        </button>
+        {saved.url && (
+          <button disabled={busy} onClick={() => { if (confirm('Remover a imagem da tela de entrada?')) { save.reset(); remove.mutate(undefined, { onSuccess: reset }) } }}>
+            Remover
+          </button>
+        )}
+      </div>
     </section>
   )
 }

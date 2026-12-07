@@ -5,6 +5,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
+  ImageFocus,
   MapData,
   Progression,
   FogOp,
@@ -90,6 +91,23 @@ export function useChangeEmail() {
 }
 
 // ---------- admin ----------
+// Fundo da tela de entrada (ADR 0037); sem arquivo, muda só o enquadramento.
+export function useLoginImage() {
+  const qc = useQueryClient()
+  const onSuccess = () => qc.invalidateQueries({ queryKey: ['health'] })
+  return {
+    save: useMutation({
+      mutationFn: (v: { file: File | null; focus: ImageFocus }) => {
+        const fd = new FormData()
+        for (const [k, n] of Object.entries(v.focus)) fd.append(k, String(n))
+        if (v.file) fd.append('image', v.file)
+        return api.put('/api/login-image', fd)
+      },
+      onSuccess,
+    }),
+    remove: useMutation({ mutationFn: () => api.del('/api/login-image'), onSuccess }),
+  }
+}
 export const useTestMail = () => useMutation({ mutationFn: () => api.post('/api/mail/test') })
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => api.get<User[]>('/api/users') })
 

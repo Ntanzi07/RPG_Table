@@ -68,6 +68,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/me/google", s.requireUser(s.handleGoogleLink))
 	mux.HandleFunc("DELETE /api/me/google", s.requireUser(s.handleGoogleUnlink))
 	mux.HandleFunc("POST /api/mail/test", s.requireAdmin(s.handleTestMail))
+	mux.HandleFunc("PUT /api/login-image", s.requireAdmin(s.handleSetLoginImage)) // loginimage.go
+	mux.HandleFunc("DELETE /api/login-image", s.requireAdmin(s.handleDeleteLoginImage))
 
 	// administração de contas (users.go) — só o admin
 	mux.HandleFunc("GET /api/users", s.requireAdmin(s.handleListUsers))
@@ -155,6 +157,11 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "degraded", "db": "erro"})
 		return
 	}
+	// Sem a imagem, a tela de entrada ainda funciona: o erro não derruba o health.
+	bg, err := s.loginImage(ctx)
+	if err != nil {
+		bg = loginImage{Focus: imageFocus{50, 50, 100}}
+	}
 	ips, inContainer := lanIPs()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status":        "ok",
@@ -163,6 +170,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"publicUrl":     s.PublicURL,
 		"mailEnabled":   s.SendMail != nil, // sem isso, "esqueci a senha" manda falar com o admin
 		"googleEnabled": s.Google.Enabled(),
+		"loginImage":    bg,
 		"lanIps":        ips,         // para o QR code quando não há PUBLIC_URL
 		"inContainer":   inContainer, // no Docker os IPs não servem: precisa do PUBLIC_URL
 	})

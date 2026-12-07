@@ -271,6 +271,8 @@ _Atualizado em: 2026-12-02_
   (sem isso, o botão some). Ainda não testado com o Google de verdade.
 - **Imagens do Mundo** (ADR 0036): centro e zoom escolhidos no editor, com prévias; personagem com o retrato
   inteiro à esquerda e os textos à direita. Migração 00021.
+- **Tela de entrada** (ADR 0037): imagem de fundo trocada em `/admin`, formulário em vidro, versão do app (de
+  `web/package.json`, 4.0.0). Migração 00022. A imagem escolhida está em `server/data/` (fora do git), para enviar.
 - **Compêndio com barra lateral** (ADR 0032): tipos em grupos à esquerda e subtipos em árvore (magias por
   efeito tirado do texto — cura, fogo…; equipamento por subcategoria; monstros por tipo; itens mágicos por
   categoria). Meta novo → `importerVersion` 6: a API **reimporta o compêndio** na próxima subida.

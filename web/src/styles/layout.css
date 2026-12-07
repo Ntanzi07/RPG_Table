@@ -150,16 +150,44 @@ main {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 34vw, 34rem);
+  position: relative;
+  isolation: isolate;
 }
+/* Imagem na tela toda (ADR 0037), presa à janela: não mexe se o formulário rolar.
+   Sem imagem, fica o mesmo fundo dos cartões do Mundo sem foto. */
+.auth-bg {
+  position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(90% 80% at 30% 0%, color-mix(in srgb, var(--art-cobalt) 18%, transparent), transparent 60%), var(--bg);
+}
+.auth-bg img { transition: opacity var(--dur) var(--ease); }
+/* Vidro. contrast() puxa tudo para o meio antes de escurecer: imagem escura ainda parece
+   vidro (não vira preto) e imagem clara continua deixando ler o texto. */
+.auth-main, .auth-glass {
+  --glass: contrast(0.6) brightness(0.6) saturate(1.8);
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  -webkit-backdrop-filter: blur(16px) var(--glass);
+  backdrop-filter: blur(16px) var(--glass);
+  border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+}
+.auth-main { --text-muted: color-mix(in srgb, var(--text) 88%, var(--bg)); --line: color-mix(in srgb, var(--text) 22%, transparent); --line-strong: color-mix(in srgb, var(--text) 45%, transparent); }
+.auth-main input, .auth-main .google-button, .auth-main .google-code { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+/* prévia em /admin, nas proporções da tela de verdade */
+.login-preview { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.login-preview .auth-glass { position: absolute; inset: 0 0 0 66%; -webkit-backdrop-filter: blur(5px) var(--glass); backdrop-filter: blur(5px) var(--glass); }
+.login-preview.phone { aspect-ratio: 9 / 19; max-width: 9rem; }
+.login-preview.phone .auth-glass { inset: 34% 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
 .auth-side {
-  border-right: 1px solid var(--line);
+  --text-muted: var(--text);
+  text-shadow: 0 0 2px var(--bg), 0 1px 10px var(--bg); /* imagem clara */
   padding: var(--sp-6);
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent), transparent 45%, transparent 80%, color-mix(in srgb, var(--bg) 60%, transparent));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
-.auth-side h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1; margin: 0; }
+.auth-side h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1; margin: 0 0 var(--sp-4); }
+.auth-side p { margin: var(--sp-2) 0 0; }
 .auth-main { display: grid; place-items: center; padding: var(--sp-6) var(--sp-5); }
 .auth-main form, .auth-main .google-flow, .auth-options { width: 100%; max-width: 360px; }
 .auth-or { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0; }
@@ -178,9 +206,10 @@ main {
 .auth-main form > p:last-child { margin: var(--sp-4) 0 0; }
 @media (max-width: 760px) {
   .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .auth-side { border-right: 0; border-bottom: 1px solid var(--line); padding: var(--sp-5); gap: var(--sp-4); }
-  .auth-side h1 { font-size: 2.25rem; }
-  .auth-main { place-items: start center; }
+  .auth-side { min-height: 34svh; padding: var(--sp-4) var(--sp-5); gap: var(--sp-4); background: linear-gradient(to top, color-mix(in srgb, var(--bg) 75%, transparent), transparent 60%); }
+  .auth-side .auth-tagline { display: none; } /* sobra imagem */
+  .auth-side h1 { font-size: 2.25rem; margin-bottom: var(--sp-2); }
+  .auth-main { place-items: start center; border-left: 0; border-top: 1px solid var(--line); }
 }
 
 /* ---------- Celular ---------- */

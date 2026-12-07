@@ -7,6 +7,7 @@ export type Health = {
   setupNeeded: boolean
   publicUrl: string
   googleEnabled: boolean
+  loginImage: { url: string; focus: ImageFocus } // fundo da tela de entrada; url vazia = liso
   mailEnabled: boolean // SMTP configurado ("esqueci a senha" por e-mail)
   lanIps: string[] | null // IPs de rede do servidor (vazio no Docker)
   inContainer: boolean

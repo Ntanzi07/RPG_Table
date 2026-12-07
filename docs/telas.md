@@ -45,7 +45,7 @@ sessão vão para `/login?next=...`; logado em `/login` volta para `/`.
 | `/mestre/conteudo/:kind/:slug/editar`* | Editar | mesmo formulário, carregado; apagar | `PUT/DELETE /api/compendium/mesa/{id}` | ✅ |
 | `/mestre/mapas`* | Mapas | enviar imagem (até 25 MB), lista com miniatura, mostrar/tirar da mesa, apagar | `GET/POST /api/maps`, `PUT /api/table/active`, `DELETE` | ✅ |
 | `/mestre/mapas/:id`* | Controle do mapa | canvas com zoom/arraste; grid (tamanho, deslocamento, alinhar pelo clique, mostrar); pés por quadrado e diagonal; enviar visão / mapa inteiro / 📡 mesa segue minha visão ao vivo; quem está conectado; **tokens** (colocar personagem/monstro/marcador, arrastar com régua, ocultar, tamanho, remover; arraste para no **deslocamento** do token — área de alcance + "25/30 pés", ímã na borda, Alt ou "🧲 parar no deslocamento" desligado = livre); **névoa** (ligar, revelar/cobrir por retângulo, tudo, prévia da mesa) | `GET/PUT /api/maps/{id}`, `PUT .../view`, `WS /api/ws` | ✅ |
-| `/admin`* | Admin | mestre atual / "ninguém mestra"; envio de e-mail (ligado? testar); contas (com e-mail): tornar mestre, resetar senha, apagar | `GET /api/users`, `PUT /api/master`, `PUT .../password`, `DELETE` | ✅ |
+| `/admin`* | Admin | mestre atual / "ninguém mestra"; envio de e-mail (ligado? testar); imagem de fundo da tela de entrada, com centro e zoom (ADR 0037); contas (com e-mail): tornar mestre, resetar senha, apagar | `GET /api/users`, `PUT /api/master`, `PUT`/`DELETE /api/login-image`, `PUT .../password`, `DELETE` | ✅ |
 | `*` | 404 | link para o início | — | ✅ |
 
 \* aparece só para quem tem o papel (mestre / admin). O backend também bloqueia.
