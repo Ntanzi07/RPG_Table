@@ -2,7 +2,7 @@
 
 -- name: ListCharacters :many
 -- Resumo PÚBLICO: as fichas da pessoa (em qualquer campanha) e as da campanha em que ela está.
-SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo,
+SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo, c.photo_crop,
        c.race, c.subrace, c.background, c.classes, c.updated_at,
        c.campaign_id, coalesce(k.name, '') AS campaign_name
 FROM characters c
@@ -44,10 +44,13 @@ WHERE id = $1;
 
 -- name: SetCharacterPhoto :one
 -- Devolve a foto ANTIGA, para o handler apagar o arquivo do disco.
-UPDATE characters c SET photo = $2, updated_at = now()
+UPDATE characters c SET photo = $2, photo_crop = $3, updated_at = now()
 FROM (SELECT photo AS old_photo FROM characters WHERE id = $1) old
 WHERE c.id = $1
 RETURNING old.old_photo;
+
+-- name: SetCharacterPhotoCrop :exec
+UPDATE characters SET photo_crop = $2, updated_at = now() WHERE id = $1;
 
 -- name: DeleteCharacter :one
 DELETE FROM characters WHERE id = $1 RETURNING photo;

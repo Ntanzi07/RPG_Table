@@ -1,6 +1,6 @@
 # Estado atual
 
-_Atualizado em: 2026-12-07_
+_Atualizado em: 2026-12-08_
 
 ## Feito
 - **Parte 1 — Esqueleto** (reorganizado na Parte 2).
@@ -329,6 +329,10 @@ _Atualizado em: 2026-12-07_
      `MapWorkspace` serve para jogar e preparar; `TokenPanel` não existe mais.
   v5 completa: `web/package.json` em 5.0.0.
   Depois da parte 6: **combate no mapa** ✅ (ADR 0044, migração 00027): PV dos monstros, iniciativa, turnos, ordem na mesa.
+  **Escolhas junto da classe** ✅ (ADR 0045): um lugar só por escolha, textos em português nas opções, antecedentes e tendência.
+  **Conta, temas e recorte** ✅ (ADR 0046, migração 00028): conta com menu, 6 temas, tamanho do texto, recorte do retrato e da foto.
+  **Imagem do Mundo deitada ou em pé** ✅ (ADR 0047, migração 00029): banner ou retrato em qualquer entrada, com recorte da página e do cartão.
+  **Auxílios da sessão** ✅ (ADR 0048, migração 00030): bastidores, congelar a mesa, ficha e inventário numa janela, nível do grupo, notas.
 - **Etapa de design** (ADR 0025): D1 fundação ✅ · D2+ telas, uma por vez.
 
 ## Ideias para depois

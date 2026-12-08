@@ -59,7 +59,7 @@ export function AbilityAdjust({ s, set }: Props) {
   return (
     <section className="edit-extra">
       <h3>Ajustes</h3>
-      <p className="muted">Itens mágicos e o que mais o mestre der. Os aumentos de nível ficam em “Escolhas”.</p>
+      <p className="muted">Itens mágicos e o que mais o mestre der. Os aumentos de nível ficam em “Aumentos da classe”, acima.</p>
       <div className="adjust-grid">
         {ABILITIES.map((a) => {
           const v = s.abilityAdjust[a] ?? 0

@@ -4,7 +4,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 // Moldura da tela do mestre (ADR 0043): o palco (mapa ou cenário) e, ao lado, um
 // painel com abas. A mesma moldura serve para a sessão e para preparar um mapa.
 
-export type TabId = 'grupo' | 'criaturas' | 'combate' | 'mapa' | 'mesa'
+export type TabId = 'grupo' | 'criaturas' | 'combate' | 'mapa' | 'notas' | 'mesa'
 export type PanelTab = { id: TabId; label: string; icon: LucideIcon; content: ReactNode }
 
 export function SessionShell({ stage, tabs, tab, onTab }: {

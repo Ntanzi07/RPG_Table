@@ -14,7 +14,7 @@ import type {
   FogOp,
   FogRun,
   MapDetail,
-  MapListItem, Member, SceneItem,
+  MapListItem, Member, PhotoChange, SceneItem,
   NewToken,
   TableState,
   Token,
@@ -26,7 +26,7 @@ import type {
   MapView,
   BuilderOptions,
   GoogleStart, GoogleStatus,
-  Campaign, CharacterFull, CharacterPublic, Computed, Entry, Health, KindCount, SearchResult, SessionOp, Sheet, User,
+  Campaign, CharacterFull, CharacterPublic, Computed, Entry, Health, KindCount, SearchResult, SessionOp, Sheet, StagePlace, User,
 } from './types'
 
 // ---------- sessão ----------
@@ -96,6 +96,16 @@ export function useChangeEmail() {
   })
 }
 
+// Sai da conta nos outros aparelhos; este continua dentro.
+export const useLogoutOthers = () => useMutation({ mutationFn: () => api.del<{ closed: number }>('/api/me/sessions') })
+
+export function photoForm({ file, crop }: PhotoChange) {
+  const fd = new FormData()
+  if (file) fd.append('photo', file)
+  fd.append('crop', JSON.stringify(crop))
+  return fd
+}
+
 // Nome e foto aparecem nas fichas, nos participantes e no admin.
 export function useProfile() {
   const qc = useQueryClient()
@@ -106,11 +116,7 @@ export function useProfile() {
   return {
     rename: useMutation({ mutationFn: (username: string) => api.put<User>('/api/me/name', { username }), onSuccess }),
     setPhoto: useMutation({
-      mutationFn: (file: File) => {
-        const fd = new FormData()
-        fd.append('photo', file)
-        return api.post<User>('/api/me/photo', fd)
-      },
+      mutationFn: (v: PhotoChange) => api.post<User>('/api/me/photo', photoForm(v)),
       onSuccess,
     }),
     removePhoto: useMutation({ mutationFn: () => api.del<User>('/api/me/photo'), onSuccess }),
@@ -381,11 +387,7 @@ export function useDeleteCharacter() {
 export function useUploadPhoto(id: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (file: File) => {
-      const fd = new FormData()
-      fd.append('photo', file)
-      return api.post<{ photo: string }>(`/api/characters/${id}/photo`, fd)
-    },
+    mutationFn: (v: PhotoChange) => api.post<{ photo: string }>(`/api/characters/${id}/photo`, photoForm(v)),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['characters'] }),
   })
 }
@@ -446,10 +448,11 @@ export const useMap = (id: string) => useQuery({ queryKey: ['maps', id], queryFn
 // Estado da mesa. O REST só faz o primeiro carregamento; depois quem mantém
 // este cache atualizado é o WebSocket (api/socket.ts). Por isso: nada de
 // polling e nada de "refetch" automático — o servidor avisa quando muda.
-export const useTable = () =>
+// 'mesa' = a TV: recebe o que os jogadores veem, mesmo com a conta do mestre (ADR 0048).
+export const useTable = (screen: 'mesa' | 'full' = 'full') =>
   useQuery({
-    queryKey: ['table'],
-    queryFn: () => api.get<TableState>('/api/table'),
+    queryKey: ['table', screen],
+    queryFn: () => api.get<TableState>(screen === 'mesa' ? '/api/table?screen=mesa' : '/api/table'),
     staleTime: Infinity,
   })
 
@@ -471,6 +474,8 @@ export function useMapActions() {
     }),
     remove: useMutation({ mutationFn: (id: string) => api.del(`/api/maps/${id}`), onSuccess: refresh }),
     setActive: useMutation({ mutationFn: (mapId: string | null) => api.put('/api/table/active', { mapId }), onSuccess: refresh }),
+    // congelada: os jogadores ficam no mapa de antes enquanto o mestre monta (ADR 0048)
+    setFrozen: useMutation({ mutationFn: (frozen: boolean) => api.put('/api/table/frozen', { frozen }), onSuccess: refresh }),
     // cenário = lugar do Mundo com imagem (ADR 0030); tira o mapa da mesa
     setScene: useMutation({
       mutationFn: (sceneId: string) => api.put('/api/table/active', { sceneId }),
@@ -478,6 +483,31 @@ export function useMapActions() {
     }),
   }
 }
+
+// Notas da sessão (ADR 0048). A campanha vai na URL: se a aba trocar de campanha com
+// um texto por salvar, ele ainda vai para a campanha certa.
+export const useSessionNotes = (campaign: string) =>
+  useQuery({
+    queryKey: ['session-notes', campaign],
+    queryFn: () => api.get<{ text: string }>(`/api/session/notes?campaign=${campaign}`),
+  })
+export function useSaveSessionNotes(campaign: string) {
+  const qc = useQueryClient()
+  const key = ['session-notes', campaign]
+  return useMutation({
+    scope: { id: key.join() }, // em fila: o último texto escrito é o que fica
+    mutationFn: (text: string) => api.put(`/api/session/notes?campaign=${campaign}`, { text }),
+    onMutate: () => qc.cancelQueries({ queryKey: key }), // uma leitura em voo traria o texto velho
+    onSuccess: (_r, text) => { qc.setQueryData(key, { text }) },
+  })
+}
+// As notas secretas do que está no palco. Chave 'world': editar uma entrada atualiza aqui.
+export const useStagePlaces = (mapId = '', sceneId = '') =>
+  useQuery({
+    queryKey: ['world', 'stage', mapId, sceneId],
+    queryFn: () => api.get<StagePlace[]>(`/api/session/places?map=${mapId}&scene=${sceneId}`),
+    enabled: !!(mapId || sceneId),
+  })
 
 // Tokens (ADR 0020). Cada mutação devolve a lista nova de tokens do mapa,
 // que substitui a do cache — sem precisar buscar o mapa de novo.

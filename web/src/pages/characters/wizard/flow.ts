@@ -1,37 +1,65 @@
 // O roteiro do criador: quais passos existem, quais são subtelas e quais somem.
 // Funções puras (sem React).
-import type { Computed, Sheet } from '../../../api/types'
+import type { Computed, FeatureChoice, Sheet } from '../../../api/types'
 
-// parent = subtela do passo de cima (Classe → Nível e subclasse, Magias → Truques): não conta
+// parent = subtela do passo de cima (Classe → Nível e Escolhas, Magias → Truques): não conta
 // no "Passo X de N" e aparece menor e tracejada na linha do tempo. Se o passo de cima some
 // (ex.: classe sem magias de círculo), a subtela vira um passo normal.
-// editHint: o texto quando a ficha já existe (edição).
-export type Step = { name: string; hint: string; editHint?: string; parent?: string }
+// editHint: o texto quando a ficha já existe (edição). short: o nome na linha do tempo.
+export type Step = { name: string; short?: string; hint: string; editHint?: string; parent?: string }
 export const STEPS: Step[] = [
   { name: 'Raça', hint: 'De onde o personagem vem: a raça dá atributos, deslocamento e traços.' },
   { name: 'Classe', hint: 'O que ele sabe fazer. Escolha uma — nível e subclasse vêm logo depois.' },
-  { name: 'Nível e subclasse', parent: 'Classe', hint: 'Com que nível ele começa e, se já der, a subclasse. Veja o resumo do nível.', editHint: 'Nível, subclasse e, se tiver, as outras classes.' },
+  { name: 'Nível e subclasse', short: 'Nível', parent: 'Classe', hint: 'Com que nível ele começa e, se já der, a subclasse. Veja o resumo do nível.', editHint: 'Nível, subclasse e, se tiver, as outras classes.' },
+  { name: 'Escolhas', parent: 'Classe', hint: 'O que a classe deixa você decidir: estilo de luta, inimigo favorito, pacto…' },
   { name: 'Atributos', hint: 'Força, destreza e companhia — o bônus da raça já entra na conta.', editHint: 'Valores base e os ajustes que vieram depois (subir de nível, itens).' },
-  { name: 'Antecedente', hint: 'Quem ele era antes da aventura: perícias, ferramentas e um pouco de ouro.' },
+  { name: 'Antecedente', hint: 'Quem ele era antes da aventura, o que isso dá e a tendência dele.' },
   { name: 'Perícias', hint: 'Perícias, idiomas e ferramentas que você escolhe.' },
   { name: 'Magias', hint: 'Magias de círculo da classe, dentro do limite do nível. Toque no ⓘ para ler.' },
   { name: 'Truques', parent: 'Magias', hint: 'Truques: magias simples que ele usa à vontade, sem gastar espaço.' },
-  { name: 'Escolhas', hint: 'O que os recursos da classe deixam você decidir: estilo de luta, especialização, inimigo favorito…' },
   { name: 'Equipamento', hint: 'O que vai na mochila. Toque num item para ver o que ele faz.', editHint: 'O inventário e as moedas como estão hoje.' },
   { name: 'Detalhes', hint: 'Nome, retrato e história.', editHint: 'Nome, retrato, textos e os números mudados à mão.' },
   { name: 'Revisão', hint: 'Confira tudo antes de criar.', editHint: 'Confira tudo antes de salvar.' },
 ]
 export const STEP = Object.fromEntries(STEPS.map((x, i) => [x.name, i])) as Record<string, number>
 
+const castingSteps = (c: Computed) => {
+  const sc = c.spellcasting[0]
+  return { Magias: !!sc?.mode && sc.maxLevel > 0, Truques: !!sc?.mode && sc.cantripsKnown > 0 }
+}
+
+// Cada escolha aparece num passo só (ADR 0045): junto da classe, menos as que dependem de
+// algo que vem depois (aumento → atributos; especialização e idioma → perícias; magia e
+// invocação → magias). Quem não conjura escolhe a magia do recurso em "Escolhas" mesmo.
+export function choiceStep(ch: FeatureChoice, c: Computed): string {
+  if (!ch.class) return 'Raça'
+  if (['expertise', 'skill', 'proficiency', 'language'].includes(ch.type)) return 'Perícias'
+  if (ch.type === 'spell' || ch.type === 'invocation') {
+    const has = castingSteps(c)
+    const cantrip = ch.type === 'invocation' || ch.spells?.max === 0
+    if (cantrip && has.Truques) return 'Truques'
+    if (has.Magias) return 'Magias'
+    if (has.Truques) return 'Truques'
+    return 'Escolhas'
+  }
+  return ch.type === 'ability' || ch.kind === 'feats' ? 'Atributos' : 'Escolhas'
+}
+export const choicesAt = (step: string, c?: Computed) => c?.choices.filter((ch) => choiceStep(ch, c) === step) ?? []
+
+// Onde está a primeira escolha que falta ("Escolher" na ficha abre o editor ali).
+export function pendingStep(c: Computed): number {
+  const open = new Set(c.choices.filter((ch) => !ch.done && !ch.optional).map((ch) => choiceStep(ch, c)))
+  const i = STEPS.findIndex((x) => open.has(x.name))
+  return i < 0 ? STEP['Escolhas'] : i
+}
+
 // Magias e Truques só existem se a classe tem o que escolher NESTE nível.
 // Sem cálculo ainda (primeira resposta do servidor), mostra: some depois, se for o caso.
 export function visibleSteps(c?: Computed): boolean[] {
-  const sc = c?.spellcasting[0]
   return STEPS.map((x) => {
     if (!c) return true
-    if (x.name === 'Magias') return !!sc?.mode && sc.maxLevel > 0
-    if (x.name === 'Escolhas') return c.choices.some((ch) => ch.class)
-    if (x.name === 'Truques') return !!sc?.mode && sc.cantripsKnown > 0
+    if (x.name === 'Magias' || x.name === 'Truques') return castingSteps(c)[x.name]
+    if (x.name === 'Escolhas') return choicesAt('Escolhas', c).length > 0
     return true
   })
 }
@@ -68,21 +96,22 @@ export function stepStatus(s: Sheet, pendingEquip: number, c?: Computed, subLeve
   const cl = s.classes[0]
   const spells = spellCounts(c)
   const done: Record<string, boolean> = {
-    'Raça': !!s.race && !c?.choices.some((ch) => !ch.class && !ch.done),
+    'Raça': !!s.race,
     'Classe': !!cl?.class,
     // subtela: completa quando a subclasse foi escolhida ou ainda não é hora dela
     'Nível e subclasse': !!cl?.class && subLevel !== undefined && (cl.level < subLevel || !!cl.subclass),
     'Atributos': abilitiesDone,
     'Antecedente': !!s.background,
     'Perícias': s.skills.length > 0,
-    'Escolhas': !!c && c.choices.every((ch) => !ch.class || ch.done || ch.optional),
+    'Escolhas': !!c,
     'Equipamento': !!cl?.class && pendingEquip === 0,
     'Magias': spells.leveledDone,
     'Truques': spells.cantripsDone,
     'Detalhes': !!s.name.trim(),
     'Revisão': false,
   }
-  return STEPS.map((x) => done[x.name])
+  // e nada pendente entre as escolhas que moram no passo
+  return STEPS.map((x) => done[x.name] && choicesAt(x.name, c).every((ch) => ch.done || ch.optional))
 }
 
 // Magias: ✓ quando truques / magias chegaram ao limite da classe (ou ela não conjura).

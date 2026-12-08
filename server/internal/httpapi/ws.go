@@ -29,7 +29,8 @@ import (
 //	  hello    {you}            ao conectar: quem você é
 //	  table    {map, tokens, scene}  ESTADO COMPLETO da mesa (ao conectar e a cada mudança);
 //	                            scene = cenário do Mundo (só a imagem; map fica null)
-//	                            tokens ocultos só vão para o mestre
+//	                            tokens ocultos só vão para as telas de trabalho do mestre;
+//	                            mesa congelada (ADR 0048): os outros recebem a foto guardada
 //	  view     {mapId, view}    só a câmera (leve; o mestre arrastando o mapa)
 //	  drag     {tokenId, to}    "fantasma" de um token sendo arrastado (to null = soltou/cancelou)
 //	  presence {online: [...]}  quem está conectado
@@ -58,8 +59,10 @@ type cell struct {
 type tableState struct {
 	Map    *mapOut    `json:"map"`
 	Tokens []tokenOut `json:"tokens"`
-	Scene  *sceneOut  `json:"scene"` // cenário (ADR 0030): só a imagem de um lugar do Mundo
+	Scene  *sceneOut  `json:"scene"`            // cenário (ADR 0030): só a imagem de um lugar do Mundo
+	Frozen bool       `json:"frozen,omitempty"` // só o mestre recebe: os jogadores estão na foto
 	fog    *fog.Set   // névoa do mapa (nil = desligada); não vai no JSON
+	photo  *frozenState
 }
 
 // forViewer tira o que este cliente não pode ver. Para quem não é mestre:
@@ -76,7 +79,7 @@ func (t tableState) forViewer(master bool) tableState {
 			vis = append(vis, tk)
 		}
 	}
-	t.Tokens = vis
+	t.Tokens, t.Frozen = vis, false
 	if t.Map != nil && t.Map.TurnTokenID.Valid {
 		turn := t.Map.TurnTokenID.String()
 		if !slices.ContainsFunc(vis, func(tk tokenOut) bool { return tk.ID == turn }) {
@@ -106,7 +109,22 @@ type sceneOut struct {
 }
 
 func tableMsg(t tableState) map[string]any {
-	return map[string]any{"type": "table", "map": t.Map, "tokens": t.Tokens, "scene": t.Scene}
+	return map[string]any{"type": "table", "map": t.Map, "tokens": t.Tokens, "scene": t.Scene, "frozen": t.Frozen}
+}
+
+// tableFor: o JSON da mesa para quem vê tudo, ou para os jogadores e a TV (a foto, se congelada).
+func tableFor(t tableState, all bool) any {
+	if !all && t.photo != nil {
+		return t.photo
+	}
+	return t.forViewer(all)
+}
+
+func tableMsgFor(t tableState, all bool) map[string]any {
+	if !all && t.photo != nil {
+		return map[string]any{"type": "table", "map": t.photo.Map, "tokens": t.photo.Tokens, "scene": t.photo.Scene}
+	}
+	return tableMsg(t.forViewer(all))
 }
 
 // liveTable é o estado "quente" em memória: o que está em cada mesa (uma por
@@ -115,6 +133,7 @@ type liveTable struct {
 	mu     sync.Mutex
 	tables map[string]tableNow        // campanha → a mesa dela
 	views  map[string]json.RawMessage // mapId → câmera ainda não gravada
+	frozen map[string]bool            // campanha → mesa congelada (espelho do banco, para view e drag)
 }
 
 type tableNow struct {
@@ -126,6 +145,12 @@ type tableNow struct {
 // inCampaign é o filtro "só quem está nesta campanha".
 func inCampaign(id string) func(*realtime.Client) bool {
 	return func(c *realtime.Client) bool { return c.Room == id }
+}
+
+// seesView: quem acompanha a câmera ao vivo. Com a mesa congelada, só as telas do mestre.
+func (s *Server) seesView(room string) func(*realtime.Client) bool {
+	frozen := s.live.isFrozen(room)
+	return func(c *realtime.Client) bool { return c.Room == room && (!frozen || clientSeesAll(c)) }
 }
 
 const viewSaveDelay = time.Second
@@ -157,7 +182,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 				log.Printf("ws: snapshot: %v", err)
 				return
 			}
-			c.Send(tableMsg(t.forViewer(info.Master)))
+			c.Send(tableMsgFor(t, seesAll(info.Master, screen)))
 		},
 		s.onWSMessage,
 	)
@@ -176,6 +201,7 @@ func (s *Server) onWSMessage(c *realtime.Client, data []byte) {
 		s.live.mu.Lock()
 		now := s.live.tables[c.Room]
 		meta, known := now.tokens[in.TokenID]
+		frozen := s.live.frozen[c.Room]
 		// Para os jogadores: o fantasma só aparece onde eles podem ver. Arrastou
 		// para dentro da névoa → mandamos "to: null" e o fantasma some ali.
 		playerTo := in.To
@@ -187,9 +213,9 @@ func (s *Server) onWSMessage(c *realtime.Client, data []byte) {
 			return // token que não está no mapa da mesa
 		}
 		msg := func(to *cell) map[string]any { return map[string]any{"type": "drag", "tokenId": in.TokenID, "to": to} }
-		s.hub.Broadcast(msg(in.To), func(o *realtime.Client) bool { return o != c && o.Room == c.Room && o.Master })
-		if !meta.hidden {
-			s.hub.Broadcast(msg(playerTo), func(o *realtime.Client) bool { return o.Room == c.Room && !o.Master })
+		s.hub.Broadcast(msg(in.To), func(o *realtime.Client) bool { return o != c && o.Room == c.Room && clientSeesAll(o) })
+		if !meta.hidden && !frozen {
+			s.hub.Broadcast(msg(playerTo), func(o *realtime.Client) bool { return o.Room == c.Room && !clientSeesAll(o) })
 		}
 
 	case "view":
@@ -206,8 +232,9 @@ func (s *Server) onWSMessage(c *realtime.Client, data []byte) {
 		s.live.views[in.MapID] = v
 		s.live.mu.Unlock()
 
+		sees := s.seesView(c.Room)
 		s.hub.Broadcast(map[string]any{"type": "view", "mapId": in.MapID, "view": v},
-			func(o *realtime.Client) bool { return o != c && o.Room == c.Room })
+			func(o *realtime.Client) bool { return o != c && sees(o) })
 		mapID := in.MapID
 		s.saveViews.Do(mapID, func() { s.flushView(mapID) })
 	}
@@ -280,11 +307,26 @@ func (s *Server) tableSnapshot(ctx context.Context, campaign pgtype.UUID) (table
 	}
 	s.live.mu.Unlock()
 	out := toMapOut(m)
-	return tableState{Map: &out, Tokens: tokens, fog: f}, nil
+	t := tableState{Map: &out, Tokens: tokens, fog: f}
+	// Por último, de propósito: se aqui ainda não congelou, o que foi lido acima é de antes.
+	raw, err := s.queries.GetFrozenTable(ctx, campaign)
+	if err != nil {
+		return tableState{}, err
+	}
+	if err := json.Unmarshal(raw, &t.photo); err != nil {
+		return tableState{}, err
+	}
+	t.Frozen = t.photo != nil
+	s.live.mu.Lock()
+	if _, known := s.live.frozen[room]; !known { // depois de reiniciar; daí em diante quem muda é o PUT
+		s.live.frozen[room] = t.Frozen
+	}
+	s.live.mu.Unlock()
+	return t, nil
 }
 
 // publishTable manda o estado completo para a campanha — o mestre recebe tudo,
-// os outros sem os tokens ocultos. Chamado pelos handlers REST DEPOIS de
+// os outros (e a TV) sem os tokens ocultos, ou a foto se a mesa está congelada. Chamado pelos handlers REST DEPOIS de
 // gravar: assim ninguém recebe algo que não foi salvo.
 func (s *Server) publishTable(ctx context.Context, campaign pgtype.UUID) {
 	if !campaign.Valid {
@@ -296,8 +338,8 @@ func (s *Server) publishTable(ctx context.Context, campaign pgtype.UUID) {
 		return
 	}
 	room := campaign.String()
-	s.hub.Broadcast(tableMsg(t), func(c *realtime.Client) bool { return c.Room == room && c.Master })
-	s.hub.Broadcast(tableMsg(t.forViewer(false)), func(c *realtime.Client) bool { return c.Room == room && !c.Master })
+	s.hub.Broadcast(tableMsgFor(t, true), func(c *realtime.Client) bool { return c.Room == room && clientSeesAll(c) })
+	s.hub.Broadcast(tableMsgFor(t, false), func(c *realtime.Client) bool { return c.Room == room && !clientSeesAll(c) })
 }
 
 // publishIfActive: mudou algo num mapa; só avisa se ele estiver na mesa.

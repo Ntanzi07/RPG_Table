@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -32,13 +33,14 @@ type userResponse struct {
 	Email    string      `json:"email"` // vazio = sem e-mail; só a própria pessoa e o admin recebem
 	Google   bool        `json:"google"`
 	// false = conta criada pelo Google, ainda sem senha
-	HasPassword bool   `json:"hasPassword"`
-	Photo       string `json:"photo"` // vazio = sem foto
+	HasPassword bool            `json:"hasPassword"`
+	Photo       string          `json:"photo"` // vazio = sem foto
+	PhotoCrop   json.RawMessage `json:"photoCrop"`
 }
 
 func (s *Server) userView(ctx context.Context, id pgtype.UUID) (userResponse, error) {
 	u, err := s.queries.GetUser(ctx, id)
-	return userResponse{u.ID, u.Username, u.IsAdmin, u.Email.String, u.Google, u.HasPassword, uploads.URL(u.Photo)}, err
+	return userResponse{u.ID, u.Username, u.IsAdmin, u.Email.String, u.Google, u.HasPassword, uploads.URL(u.Photo), u.PhotoCrop}, err
 }
 
 func (s *Server) writeUser(w http.ResponseWriter, r *http.Request, status int, id pgtype.UUID) {

@@ -5,19 +5,19 @@ import { useCampaignId } from '../lib/campaign'
 import type { Cell, MapData, MapView, TableScene, TableState, Token } from './types'
 
 // Mesa em tempo real (ADR 0019). Uma conexão WebSocket por tela que precisa
-// dela (a /mesa e o controle do mapa do mestre).
+// dela (a /mesa, a sessão do mestre e a ficha).
 //
 // O socket NÃO tem estado próprio da mesa: ele só escreve no cache do
-// TanStack Query (chave ['table']). Quem desenha continua lendo useTable().
+// TanStack Query (chave ['table', 'mesa'] na /mesa, que vê como jogador; ['table', 'full'] nas outras). Quem desenha continua lendo useTable().
 // Assim o primeiro carregamento (REST) e as atualizações (WS) caem no mesmo lugar.
 
-export type Screen = 'mesa' | 'controle' | 'jogo' | 'ficha'
+export type Screen = 'mesa' | 'jogo' | 'ficha'
 export type OnlineUser = { userId: string; username: string; master: boolean; screen: string }
 export type SocketStatus = 'connecting' | 'online' | 'offline'
 
 type ServerMsg =
   | { type: 'hello'; you: OnlineUser }
-  | { type: 'table'; map: MapData | null; tokens: Token[]; scene?: TableScene | null }
+  | { type: 'table'; map: MapData | null; tokens: Token[]; scene?: TableScene | null; frozen?: boolean }
   | { type: 'view'; mapId: string; view: MapView }
   | { type: 'drag'; tokenId: string; to: Cell | null }
   | { type: 'presence'; online: OnlineUser[] }
@@ -43,6 +43,7 @@ export function useTableSocket(screen: Screen) {
     let attempt = 0
     let timer: number | undefined
     let stopped = false
+    const tableKey = ['table', screen === 'mesa' ? 'mesa' : 'full']
 
     function connect() {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws'
@@ -58,13 +59,13 @@ export function useTableSocket(screen: Screen) {
         const msg = JSON.parse(e.data) as ServerMsg
         switch (msg.type) {
           case 'table':
-            qc.setQueryData<TableState>(['table'], { map: msg.map, tokens: msg.tokens, scene: msg.scene ?? null })
+            qc.setQueryData<TableState>(tableKey, { map: msg.map, tokens: msg.tokens, scene: msg.scene ?? null, frozen: !!msg.frozen })
             setGhosts({}) // estado novo e definitivo: some qualquer fantasma
             qc.invalidateQueries({ queryKey: ['maps'] }) // selo "na mesa" da lista do mestre
             qc.invalidateQueries({ queryKey: ['scenes'] })
             break
           case 'view':
-            qc.setQueryData<TableCache>(['table'], (old) =>
+            qc.setQueryData<TableCache>(tableKey, (old) =>
               old?.map?.id === msg.mapId ? { ...old, map: { ...old.map, view: msg.view } } : old)
             break
           case 'drag':

@@ -130,6 +130,17 @@ func (q *Queries) GetActiveScene(ctx context.Context, id pgtype.UUID) (GetActive
 	return i, err
 }
 
+const getFrozenTable = `-- name: GetFrozenTable :one
+SELECT coalesce(frozen_table, 'null')::jsonb AS frozen_table FROM campaigns WHERE id = $1
+`
+
+func (q *Queries) GetFrozenTable(ctx context.Context, id pgtype.UUID) (json.RawMessage, error) {
+	row := q.db.QueryRow(ctx, getFrozenTable, id)
+	var frozen_table json.RawMessage
+	err := row.Scan(&frozen_table)
+	return frozen_table, err
+}
+
 const getMap = `-- name: GetMap :one
 SELECT id, name, image, width, height, grid_size, grid_offset_x, grid_offset_y, show_grid, feet_per_cell, diagonal, view, state, created_at, updated_at, fog_enabled, fog, campaign_id, kind, combat_round, turn_token_id FROM maps WHERE id = $1
 `
@@ -198,6 +209,17 @@ func (q *Queries) GetMapForUpdate(ctx context.Context, id pgtype.UUID) (Map, err
 	return i, err
 }
 
+const getSessionNotes = `-- name: GetSessionNotes :one
+SELECT session_notes FROM campaigns WHERE id = $1
+`
+
+func (q *Queries) GetSessionNotes(ctx context.Context, id pgtype.UUID) (string, error) {
+	row := q.db.QueryRow(ctx, getSessionNotes, id)
+	var session_notes string
+	err := row.Scan(&session_notes)
+	return session_notes, err
+}
+
 const listMaps = `-- name: ListMaps :many
 
 SELECT m.id, m.name, m.image, m.width, m.height, m.updated_at, m.kind,
@@ -252,7 +274,7 @@ func (q *Queries) ListMaps(ctx context.Context, campaignID pgtype.UUID) ([]ListM
 
 const listScenes = `-- name: ListScenes :many
 SELECT w.id, w.slug, w.title, w.image::text AS image, w.revealed,
-       w.image_x, w.image_y, w.image_zoom,
+       w.image_crop,
        (c.active_scene_id IS NOT DISTINCT FROM w.id)::boolean AS active
 FROM world_entries w JOIN campaigns c ON c.id = w.campaign_id
 WHERE w.campaign_id = $1 AND w.kind = 'place'
@@ -261,15 +283,13 @@ ORDER BY lower(w.title)
 `
 
 type ListScenesRow struct {
-	ID        pgtype.UUID `json:"id"`
-	Slug      string      `json:"slug"`
-	Title     string      `json:"title"`
-	Image     string      `json:"image"`
-	Revealed  bool        `json:"revealed"`
-	ImageX    int32       `json:"imageX"`
-	ImageY    int32       `json:"imageY"`
-	ImageZoom int32       `json:"imageZoom"`
-	Active    bool        `json:"active"`
+	ID        pgtype.UUID     `json:"id"`
+	Slug      string          `json:"slug"`
+	Title     string          `json:"title"`
+	Image     string          `json:"image"`
+	Revealed  bool            `json:"revealed"`
+	ImageCrop json.RawMessage `json:"imageCrop"`
+	Active    bool            `json:"active"`
 }
 
 // Cenários = lugares da campanha com imagem (o banner da entrada).
@@ -288,9 +308,7 @@ func (q *Queries) ListScenes(ctx context.Context, campaignID pgtype.UUID) ([]Lis
 			&i.Title,
 			&i.Image,
 			&i.Revealed,
-			&i.ImageX,
-			&i.ImageY,
-			&i.ImageZoom,
+			&i.ImageCrop,
 			&i.Active,
 		); err != nil {
 			return nil, err
@@ -303,8 +321,54 @@ func (q *Queries) ListScenes(ctx context.Context, campaignID pgtype.UUID) ([]Lis
 	return items, nil
 }
 
+const listStagePlaces = `-- name: ListStagePlaces :many
+SELECT slug, title, summary, master_notes FROM world_entries
+WHERE campaign_id = $1
+  AND (map_id = $2::uuid OR id = $3::uuid)
+ORDER BY lower(title)
+`
+
+type ListStagePlacesParams struct {
+	CampaignID pgtype.UUID `json:"campaignId"`
+	MapID      pgtype.UUID `json:"mapId"`
+	SceneID    pgtype.UUID `json:"sceneId"`
+}
+
+type ListStagePlacesRow struct {
+	Slug        string `json:"slug"`
+	Title       string `json:"title"`
+	Summary     string `json:"summary"`
+	MasterNotes string `json:"masterNotes"`
+}
+
+// Entradas do Mundo do que está no palco do mestre, com as notas secretas.
+func (q *Queries) ListStagePlaces(ctx context.Context, arg ListStagePlacesParams) ([]ListStagePlacesRow, error) {
+	rows, err := q.db.Query(ctx, listStagePlaces, arg.CampaignID, arg.MapID, arg.SceneID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListStagePlacesRow{}
+	for rows.Next() {
+		var i ListStagePlacesRow
+		if err := rows.Scan(
+			&i.Slug,
+			&i.Title,
+			&i.Summary,
+			&i.MasterNotes,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const setActiveMap = `-- name: SetActiveMap :execrows
-UPDATE campaigns c SET active_map_id = $1::uuid, active_scene_id = NULL
+UPDATE campaigns c SET active_map_id = $1::uuid, active_scene_id = NULL, frozen_table = NULL
 WHERE c.id = $2 AND ($1::uuid IS NULL
       OR EXISTS (SELECT 1 FROM maps m WHERE m.id = $1::uuid AND m.campaign_id = c.id))
 `
@@ -315,6 +379,7 @@ type SetActiveMapParams struct {
 }
 
 // Mapa e cenário dividem a mesa: pôr um mapa (ou limpar, com NULL) tira o cenário.
+// Trocar o que a mesa mostra também descongela (ADR 0048).
 // O mapa tem de ser da própria campanha (0 linhas = não é).
 func (q *Queries) SetActiveMap(ctx context.Context, arg SetActiveMapParams) (int64, error) {
 	result, err := q.db.Exec(ctx, setActiveMap, arg.MapID, arg.ID)
@@ -325,7 +390,7 @@ func (q *Queries) SetActiveMap(ctx context.Context, arg SetActiveMapParams) (int
 }
 
 const setActiveScene = `-- name: SetActiveScene :execrows
-UPDATE campaigns c SET active_scene_id = $1::uuid, active_map_id = NULL
+UPDATE campaigns c SET active_scene_id = $1::uuid, active_map_id = NULL, frozen_table = NULL
 WHERE c.id = $2
   AND EXISTS (SELECT 1 FROM world_entries w WHERE w.id = $1::uuid AND w.campaign_id = c.id)
 `
@@ -343,6 +408,20 @@ func (q *Queries) SetActiveScene(ctx context.Context, arg SetActiveSceneParams) 
 	return result.RowsAffected(), nil
 }
 
+const setFrozenTable = `-- name: SetFrozenTable :exec
+UPDATE campaigns SET frozen_table = $2 WHERE id = $1
+`
+
+type SetFrozenTableParams struct {
+	ID          pgtype.UUID     `json:"id"`
+	FrozenTable json.RawMessage `json:"frozenTable"`
+}
+
+func (q *Queries) SetFrozenTable(ctx context.Context, arg SetFrozenTableParams) error {
+	_, err := q.db.Exec(ctx, setFrozenTable, arg.ID, arg.FrozenTable)
+	return err
+}
+
 const setMapTurn = `-- name: SetMapTurn :exec
 UPDATE maps SET combat_round = $2, turn_token_id = $3, updated_at = now() WHERE id = $1
 `
@@ -356,6 +435,20 @@ type SetMapTurnParams struct {
 // Combate (ADR 0044): rodada 0 = sem combate.
 func (q *Queries) SetMapTurn(ctx context.Context, arg SetMapTurnParams) error {
 	_, err := q.db.Exec(ctx, setMapTurn, arg.ID, arg.CombatRound, arg.TurnTokenID)
+	return err
+}
+
+const setSessionNotes = `-- name: SetSessionNotes :exec
+UPDATE campaigns SET session_notes = $2 WHERE id = $1
+`
+
+type SetSessionNotesParams struct {
+	ID           pgtype.UUID `json:"id"`
+	SessionNotes string      `json:"sessionNotes"`
+}
+
+func (q *Queries) SetSessionNotes(ctx context.Context, arg SetSessionNotesParams) error {
+	_, err := q.db.Exec(ctx, setSessionNotes, arg.ID, arg.SessionNotes)
 	return err
 }
 

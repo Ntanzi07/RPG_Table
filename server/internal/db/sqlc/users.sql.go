@@ -7,6 +7,7 @@ package sqlc
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -69,18 +70,19 @@ func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) (string, error
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo
+SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo, photo_crop
 FROM users WHERE id = $1
 `
 
 type GetUserRow struct {
-	ID          pgtype.UUID `json:"id"`
-	Username    string      `json:"username"`
-	IsAdmin     bool        `json:"isAdmin"`
-	Email       pgtype.Text `json:"email"`
-	Google      bool        `json:"google"`
-	HasPassword bool        `json:"hasPassword"`
-	Photo       string      `json:"photo"`
+	ID          pgtype.UUID     `json:"id"`
+	Username    string          `json:"username"`
+	IsAdmin     bool            `json:"isAdmin"`
+	Email       pgtype.Text     `json:"email"`
+	Google      bool            `json:"google"`
+	HasPassword bool            `json:"hasPassword"`
+	Photo       string          `json:"photo"`
+	PhotoCrop   json.RawMessage `json:"photoCrop"`
 }
 
 // O que a própria pessoa vê da conta. Sem senha = entra só pelo Google (ADR 0035).
@@ -95,6 +97,7 @@ func (q *Queries) GetUser(ctx context.Context, id pgtype.UUID) (GetUserRow, erro
 		&i.Google,
 		&i.HasPassword,
 		&i.Photo,
+		&i.PhotoCrop,
 	)
 	return i, err
 }
@@ -182,19 +185,20 @@ func (q *Queries) LinkGoogle(ctx context.Context, arg LinkGoogleParams) (int64, 
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo
+SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo, photo_crop
 FROM users
 ORDER BY is_admin DESC, lower(username)
 `
 
 type ListUsersRow struct {
-	ID          pgtype.UUID `json:"id"`
-	Username    string      `json:"username"`
-	IsAdmin     bool        `json:"isAdmin"`
-	Email       pgtype.Text `json:"email"`
-	Google      bool        `json:"google"`
-	HasPassword bool        `json:"hasPassword"`
-	Photo       string      `json:"photo"`
+	ID          pgtype.UUID     `json:"id"`
+	Username    string          `json:"username"`
+	IsAdmin     bool            `json:"isAdmin"`
+	Email       pgtype.Text     `json:"email"`
+	Google      bool            `json:"google"`
+	HasPassword bool            `json:"hasPassword"`
+	Photo       string          `json:"photo"`
+	PhotoCrop   json.RawMessage `json:"photoCrop"`
 }
 
 func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
@@ -214,6 +218,7 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 			&i.Google,
 			&i.HasPassword,
 			&i.Photo,
+			&i.PhotoCrop,
 		); err != nil {
 			return nil, err
 		}
@@ -226,21 +231,36 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 }
 
 const setUserPhoto = `-- name: SetUserPhoto :one
-UPDATE users u SET photo = $2 FROM (SELECT o.id, o.photo FROM users o WHERE o.id = $1 FOR UPDATE) old
+UPDATE users u SET photo = $2, photo_crop = $3 FROM (SELECT o.id, o.photo FROM users o WHERE o.id = $1 FOR UPDATE) old
 WHERE u.id = old.id RETURNING old.photo
 `
 
 type SetUserPhotoParams struct {
-	ID    pgtype.UUID `json:"id"`
-	Photo string      `json:"photo"`
+	ID        pgtype.UUID     `json:"id"`
+	Photo     string          `json:"photo"`
+	PhotoCrop json.RawMessage `json:"photoCrop"`
 }
 
 // Devolve a foto anterior, para apagar o arquivo.
 func (q *Queries) SetUserPhoto(ctx context.Context, arg SetUserPhotoParams) (string, error) {
-	row := q.db.QueryRow(ctx, setUserPhoto, arg.ID, arg.Photo)
+	row := q.db.QueryRow(ctx, setUserPhoto, arg.ID, arg.Photo, arg.PhotoCrop)
 	var photo string
 	err := row.Scan(&photo)
 	return photo, err
+}
+
+const setUserPhotoCrop = `-- name: SetUserPhotoCrop :exec
+UPDATE users SET photo_crop = $2 WHERE id = $1
+`
+
+type SetUserPhotoCropParams struct {
+	ID        pgtype.UUID     `json:"id"`
+	PhotoCrop json.RawMessage `json:"photoCrop"`
+}
+
+func (q *Queries) SetUserPhotoCrop(ctx context.Context, arg SetUserPhotoCropParams) error {
+	_, err := q.db.Exec(ctx, setUserPhotoCrop, arg.ID, arg.PhotoCrop)
+	return err
 }
 
 const unlinkGoogle = `-- name: UnlinkGoogle :execrows

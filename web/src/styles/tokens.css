@@ -1,7 +1,11 @@
 /* Tokens do DESIGN.md (ai/DESIGN.md). Só variáveis aqui — nenhuma regra.
    Regra da casa (ADR 0025): fora deste arquivo, cor sempre por var(--…). */
 
-:root {
+/* ---------- Cores por tema (ADR 0046) ----------
+   O tema é um atributo no <html> (lib/settings.ts). Nos temas claros, o que tem texto sobre
+   imagem, a entrada e a tela da mesa continuam escuros: estão na lista deste bloco. */
+:root, [data-theme='dark'],
+:is([data-theme='light'], [data-theme='parchment']) :is(.table-screen, .auth, .login-preview, .hero-tile, .world-banner, .entry-banner, .crop-preview) {
   color-scheme: dark;
 
   /* 1.1 Base (interface) */
@@ -14,18 +18,68 @@
   --text-hi: #ffffff;       /* hover do botão principal */
   --text-muted: #8a8a93;
 
-  /* 1.2 Arte — SÓ em ilustração, retrato, mapa, detalhe decorativo */
-  --art-pink: #f4a6b0;
-  --art-cobalt: #2f3bd6;
-  --art-teal: #1fa88a;
-  --art-red: #e8434b;
-
   /* 1.3 Status — SÓ em componente, sempre com ícone ou texto junto */
   --status-danger: #e5484d;
   --status-heal: #46a758;
   --status-magic: #8e4ec6;
   --status-condition: #ffb224;
   --status-info: #0090ff;
+}
+
+[data-theme='black'] {
+  --bg: #000000;
+  --surface: #0c0c0e;
+  --surface-2: #17171a;
+  --line: #26262b;
+  --line-strong: #3d3d45;
+  --text-muted: #96969f;
+}
+
+[data-theme='midnight'] {
+  --bg: #0c111c;
+  --surface: #141b2a;
+  --surface-2: #1c2537;
+  --line: #27324a;
+  --line-strong: #3b4967;
+  --text: #e8ecf5;
+  --text-muted: #8f9bb5;
+}
+
+/* claros: as cores de status escurecem para dar leitura sobre o fundo */
+[data-theme='light'], [data-theme='parchment'] {
+  color-scheme: light;
+  --text-hi: #000000;
+  --status-danger: #c0272d;
+  --status-heal: #256b36;
+  --status-magic: #7636ad;
+  --status-condition: #855700;
+  --status-info: #005fb3;
+}
+[data-theme='light'] {
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --surface-2: #e9e9ec;
+  --line: #d9d9de;
+  --line-strong: #b0b0ba;
+  --text: #18181b;
+  --text-muted: #5c5c66;
+}
+[data-theme='parchment'] {
+  --bg: #f2e9d6;
+  --surface: #faf4e6;
+  --surface-2: #e9ddc5;
+  --line: #d8c9ab;
+  --line-strong: #b39f79;
+  --text: #2b2116;
+  --text-muted: #65553d;
+}
+
+:root {
+  /* 1.2 Arte — SÓ em ilustração, retrato, mapa, detalhe decorativo */
+  --art-pink: #f4a6b0;
+  --art-cobalt: #2f3bd6;
+  --art-teal: #1fa88a;
+  --art-red: #e8434b;
 
   /* 2. Tipografia */
   --font-sans: 'Space Grotesk', system-ui, sans-serif;

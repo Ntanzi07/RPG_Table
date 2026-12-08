@@ -1,4 +1,4 @@
-import { BookOpen, Castle, Image as ImageIcon, Map as MapIcon, MonitorUp, Settings2, Users } from 'lucide-react'
+import { BookOpen, Castle, Image as ImageIcon, Map as MapIcon, MonitorUp, Settings2, Users, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useMapActions, useMaps, useScenes } from '../../api/hooks'
@@ -7,13 +7,17 @@ import type { ImageFocus } from '../../api/types'
 import { ErrorBox, Loading } from '../../components/common'
 import { FocusImage } from '../../components/FocusImage'
 import { useCampaignId } from '../../lib/campaign'
+import { cropOf } from '../../lib/crop'
 
 // Aba "Mesa": o que a TV mostra, quem está conectado e os atalhos de preparo.
-export function TablePanel({ status, online }: { status: SocketStatus; online: OnlineUser[] }) {
+// stageId: o mapa no palco do mestre; onPrepare abre um mapa lá sem mudar a mesa.
+export function TablePanel({ status, online, stageId, onPrepare }: {
+  status: SocketStatus; online: OnlineUser[]; stageId: string; onPrepare: (mapId: string) => void
+}) {
   const campaignId = useCampaignId() || undefined
   return (
     <>
-      <TablePicker campaignId={campaignId} />
+      <TablePicker campaignId={campaignId} stageId={stageId} onPrepare={onPrepare} />
       <OnlinePanel status={status} online={online} />
       <nav className="panel-section dash-links" aria-label="Atalhos do mestre">
         <h3 className="label">Preparar</h3>
@@ -26,23 +30,26 @@ export function TablePanel({ status, online }: { status: SocketStatus; online: O
   )
 }
 
-// Trocar o que a tela da mesa mostra, com um clique.
+// Trocar o que a tela da mesa mostra.
 //  · Cenários: os LUGARES da campanha que têm imagem (o banner da entrada no Mundo) — a mesa
 //    mostra só a ilustração, para o roleplay. Imagens enviadas como "imagem do lugar" vêm depois.
-//  · Batalha: os mapas de mesa (grid, tokens, névoa), que abrem no palco com as ferramentas.
-function TablePicker({ campaignId }: { campaignId?: string }) {
+//  · Batalha: clicar no mapa abre só no palco do mestre; "Mostrar na mesa" é outro botão.
+function TablePicker({ campaignId, stageId, onPrepare }: { campaignId?: string; stageId: string; onPrepare: (mapId: string) => void }) {
   const maps = useMaps()
   const scenes = useScenes()
   const { setActive, setScene } = useMapActions()
-  const [tab, setTab] = useState<'scene' | 'battle'>('scene')
+  const [tab, setTab] = useState<'scene' | 'battle'>(stageId ? 'battle' : 'scene')
   const busy = setActive.isPending || setScene.isPending
   const battles = (maps.data ?? []).filter((m) => m.kind === 'battle')
   const uploaded = (maps.data ?? []).filter((m) => m.kind === 'scene')
   const thumbs: Thumb[] = tab === 'battle'
-    ? battles.map((m) => ({ id: m.id, name: m.name, imageUrl: m.imageUrl, active: m.active, show: () => setActive.mutate(m.id) }))
+    ? battles.map((m) => ({
+        id: m.id, name: m.name, imageUrl: m.imageUrl, active: m.active, show: () => setActive.mutate(m.id),
+        prepare: () => onPrepare(m.id), onStage: m.id === stageId,
+      }))
     : [
         ...(scenes.data ?? []).map((e) => ({
-          id: e.id, name: e.title, imageUrl: e.imageUrl, focus: e.focus, active: e.active, secret: !e.revealed, show: () => setScene.mutate(e.id),
+          id: e.id, name: e.title, imageUrl: e.imageUrl, focus: cropOf(e.crop, 'card'), active: e.active, secret: !e.revealed, show: () => setScene.mutate(e.id),
         })),
         ...uploaded.map((m) => ({ id: m.id, name: m.name, imageUrl: m.imageUrl, active: m.active, show: () => setActive.mutate(m.id) })),
       ]
@@ -73,17 +80,21 @@ function TablePicker({ campaignId }: { campaignId?: string }) {
   )
 }
 
-type Thumb = { id: string; name: string; imageUrl: string; focus?: ImageFocus; active: boolean; secret?: boolean; show: () => void }
+type Thumb = { id: string; name: string; imageUrl: string; focus?: ImageFocus; active: boolean; secret?: boolean; show: () => void; prepare?: () => void; onStage?: boolean }
 
 function MapThumb({ t, busy }: { t: Thumb; busy: boolean }) {
   return (
     <li className={t.active ? 'active' : ''}>
-      <button type="button" disabled={busy || t.active} onClick={t.show}
-        aria-label={t.active ? `${t.name} (na mesa)` : `Mostrar ${t.name} na mesa`}>
+      <button type="button" className="dash-thumb" disabled={t.prepare ? t.onStage : busy || t.active} onClick={t.prepare ?? t.show}
+        aria-label={t.prepare ? (t.onStage ? `${t.name} (aberto no palco)` : `Abrir ${t.name} no palco`) : t.active ? `${t.name} (na mesa)` : `Mostrar ${t.name} na mesa`}>
         <FocusImage src={t.imageUrl} focus={t.focus} />
         <span className="dash-map-name">{t.name}{t.secret && <small> · secreto</small>}</span>
-        {t.active ? <span className="badge">na mesa</span> : <span className="dash-map-go"><MonitorUp size={14} aria-hidden />mostrar</span>}
+        {t.active ? <span className="badge">na mesa</span> : t.onStage ? <span className="badge">só você vê</span>
+          : t.prepare ? <span className="dash-map-go"><Wrench size={14} aria-hidden />preparar</span> : <span className="dash-map-go"><MonitorUp size={14} aria-hidden />mostrar</span>}
       </button>
+      {t.prepare && !t.active && (
+        <button type="button" className="small-btn" disabled={busy} aria-label={`Mostrar ${t.name} na mesa`} onClick={t.show}><MonitorUp size={14} aria-hidden />Mostrar na mesa</button>
+      )}
     </li>
   )
 }

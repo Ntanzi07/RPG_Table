@@ -26,7 +26,7 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 		in := rowToInput(c)
 		pub := s.publicView(c.CampaignID, c.ID, c.OwnerID, c.OwnerName, c.Name, c.Photo.String,
 			c.Race, c.Subrace, c.Background, in.Classes, true)
-		pub.CampaignID, pub.CampaignName = c.CampaignID, c.CampaignName
+		pub.CampaignID, pub.CampaignName, pub.PhotoCrop = c.CampaignID, c.CampaignName, c.PhotoCrop
 		heroes = append(heroes, characterFull{pub, in, s.rulesFor(c.CampaignID).Compute(in.Sheet), parseSession(c.Session)})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

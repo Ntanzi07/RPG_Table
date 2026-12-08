@@ -23,8 +23,7 @@ import { OldWorldRedirect } from './pages/campaigns/redirects'
 import { SectionPage } from './pages/campaigns/SectionPage'
 import { WorldEditPage, WorldNewPage } from './pages/campaigns/WorldEditPage'
 import { WorldEntryPage } from './pages/campaigns/WorldEntryPage'
-import { MasterPage } from './pages/master/MasterPages'
-import { MapControlPage } from './pages/master/maps/MapControlPage'
+import { MasterPage, OldMapLink } from './pages/master/MasterPages'
 import { MapsPage } from './pages/master/maps/MapsPage'
 import { MesaEditPage, MesaListPage, MesaNewPage } from './pages/master/mesa/MesaPages'
 import { CreditsPage, NotFoundPage } from './pages/OtherPages'
@@ -76,7 +75,7 @@ export const router = createBrowserRouter([
       },
       { path: '/mundo', element: <OldWorldRedirect /> },
       { path: '/mundo/:slug', element: <OldWorldRedirect /> },
-      { path: '/conta', element: <AccountPage /> },
+      { path: '/conta/:secao?', element: <AccountPage /> },
       { path: '/convidar', element: <InvitePage /> },
       { path: '/creditos', element: <CreditsPage /> },
       { path: '/mestre', element: <RequireMaster><MasterPage /></RequireMaster> },
@@ -86,7 +85,7 @@ export const router = createBrowserRouter([
       { path: '/mestre/jogo', element: <Navigate to="/mestre" replace /> }, // a tela de jogo virou o painel da sessão
       { path: '/mestre/campanhas', element: <Navigate to="/campanhas" replace /> },
       { path: '/mestre/mapas', element: <RequireMaster><MapsPage /></RequireMaster> },
-      { path: '/mestre/mapas/:id', element: <RequireMaster><MapControlPage /></RequireMaster> },
+      { path: '/mestre/mapas/:id', element: <RequireMaster><OldMapLink /></RequireMaster> },
       { path: '/admin', element: <RequireRole role="admin"><AdminPage /></RequireRole> },
       { path: '*', element: <NotFoundPage /> },
     ],

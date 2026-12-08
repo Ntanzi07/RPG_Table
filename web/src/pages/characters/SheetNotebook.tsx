@@ -3,6 +3,7 @@
 // pode estar mudando esses ao mesmo tempo pelo painel.
 //  · Inventário e moedas: salvam no clique (é coisa de durante o jogo: gastar poção, pagar a taverna).
 //  · Textos: editar → Salvar/Cancelar (texto longo não deve salvar letra a letra).
+import { alignmentName } from '../../lib/originInfo'
 import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { usePatchCharacter } from '../../api/hooks'
@@ -19,7 +20,7 @@ export function InventoryTab({ c }: { c: CharacterFull }) {
   )
 }
 
-// História: leitura; "Editar" abre nome, alinhamento e os textos de uma vez.
+// História: leitura; "Editar" abre nome, tendência e os textos de uma vez.
 export function StoryTab({ c }: { c: CharacterFull }) {
   const [editing, setEditing] = useState(false)
   const s = c.sheet
@@ -30,7 +31,7 @@ export function StoryTab({ c }: { c: CharacterFull }) {
         <span className="muted">História e aparência todos veem; personalidade é só sua e do mestre.</span>
         <button type="button" className="small-btn" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden />Editar</button>
       </div>
-      {s.alignment && <><h3 className="label">Alinhamento</h3><p>{s.alignment}</p></>}
+      {s.alignment && <><h3 className="label">Tendência</h3><p>{alignmentName(s.alignment)}</p></>}
       <h3 className="label">História</h3><p className="pre">{s.story || '—'}</p>
       <h3 className="label">Aparência</h3><p className="pre">{s.appearance || '—'}</p>
       <h3 className="label">Personalidade</h3><p className="pre">{s.personality || '—'}</p>
@@ -41,9 +42,9 @@ export function StoryTab({ c }: { c: CharacterFull }) {
 function StoryForm({ c, onDone }: { c: CharacterFull; onDone: () => void }) {
   const patch = usePatchCharacter(c.id)
   const s = c.sheet
-  const [d, setD] = useState({ name: c.name, alignment: s.alignment, story: s.story, appearance: s.appearance, personality: s.personality })
+  const [d, setD] = useState({ name: c.name, alignment: alignmentName(s.alignment), story: s.story, appearance: s.appearance, personality: s.personality })
   const set = (k: keyof typeof d) => (e: { target: { value: string } }) => setD({ ...d, [k]: e.target.value })
-  const dirty = d.name !== c.name || d.alignment !== s.alignment || d.story !== s.story || d.appearance !== s.appearance || d.personality !== s.personality
+  const dirty = d.name !== c.name || d.alignment !== alignmentName(s.alignment) || d.story !== s.story || d.appearance !== s.appearance || d.personality !== s.personality
   async function save(e: React.FormEvent) {
     e.preventDefault()
     try {
@@ -55,7 +56,7 @@ function StoryForm({ c, onDone }: { c: CharacterFull; onDone: () => void }) {
     <form className="sheet-section sheet-edit" onSubmit={save}>
       <div className="row">
         <Field label="Nome"><input value={d.name} maxLength={60} required onChange={set('name')} /></Field>
-        <Field label="Alinhamento"><input value={d.alignment} maxLength={40} placeholder="ex.: Caótico e bom" onChange={set('alignment')} /></Field>
+        <Field label="Tendência"><input value={d.alignment} maxLength={40} placeholder="ex.: Caótico e bom" onChange={set('alignment')} /></Field>
       </div>
       <Field label="História" hint="todos veem"><textarea rows={8} value={d.story} onChange={set('story')} /></Field>
       <Field label="Aparência" hint="todos veem"><textarea rows={4} value={d.appearance} onChange={set('appearance')} /></Field>

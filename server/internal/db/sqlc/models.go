@@ -28,6 +28,8 @@ type Campaign struct {
 	ActiveMapID   pgtype.UUID        `json:"activeMapId"`
 	ActiveSceneID pgtype.UUID        `json:"activeSceneId"`
 	Packages      []string           `json:"packages"`
+	FrozenTable   json.RawMessage    `json:"frozenTable"`
+	SessionNotes  string             `json:"sessionNotes"`
 }
 
 type CampaignMember struct {
@@ -67,6 +69,7 @@ type Character struct {
 	Choices       json.RawMessage    `json:"choices"`
 	Session       json.RawMessage    `json:"session"`
 	CampaignID    pgtype.UUID        `json:"campaignId"`
+	PhotoCrop     json.RawMessage    `json:"photoCrop"`
 }
 
 type CompendiumEntry struct {
@@ -160,6 +163,7 @@ type User struct {
 	Email        pgtype.Text        `json:"email"`
 	GoogleSub    pgtype.Text        `json:"googleSub"`
 	Photo        string             `json:"photo"`
+	PhotoCrop    json.RawMessage    `json:"photoCrop"`
 }
 
 type WorldEntry struct {
@@ -182,7 +186,6 @@ type WorldEntry struct {
 	CampaignID    pgtype.UUID        `json:"campaignId"`
 	Position      int32              `json:"position"`
 	Period        string             `json:"period"`
-	ImageX        int32              `json:"imageX"`
-	ImageY        int32              `json:"imageY"`
-	ImageZoom     int32              `json:"imageZoom"`
+	ImageLayout   string             `json:"imageLayout"`
+	ImageCrop     json.RawMessage    `json:"imageCrop"`
 }

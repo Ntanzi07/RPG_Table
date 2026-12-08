@@ -1,13 +1,14 @@
-import { ImagePlus, LoaderCircle, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useCampaigns, useCharacter, useDeleteCharacter, useMe, useSetCharacterCampaign, useUploadPhoto } from '../../api/hooks'
 import { isFull, type CharacterFull, type CharacterPublic } from '../../api/types'
-import { errorMessage } from '../../api/client'
 import { ClassIcon } from '../../components/ClassIcon'
+import { FocusImage } from '../../components/FocusImage'
+import { PhotoEditor } from '../../components/PhotoEditor'
 import { ErrorBox, Loading } from '../../components/common'
 import { ContentCampaign } from '../../lib/campaign'
-import { IMAGE_ACCEPT, imageProblem } from '../../lib/image'
+import { cropOf } from '../../lib/crop'
 import { Combat, ComputedWarnings, CoreStats, FeaturesAndProfs, SavesAndSkills } from './ComputedView'
 import { InventoryTab, NotesTab, StoryTab } from './SheetNotebook'
 import { SessionPanel } from './SessionPanel'
@@ -40,19 +41,11 @@ export function CharacterPage() {
 // (O banner com o retrato de fundo saiu a pedido do Nathan: com foto comum não fica bom.)
 function Banner({ c }: { c: CharacterPublic }) {
   const upload = useUploadPhoto(c.id)
-  const [problem, setProblem] = useState<string>()
   const cls = c.classes[0]?.class ?? ''
-  function pick(f?: File) {
-    if (!f) return
-    const p = imageProblem(f)
-    setProblem(p ?? undefined)
-    if (!p) upload.mutate(f)
-  }
   return (
     <header className="char-head">
       <div className="char-head-portrait">
-        {c.photo ? <img src={c.photo} alt={`Retrato de ${c.name}`} /> : <ClassIcon slug={cls} size={44} />}
-        {upload.isPending && <span className="portrait-busy"><LoaderCircle size={20} aria-hidden /></span>}
+        {c.photo ? <FocusImage src={c.photo} focus={cropOf(c.photoCrop, 'tall')} alt={`Retrato de ${c.name}`} /> : <ClassIcon slug={cls} size={44} />}
       </div>
       <div className="char-head-info">
         <p className="label">{[c.raceName, `nível ${c.level}`].filter(Boolean).join(' · ')}</p>
@@ -62,14 +55,10 @@ function Banner({ c }: { c: CharacterPublic }) {
           <span><span className="label">Jogador</span> {c.ownerName}</span>
           <span><span className="label">Campanha</span> {c.canEdit ? <CampaignSelect c={c} /> : (c.campaignName || '—')}</span>
         </div>
-        {(problem || upload.error) && <p className="error portrait-error" role="alert">{problem ?? errorMessage(upload.error)}</p>}
       </div>
       {c.canEdit && (
         <div className="char-head-tools">
-          <label className="button">
-            <ImagePlus size={16} aria-hidden />{c.photo ? 'Trocar retrato' : 'Pôr retrato'}
-            <input type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
-          </label>
+          <PhotoEditor kind="hero" noun="retrato" name={c.name} photo={c.photo} crop={c.photoCrop} onSave={(v) => upload.mutateAsync(v)} />
           <OwnerActions c={c} />
         </div>
       )}

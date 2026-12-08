@@ -83,17 +83,29 @@
 @media (max-width: 1360px) {
   .toolnav .label-text { display: none; }
 }
-@media (max-width: 1180px) {
+@media (max-width: 1200px) {
   .brand span, .toolnav .who { display: none; }
 }
 /* tablet: o menu principal ainda fica no topo, então ele encolhe (só o texto)
    e a campanha ativa sai do topo (ela está em Campanhas) */
+@media (min-width: 1025px) and (max-width: 1060px) { .topbar { gap: var(--sp-3); } }
 @media (min-width: 768px) and (max-width: 1024px) {
   .topbar { gap: var(--sp-3); }
   .topbar .campaign-chip { display: none; }
   .mainnav svg { display: none; }
   .mainnav a { padding: 0 var(--sp-2); font-size: var(--fs-small); }
   .toolnav a, .toolnav button { padding: 0 var(--sp-2); }
+}
+
+/* texto maior (Minha conta, ADR 0046): as letras crescem e a janela não, então o topo aperta antes;
+   no tablet ele já está no limite e fica no tamanho normal */
+@media (max-width: 1700px) { [data-text='large'], [data-text='larger'] { .toolnav .label-text { display: none; } } }
+@media (max-width: 1480px) { [data-text='large'], [data-text='larger'] { .brand span, .toolnav .who { display: none; } } }
+@media (min-width: 1025px) and (max-width: 1300px) { [data-text='large'], [data-text='larger'] { .mainnav svg { display: none; } } }
+@media (min-width: 1025px) and (max-width: 1180px) { [data-text='larger'] .topbar .campaign-chip { display: none; } }
+@media (min-width: 768px) and (max-width: 1024px) {
+  [data-text='large'] .topbar { zoom: 0.889; }
+  [data-text='larger'] .topbar { zoom: 0.8; }
 }
 
 /* ---------- Conteúdo ---------- */

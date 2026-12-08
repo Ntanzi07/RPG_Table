@@ -193,7 +193,7 @@ func (s *Server) handleUpdateMapView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.forgetLiveView(id.String())
-	s.hub.Broadcast(map[string]any{"type": "view", "mapId": id.String(), "view": b}, inCampaign(m.CampaignID.String()))
+	s.hub.Broadcast(map[string]any{"type": "view", "mapId": id.String(), "view": b}, s.seesView(m.CampaignID.String()))
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -243,6 +243,7 @@ func (s *Server) handleSetActiveMap(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, "cenário não encontrado nesta campanha")
 			return
 		}
+		s.live.setFrozen(currentCampaign(r).ID.String(), false)
 		s.publishTable(r.Context(), currentCampaign(r).ID)
 		w.WriteHeader(http.StatusNoContent)
 		return
@@ -264,6 +265,7 @@ func (s *Server) handleSetActiveMap(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "mapa não encontrado nesta campanha")
 		return
 	}
+	s.live.setFrozen(currentCampaign(r).ID.String(), false)
 	s.publishTable(r.Context(), currentCampaign(r).ID)
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -280,13 +282,13 @@ func (s *Server) handleListScenes(w http.ResponseWriter, r *http.Request) {
 	for _, e := range rows {
 		out = append(out, map[string]any{
 			"id": e.ID.String(), "slug": e.Slug, "title": e.Title, "imageUrl": uploads.URL(e.Image),
-			"revealed": e.Revealed, "active": e.Active, "focus": imageFocus{e.ImageX, e.ImageY, e.ImageZoom},
+			"revealed": e.Revealed, "active": e.Active, "crop": e.ImageCrop,
 		})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
-// GET /api/table — o que a mesa da campanha mostra agora (participantes).
+// GET /api/table[?screen=mesa] — o que a mesa da campanha mostra agora (participantes).
 func (s *Server) handleGetTable(w http.ResponseWriter, r *http.Request) {
 	c := currentCampaign(r)
 	t, err := s.tableSnapshot(r.Context(), c.ID)
@@ -294,7 +296,7 @@ func (s *Server) handleGetTable(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, t.forViewer(c.Master))
+	writeJSON(w, http.StatusOK, tableFor(t, seesAll(c.Master, r.URL.Query().Get("screen"))))
 }
 
 // loadMap: o mapa do caminho, se for da campanha da requisição. Mapa de outra campanha = 404.

@@ -1,12 +1,11 @@
 import { VenetianMask } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { useCompendiumSearch, useMaps, useWorldActions, useWorldEntry } from '../../api/hooks'
-import type { WorldEntry, WorldInput, WorldKind } from '../../api/types'
+import type { PhotoChange, WorldEntry, WorldInput, WorldKind } from '../../api/types'
 import { ErrorBox, Field, Loading, Page } from '../../components/common'
 import { Markdown } from '../../components/Markdown'
-import { CENTER } from '../../lib/focus'
 import { KINDS, TEMPLATES, entryPath, kindInfo, sectionPath } from '../world/kinds'
 import { useCampaignCtx } from './ctx'
 import { EntryImagePicker } from './EntryImagePicker'
@@ -30,13 +29,13 @@ export function WorldEditPage() {
 
 const EMPTY: WorldInput = {
   kind: 'place', title: '', summary: '', body: '', masterNotes: '', parentId: '',
-  mapId: '', monsterSlug: '', monsterSource: '', revealed: false, period: '', focus: CENTER,
+  mapId: '', monsterSlug: '', monsterSource: '', revealed: false, period: '', layout: 'wide', crop: {},
 }
 
 const fromEntry = (e: WorldEntry): WorldInput => ({
   kind: e.kind, title: e.title, summary: e.summary, body: e.body, masterNotes: e.master?.notes ?? '',
   parentId: e.parentId ?? '', mapId: e.master?.mapId ?? '', monsterSlug: e.master?.monsterSlug ?? '',
-  monsterSource: e.master?.monsterSource ?? '', revealed: e.revealed, period: e.period ?? '', focus: e.focus,
+  monsterSource: e.master?.monsterSource ?? '', revealed: e.revealed, period: e.period ?? '', layout: e.layout, crop: e.crop,
 })
 
 // "Dentro de" sugerido por tipo: lugar dentro de lugar, evento dentro de um capítulo da lore…
@@ -58,7 +57,17 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
   const [preview, setPreview] = useState(false)
   const set = <K extends keyof WorldInput>(k: K, v: WorldInput[K]) => setF({ ...f, [k]: v })
   const { save, image } = useWorldActions(cid)
-  const [file, setFile] = useState<File | null>(null)
+  // imagem nova, ainda não enviada
+  const [draft, setDraft] = useState<{ file: File; url: string } | null>(null)
+  useEffect(() => () => { if (draft) URL.revokeObjectURL(draft.url) }, [draft])
+  function pickImage({ file, crop, layout = 'wide' }: PhotoChange) {
+    if (file) setDraft({ file, url: URL.createObjectURL(file) })
+    setF({ ...f, crop, layout })
+  }
+  function resetImage() {
+    setDraft(null)
+    setF({ ...f, crop: initial.crop, layout: initial.layout })
+  }
   // a entrada nova já criada: se só o envio da imagem falhar, salvar de novo não duplica
   const [created, setCreated] = useState<string>()
   const busy = save.isPending || image.isPending
@@ -79,9 +88,9 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
     save.mutate({ slug: entry?.slug ?? created, data: f }, {
       onSuccess: ({ slug }) => {
         const done = () => nav(entryPath(cid, slug))
-        if (!file) return done()
+        if (!draft) return done()
         setCreated(slug)
-        image.mutate({ slug, file }, { onSuccess: done })
+        image.mutate({ slug, file: draft.file }, { onSuccess: done })
       },
     })
   }
@@ -156,13 +165,8 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
           </div>
         </fieldset>
 
-        <EntryImagePicker url={entry?.imageUrl} entry={f} file={file}
-          onFile={(next) => {
-            setFile(next)
-            // imagem nova começa no centro; retrato, mais no alto (o rosto). Desistiu dela: volta o que estava
-            set('focus', !next ? initial.focus : f.kind === 'npc' ? { ...CENTER, y: 35 } : CENTER)
-          }}
-          onFocus={(focus) => set('focus', focus)} />
+        <EntryImagePicker src={draft?.url ?? entry?.imageUrl} saved={!!entry?.imageUrl} entry={f} onPick={pickImage}
+          onReset={draft || f.crop !== initial.crop ? resetImage : undefined} />
 
         <ErrorBox error={save.error ?? image.error} />
         <div className="row compact">

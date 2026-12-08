@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { useWorldActions } from '../../api/hooks'
-import type { WorldItem } from '../../api/types'
+import type { PhotoCrop, WorldItem } from '../../api/types'
 import { FocusImage } from '../../components/FocusImage'
+import { cropOf } from '../../lib/crop'
 import { entryPath, kindInfo, newEntryPath } from '../world/kinds'
 
 // Peças das telas de campanha (ADR 0029): banner de entrada, menções e linha do tempo.
@@ -23,12 +24,12 @@ export function WorldBanner({ e, cid, size = 'md', extra }: {
 
 // O conteúdo do banner, sem o link (o editor de imagem usa como prévia).
 export function BannerFace({ e, size, extra }: {
-  e: Pick<WorldItem, 'kind' | 'title' | 'summary' | 'imageUrl' | 'focus' | 'revealed'>; size: 'lg' | 'md' | 'sm'; extra?: ReactNode
+  e: Pick<WorldItem, 'kind' | 'title' | 'summary' | 'imageUrl' | 'layout' | 'crop' | 'revealed'>; size: 'lg' | 'md' | 'sm'; extra?: ReactNode
 }) {
   const { Icon, label } = kindInfo(e.kind)
   return (
     <>
-      {e.imageUrl ? <FocusImage src={e.imageUrl} focus={e.focus} /> : <Icon className="world-banner-icon" aria-hidden />}
+      {e.imageUrl ? <FocusImage src={e.imageUrl} focus={cropOf(e.crop, size === 'lg' && e.layout === 'wide' ? 'wide' : 'card')} /> : <Icon className="world-banner-icon" aria-hidden />}
       <span className="world-banner-shade" aria-hidden />
       <span className="world-banner-info">
         <span className="label">
@@ -41,6 +42,12 @@ export function BannerFace({ e, size, extra }: {
       </span>
     </>
   )
+}
+
+// Retrato da página (ADR 0047). Sem recorte salvo (entradas antigas), a imagem inteira.
+export function EntryPortrait({ src, crop, alt }: { src: string; crop: PhotoCrop; alt: string }) {
+  if (!crop.tall) return <img className="entry-portrait" src={src} alt={alt} />
+  return <div className="entry-portrait cropped"><FocusImage src={src} focus={crop.tall} alt={alt} /></div>
 }
 
 // "Quem e onde": as entradas citadas no texto com [[...]], como chips.

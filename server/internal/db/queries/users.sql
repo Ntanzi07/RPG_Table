@@ -14,7 +14,7 @@ RETURNING id;
 
 -- name: GetUser :one
 -- O que a própria pessoa vê da conta. Sem senha = entra só pelo Google (ADR 0035).
-SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo
+SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo, photo_crop
 FROM users WHERE id = $1;
 
 -- name: GetUserIDByGoogle :one
@@ -40,8 +40,11 @@ UPDATE users SET username = $2 WHERE id = $1;
 
 -- name: SetUserPhoto :one
 -- Devolve a foto anterior, para apagar o arquivo.
-UPDATE users u SET photo = $2 FROM (SELECT o.id, o.photo FROM users o WHERE o.id = $1 FOR UPDATE) old
+UPDATE users u SET photo = $2, photo_crop = $3 FROM (SELECT o.id, o.photo FROM users o WHERE o.id = $1 FOR UPDATE) old
 WHERE u.id = old.id RETURNING old.photo;
+
+-- name: SetUserPhotoCrop :exec
+UPDATE users SET photo_crop = $2 WHERE id = $1;
 
 -- name: UpdateUserEmail :exec
 UPDATE users SET email = $2 WHERE id = $1;
@@ -50,7 +53,7 @@ UPDATE users SET email = $2 WHERE id = $1;
 SELECT password_hash FROM users WHERE id = $1;
 
 -- name: ListUsers :many
-SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo
+SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo, photo_crop
 FROM users
 ORDER BY is_admin DESC, lower(username);
 

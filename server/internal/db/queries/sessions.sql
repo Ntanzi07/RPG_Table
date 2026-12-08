@@ -18,5 +18,9 @@ DELETE FROM sessions WHERE token_hash = $1;
 -- name: DeleteUserSessions :exec
 DELETE FROM sessions WHERE user_id = $1;
 
+-- name: DeleteOtherSessions :execrows
+-- Todas menos a deste aparelho; as vencidas não contam.
+DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2 AND expires_at > now();
+
 -- name: DeleteExpiredSessions :exec
 DELETE FROM sessions WHERE expires_at <= now();

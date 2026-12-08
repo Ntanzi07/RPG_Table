@@ -20,12 +20,12 @@ export function MapsPage() {
           <div key={m.id} className={`card map-card ${m.active ? 'active-map' : ''}`}>
             {m.kind === 'scene'
               ? <img src={m.imageUrl} alt={m.name} />
-              : <Link to={`/mestre/mapas/${m.id}`}><img src={m.imageUrl} alt={m.name} /></Link>}
+              : <Link to={`/mestre?mapa=${m.id}`}><img src={m.imageUrl} alt={m.name} /></Link>}
             <strong>{m.name}</strong> {m.active && <span className="badge">na mesa</span>}
             <span className="badge">{m.kind === 'scene' ? 'imagem do lugar' : 'mapa de mesa'}</span>
             <small className="muted"> {m.width}×{m.height}px</small>
             <div className="actions">
-              {m.kind === 'battle' && <Link to={`/mestre/mapas/${m.id}`} className="button">Abrir</Link>}
+              {m.kind === 'battle' && <Link to={`/mestre?mapa=${m.id}`} className="button">Abrir</Link>}
               {m.active
                 ? <button onClick={() => actions.setActive.mutate(null)}>Tirar da mesa</button>
                 : <button onClick={() => actions.setActive.mutate(m.id)}>Mostrar na mesa</button>}

@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import { ApiError } from './api/client'
 import './index.css'
 import { registerServiceWorker } from './lib/pwa'
+import { applySettings } from './lib/settings'
 import { router } from './router'
 
 const queryClient = new QueryClient({
@@ -17,6 +18,7 @@ const queryClient = new QueryClient({
   },
 })
 
+applySettings() // tema, tamanho do texto e animações deste aparelho (ADR 0046)
 registerServiceWorker() // PWA (ADR 0022) — só em produção e em contexto seguro
 
 createRoot(document.getElementById('root')!).render(

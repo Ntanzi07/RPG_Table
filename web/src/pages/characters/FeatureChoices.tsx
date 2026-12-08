@@ -1,12 +1,13 @@
 // O que os recursos da classe e da raça pedem para escolher (ADR 0038): inimigo favorito,
 // estilo de luta, especialização, invocações, aumento de atributo… O motor diz o que falta
 // (computed.choices); aqui só se marca. Usado no criador, na edição e ao subir de nível.
-import { Check, Search } from 'lucide-react'
+import { BookOpen, Check, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useCompendiumSearch, useEntry, useKindList } from '../../api/hooks'
 import type { Ability, Computed, FeatureChoice, Sheet } from '../../api/types'
-import { Loading } from '../../components/common'
+import { Desc, Loading } from '../../components/common'
 import { SpellDetails } from '../../components/SpellInfo'
+import { featureHelp, optionHelp } from '../../lib/choiceHelp'
 import { ABILITIES, ABILITY_NAME_PT, displayName } from '../../lib/format'
 
 type Props = {
@@ -36,6 +37,8 @@ function ChoiceBox(props: OneProps) {
   const { mine } = useChoice(props)
   const feat = mine[0]?.startsWith(FEAT)
   const n = feat ? ch.choose : mine.filter(Boolean).length
+  const help = featureHelp(ch)
+  const [rules, setRules] = useState(false)
   return (
     <fieldset className="feature-choice">
       <legend>{ch.name}</legend>
@@ -45,16 +48,37 @@ function ChoiceBox(props: OneProps) {
           {n >= ch.choose && <Check size={13} aria-hidden />}{ch.optional ? 'opcional' : `${n} de ${ch.choose}`}
         </span>
       </p>
+      {help ? <p className="choice-help">{help}</p> : <FeatureText ch={ch} />}
       {ch.type === 'ability' ? <AbilityChoice {...props} />
         : ch.spells ? <SpellChoice {...props} />
           : ch.type === 'language' ? <SelectChoice {...props} />
-            : <OptionChoice {...props} />}
+            : <OptionChoice {...props} rules={rules} />}
+      {help && ch.type !== 'humanoid' && ch.type !== 'language' && (
+        <div className="choice-rules">
+          <button type="button" className="small-btn" aria-expanded={rules} onClick={() => setRules(!rules)}>
+            <BookOpen size={14} aria-hidden />{rules ? 'Esconder a regra' : 'Ver a regra completa'}
+          </button>
+          {rules && <FeatureText ch={ch} />}
+        </div>
+      )}
     </fieldset>
   )
 }
 
-// Cartões: nome, o que faz e, se não dá para marcar, o motivo.
-function OptionChoice(props: OneProps) {
+// O texto do recurso no compêndio. Nas subclasses do pacote ele fica dentro da entrada dela.
+type TextData = { desc?: string | string[]; features?: { desc?: string | string[]; choices?: { key: string }[] }[] }
+function FeatureText({ ch }: { ch: FeatureChoice }) {
+  const { data } = useEntry(ch.kind, ch.slug)
+  const d = data?.data as TextData | undefined
+  const desc = ch.kind === 'subclasses'
+    ? d?.features?.find((f) => f.choices?.some((x) => ch.key === `${ch.slug}/${x.key}`))?.desc
+    : d?.desc
+  return desc ? <div className="choice-help"><Desc value={desc} /></div> : null
+}
+
+// Cartões: nome, o que muda e, se não dá para marcar, o motivo. rules = mostra também o
+// texto do compêndio; sem resumo nosso, ele já aparece direto.
+function OptionChoice(props: OneProps & { rules: boolean }) {
   const { ch } = props
   const { mine, save } = useChoice(props)
   const single = ch.choose === 1
@@ -65,9 +89,10 @@ function OptionChoice(props: OneProps) {
   }
   const toggle = (slug: string) => save(mine.includes(slug) ? mine.filter((x) => x !== slug) : single ? [slug] : [...mine, slug])
   return (
-    <div className={`option-grid ${ch.options.some((o) => o.desc) ? '' : 'short'}`}>
+    <div className={`option-grid ${ch.options.some((o) => o.desc || optionHelp(ch, o.slug)) ? '' : 'short'}`}>
       {ch.options.map((o) => {
         const on = mine.includes(o.slug)
+        const help = optionHelp(ch, o.slug)
         return (
           <label key={o.slug} className={`option-card ${on ? 'active' : ''} ${o.blocked ? 'blocked' : ''}`}>
             <input type={single ? 'radio' : 'checkbox'} name={ch.key} checked={on}
@@ -75,7 +100,9 @@ function OptionChoice(props: OneProps) {
             <span>
               <strong>{o.name}</strong>
               {o.blocked && <small className={on ? 'warn' : 'muted'}>{o.blocked}</small>}
-              {o.desc && <small className="option-desc">{o.desc}</small>}
+              {help && <small className="option-what">{help.what}</small>}
+              {help?.tip && <small className="option-desc">{help.tip}</small>}
+              {o.desc && (!help || props.rules) && <small className="option-desc">{o.desc}</small>}
             </span>
           </label>
         )
@@ -84,13 +111,11 @@ function OptionChoice(props: OneProps) {
   )
 }
 
-// Um select por vaga: idiomas, e tudo na versão curta (dentro do cartão do recurso).
+// Um select por vaga: idiomas.
 function SelectChoice(props: OneProps) {
   const { ch } = props
   const { mine, save } = useChoice(props)
-  const desc = mine.map((p) => ch.options.find((o) => o.slug === p)).filter((o) => o?.desc)
   return (
-    <>
       <div className="asi-picks">
         {Array.from({ length: ch.choose }, (_, i) => (
           <select key={i} aria-label={ch.choose > 1 ? `${ch.name}, ${i + 1} de ${ch.choose}` : ch.name} value={mine[i] ?? ''}
@@ -109,8 +134,6 @@ function SelectChoice(props: OneProps) {
           </select>
         ))}
       </div>
-      {desc.map((o) => <p key={o!.slug} className="muted small-note option-desc">{o!.desc}</p>)}
-    </>
   )
 }
 
@@ -220,25 +243,15 @@ function SpellChoice(props: OneProps) {
   )
 }
 
-// Versão curta, dentro do cartão do recurso ("Favored Enemy" → escolha ali mesmo).
-// Listas grandes ou que dependem de outros passos ficam para o passo "Escolhas".
-export function InlineChoices({ slug, ...props }: Props & { slug?: string }) {
-  const list = props.computed?.choices.filter((ch) => ch.slug === slug) ?? []
-  if (list.length === 0) return null
-  const later = list.some((ch) => ch.spells || ['expertise', 'invocation', 'spell'].includes(ch.type))
-  if (later) return <p className="inline-choice small-note">Você escolhe no passo “Escolhas”.</p>
+// No resumo do nível só se LÊ o que foi escolhido: escolher é num lugar só (ADR 0045).
+export function PickedSummary({ list, stepOf }: { list: FeatureChoice[]; stepOf: (ch: FeatureChoice) => string }) {
+  const picked = list.flatMap((ch) => ch.picked.map((p) => p.name))
+  const open = [...new Set(list.filter((ch) => !ch.done && !ch.optional).map(stepOf))]
+  if (picked.length === 0 && open.length === 0) return null
   return (
-    <div className="inline-choice">
-      {list.map((ch) => (
-        <div key={ch.key}>
-          <span className="label">{INLINE_LABEL[ch.type] ?? 'Sua escolha'}</span>
-          {ch.type === 'ability' ? <AbilityChoice {...props} ch={ch} /> : <SelectChoice {...props} ch={ch} />}
-        </div>
-      ))}
-    </div>
+    <p className="picked-summary small-note">
+      {picked.length > 0 && <span><span className="label">Sua escolha</span> {picked.join(', ')}</span>}
+      {open.length > 0 && <span className="muted">Você escolhe em {open.map((x) => `“${x}”`).join(' e ')}.</span>}
+    </p>
   )
-}
-
-const INLINE_LABEL: Partial<Record<FeatureChoice['type'], string>> = {
-  language: 'Idioma (opcional)', humanoid: 'Quais raças', enemy: 'Seu inimigo', terrain: 'Seu terreno', ability: 'Seu aumento',
 }

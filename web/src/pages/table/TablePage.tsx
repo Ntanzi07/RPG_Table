@@ -14,7 +14,7 @@ import { turnOrder } from '../../components/map/turns'
 // (Parte 10): o servidor avisa na hora, ninguém fica perguntando.
 export function TablePage() {
   const { status, ghosts } = useTableSocket('mesa')
-  const { data } = useTable()
+  const { data } = useTable('mesa')
   const map = data?.map
   // Tecla Q no teclado do notebook: mostra/esconde o QR por cima do mapa
   // (alguém chegou atrasado no meio da sessão).

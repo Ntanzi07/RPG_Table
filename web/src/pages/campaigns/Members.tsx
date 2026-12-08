@@ -27,7 +27,7 @@ export function Members() {
       <ul className="plain member-list">
         {data?.map((m) => (
           <li key={m.id}>
-            <Avatar name={m.username} photo={m.photo} />
+            <Avatar name={m.username} photo={m.photo} crop={m.photoCrop} />
             <span>
               <strong>{m.username}</strong>
               <small className="muted">{[m.master && 'mestre', ...m.heroes].filter(Boolean).join(' · ') || 'sem herói ainda'}</small>

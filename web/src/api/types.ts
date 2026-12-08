@@ -21,6 +21,7 @@ export type User = {
   google: boolean // entra com Google (ADR 0035)
   hasPassword: boolean // false = conta criada pelo Google, ainda sem senha
   photo: string // vazio = sem foto
+  photoCrop: PhotoCrop
 }
 export type GoogleStart = { id: string; code: string; url: string; interval: number }
 export type GoogleStatus = { status: 'pending' | 'ok' | 'new'; user?: User; email?: string; name?: string; emailTaken?: boolean }
@@ -174,6 +175,7 @@ export type CharacterPublic = {
   ownerName: string
   name: string
   photo: string
+  photoCrop: PhotoCrop
   race: string
   raceName: string
   subrace: string
@@ -202,7 +204,7 @@ export type Campaign = {
   maps: number
 }
 
-export type Member = { id: string; username: string; photo: string; master: boolean; heroes: string[] }
+export type Member = { id: string; username: string; photo: string; photoCrop: PhotoCrop; master: boolean; heroes: string[] }
 
 // Painel de sessão (rules/session.go). PV atual/temporário ficam em sheet.
 export type DeathSaves = { successes: number; failures: number }
@@ -324,6 +326,7 @@ export type Token = {
   row: number
   hidden: boolean
   photoUrl?: string
+  photoCrop?: PhotoCrop
   speed?: number // deslocamento em pés (só o mestre recebe); ausente = move livre
   initiative?: number // ausente = fora da ordem
   down?: boolean // monstro com 0 PV
@@ -335,8 +338,10 @@ export type Cell = { col: number; row: number }
 export type MapDetail = MapData & { tokens: Token[] }
 // scene: cenário do Mundo na mesa (ADR 0030) — só título e imagem; map fica null
 export type TableScene = { id: string; title: string; imageUrl: string }
-export type TableState = { map: MapData | null; tokens: Token[]; scene?: TableScene | null }
-export type SceneItem = { id: string; slug: string; title: string; imageUrl: string; focus: ImageFocus; revealed: boolean; active: boolean }
+// frozen: só o mestre recebe; os jogadores continuam vendo o mapa de antes (ADR 0048)
+export type TableState = { map: MapData | null; tokens: Token[]; scene?: TableScene | null; frozen?: boolean }
+export type StagePlace = { slug: string; title: string; summary: string; masterNotes: string }
+export type SceneItem = { id: string; slug: string; title: string; imageUrl: string; crop: PhotoCrop; revealed: boolean; active: boolean }
 // o que vai para o mapa, antes de saber em que quadrado
 export type TokenSeed =
   | { kind: 'character'; characterId: string }
@@ -362,8 +367,12 @@ export type WorldKind = 'place' | 'faction' | 'npc' | 'event' | 'lore'
 export type WorldRef = { slug: string; title: string; kind: WorldKind; revealed: boolean }
 // enquadramento: o ponto da imagem (em %) que fica no centro do corte, e o zoom (100 a 300)
 export type ImageFocus = { x: number; y: number; zoom: number }
+// Recorte da imagem em cada formato (ADRs 0046 e 0047); ausente = o padrão (lib/crop.ts).
+export type PhotoCrop = { tall?: ImageFocus; square?: ImageFocus; wide?: ImageFocus; card?: ImageFocus }
+export type ImageLayout = 'wide' | 'tall' // página do mundo: banner ou retrato
+export type PhotoChange = { file: File | null; crop: PhotoCrop; layout?: ImageLayout } // sem arquivo, muda só o recorte
 export type WorldItem = WorldRef & {
-  id: string; summary: string; imageUrl?: string; focus: ImageFocus; parentId?: string
+  id: string; summary: string; imageUrl?: string; layout: ImageLayout; crop: PhotoCrop; parentId?: string
   position: number // ordem entre irmãos: a linha do tempo (ADR 0029)
   period?: string // "quando", no mundo do jogo
   links?: string[] // slugs citados com [[...]] que quem lê pode ver (só na lista)
@@ -378,5 +387,5 @@ export type WorldEntry = WorldItem & {
 export type WorldInput = {
   kind: WorldKind; title: string; summary: string; body: string; masterNotes: string
   parentId: string; mapId: string; monsterSlug: string; monsterSource: string; revealed: boolean
-  period: string; focus: ImageFocus
+  period: string; layout: ImageLayout; crop: PhotoCrop
 }

@@ -39,6 +39,7 @@ type characterPublic struct {
 	OwnerName    string             `json:"ownerName"`
 	Name         string             `json:"name"`
 	Photo        string             `json:"photo"`
+	PhotoCrop    json.RawMessage    `json:"photoCrop"`
 	Race         string             `json:"race"`
 	RaceName     string             `json:"raceName"`
 	Subrace      string             `json:"subrace"`
@@ -92,7 +93,7 @@ func (s *Server) handleListCharacters(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal(c.Classes, &classes)
 		pub := s.publicView(c.CampaignID, c.ID, c.OwnerID, c.OwnerName, c.Name, c.Photo.String,
 			c.Race, c.Subrace, c.Background, classes, c.OwnerID == me.ID || (camp.Master && c.CampaignID == camp.ID))
-		pub.CampaignID, pub.CampaignName = c.CampaignID, c.CampaignName
+		pub.CampaignID, pub.CampaignName, pub.PhotoCrop = c.CampaignID, c.CampaignName, c.PhotoCrop
 		out = append(out, pub)
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -106,7 +107,7 @@ func (s *Server) handleGetCharacter(w http.ResponseWriter, r *http.Request) {
 	in := rowToInput(c.GetCharacterRow)
 	pub := s.publicView(c.CampaignID, c.ID, c.OwnerID, c.OwnerName, c.Name, c.Photo.String,
 		c.Race, c.Subrace, c.Background, in.Classes, c.canEdit)
-	pub.CampaignID, pub.CampaignName = c.CampaignID, c.CampaignName
+	pub.CampaignID, pub.CampaignName, pub.PhotoCrop = c.CampaignID, c.CampaignName, c.PhotoCrop
 	if !pub.CanEdit {
 		pub.Story, pub.Appearance = c.Story, c.Appearance
 		writeJSON(w, http.StatusOK, pub)
@@ -211,7 +212,7 @@ func (s *Server) handleDeleteCharacter(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// POST /api/characters/{id}/photo (multipart, campo "photo")
+// POST /api/characters/{id}/photo (multipart: "photo" e "crop"; sem "photo", muda só o recorte)
 func (s *Server) handleCharacterPhoto(w http.ResponseWriter, r *http.Request) {
 	c, ok := s.loadCharacter(w, r)
 	if !ok {
@@ -221,12 +222,21 @@ func (s *Server) handleCharacterPhoto(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "só o dono da ficha ou o mestre podem trocar a foto")
 		return
 	}
-	name, ok := s.savePhoto(w, r)
+	name, crop, ok := s.savePhoto(w, r)
 	if !ok {
 		return
 	}
+	if name == "" {
+		if err := s.queries.SetCharacterPhotoCrop(r.Context(), sqlc.SetCharacterPhotoCropParams{ID: c.ID, PhotoCrop: crop}); err != nil {
+			internalError(w, err)
+			return
+		}
+		s.publishTable(r.Context(), c.CampaignID)
+		writeJSON(w, http.StatusOK, map[string]string{"photo": uploads.URL(c.Photo.String)})
+		return
+	}
 	old, err := s.queries.SetCharacterPhoto(r.Context(), sqlc.SetCharacterPhotoParams{
-		ID: c.ID, Photo: pgtype.Text{String: name, Valid: true},
+		ID: c.ID, Photo: pgtype.Text{String: name, Valid: true}, PhotoCrop: crop,
 	})
 	if err != nil {
 		s.uploads.Remove(name)
@@ -239,27 +249,6 @@ func (s *Server) handleCharacterPhoto(w http.ResponseWriter, r *http.Request) {
 }
 
 // ---------- helpers ----------
-
-// savePhoto guarda a imagem do campo "photo" e devolve o nome do arquivo. Em caso de erro já responde.
-func (s *Server) savePhoto(w http.ResponseWriter, r *http.Request) (string, bool) {
-	r.Body = http.MaxBytesReader(w, r.Body, 6<<20) // 5 MB de imagem + folga do multipart
-	file, _, err := r.FormFile("photo")
-	if err != nil {
-		writeError(w, http.StatusBadRequest, "envie a imagem no campo \"photo\" (máx. 5 MB)")
-		return "", false
-	}
-	defer file.Close()
-	name, err := s.uploads.Save(file)
-	switch {
-	case errors.Is(err, uploads.ErrNotImage):
-		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, uploads.ErrTooLarge):
-		writeError(w, http.StatusRequestEntityTooLarge, "a imagem passa de 5 MB")
-	case err != nil:
-		internalError(w, err)
-	}
-	return name, err == nil
-}
 
 // rulesFor: as regras de uma campanha (os pacotes + o conteúdo da mesa dela, ADR 0040).
 // Ficha fora de campanha usa só os pacotes.

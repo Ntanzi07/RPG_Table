@@ -7,9 +7,10 @@ import { EntryPeek } from '../../components/compendium'
 import { FocusImage } from '../../components/FocusImage'
 import { BackLink, ErrorBox, Loading } from '../../components/common'
 import { Markdown } from '../../components/Markdown'
+import { cropOf } from '../../lib/crop'
 import { byPosition, entryPath, indexBySlug, kindInfo, newEntryPath, sectionPath } from '../world/kinds'
 import { useCampaignCtx } from './ctx'
-import { Timeline, WorldBanner } from './parts'
+import { EntryPortrait, Timeline, WorldBanner } from './parts'
 
 // /campanhas/:cid/e/:slug — uma entrada do mundo. O bloco "só o mestre" só
 // existe na resposta do servidor para o mestre (não é escondido aqui: nem
@@ -36,8 +37,8 @@ function Entry({ e }: { e: WorldEntry }) {
   const events = kids.filter((c) => c.kind === 'event').sort(byPosition)
   const others = kids.filter((c) => c.kind !== 'event')
 
-  // Personagem com imagem: retrato inteiro à esquerda, textos à direita (ADR 0036).
-  const portrait = e.kind === 'npc' && !!e.imageUrl
+  // Imagem em pé: retrato à esquerda, textos à direita. Deitada: banner (ADR 0047).
+  const portrait = e.layout === 'tall' && !!e.imageUrl
 
   const heading = (
     <>
@@ -67,7 +68,7 @@ function Entry({ e }: { e: WorldEntry }) {
       <BackLink {...back} />
       {!portrait && (
         <header className={`entry-banner ${e.imageUrl ? '' : 'no-image'}`}>
-          {e.imageUrl ? <FocusImage src={e.imageUrl} focus={e.focus} /> : <k.Icon className="entry-banner-icon" aria-hidden />}
+          {e.imageUrl ? <FocusImage src={e.imageUrl} focus={cropOf(e.crop, 'wide')} /> : <k.Icon className="entry-banner-icon" aria-hidden />}
           <span className="entry-banner-shade" aria-hidden />
           <div className="entry-banner-info">{heading}</div>
         </header>
@@ -75,7 +76,7 @@ function Entry({ e }: { e: WorldEntry }) {
       {!portrait && tools}
 
       <div className={`world-entry ${portrait ? 'with-portrait' : ''}`}>
-        {portrait && <img className="entry-portrait" src={e.imageUrl} alt={`Retrato de ${e.title}`} />}
+        {portrait && <EntryPortrait src={e.imageUrl!} crop={e.crop} alt={`Imagem de ${e.title}`} />}
         <article>
           {portrait && <header className="entry-heading">{heading}</header>}
           {portrait && tools}
@@ -126,7 +127,7 @@ function MasterBox({ e }: { e: WorldEntry }) {
       <h3 className="inline"><VenetianMask size={18} aria-hidden />Só o mestre</h3>
       {map && (
         <p className="inline">
-          <MapIcon size={16} aria-hidden />Mapa: <Link to={`/mestre/mapas/${map.id}`}>{map.name}</Link>
+          <MapIcon size={16} aria-hidden />Mapa: <Link to={`/mestre?mapa=${map.id}`}>{map.name}</Link>
           {map.active ? <span className="badge">na mesa</span>
             : <button type="button" className="small" onClick={() => actions.setActive.mutate(map.id)}><MonitorUp size={15} aria-hidden />Mostrar na mesa</button>}
         </p>

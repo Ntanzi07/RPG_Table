@@ -3,6 +3,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* tamanho do texto e tema escolhidos em Minha conta (ADR 0046) */
+html[data-text='large'] { font-size: 112.5%; }
+html[data-text='larger'] { font-size: 125%; }
+:is([data-theme='light'], [data-theme='parchment']) :is(.table-screen, .auth, .login-preview, .hero-tile, .world-banner, .entry-banner, .crop-preview) { color: var(--text); }
 
 body {
   margin: 0;
@@ -64,3 +68,4 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
+html[data-motion='reduce'] :is(*, *::before, *::after) { transition-duration: 0ms !important; animation-duration: 0ms !important; }

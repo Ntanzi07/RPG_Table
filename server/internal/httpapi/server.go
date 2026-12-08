@@ -41,7 +41,7 @@ func New(pool *pgxpool.Pool, catalog *rules.Catalog, up *uploads.Store) *Server 
 		pool: pool, queries: sqlc.New(pool), catalog: catalog,
 		uploads: up, mapUploads: up.WithLimit(25 << 20),
 		hub:       realtime.NewHub(),
-		live:      liveTable{views: map[string]json.RawMessage{}, tables: map[string]tableNow{}},
+		live:      liveTable{views: map[string]json.RawMessage{}, tables: map[string]tableNow{}, frozen: map[string]bool{}},
 		saveViews: realtime.NewDebouncer(viewSaveDelay),
 	}
 	s.hub.OnPresence = s.publishPresence
@@ -61,6 +61,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("PUT /api/me/name", s.requireUser(s.handleChangeName)) // account.go
 	mux.HandleFunc("POST /api/me/photo", s.requireUser(s.handleMyPhoto))
 	mux.HandleFunc("DELETE /api/me/photo", s.requireUser(s.handleDeleteMyPhoto))
+	mux.HandleFunc("DELETE /api/me/sessions", s.requireUser(s.handleLogoutOthers))
 	mux.HandleFunc("PUT /api/me/password", s.requireUser(s.handleChangePassword))
 	mux.HandleFunc("PUT /api/me/email", s.requireUser(s.handleChangeEmail)) // recovery.go
 	mux.HandleFunc("POST /api/password/forgot", s.handleForgotPassword)
@@ -117,6 +118,10 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("DELETE /api/maps/{id}", s.requireMaster(s.handleDeleteMap))
 	mux.HandleFunc("PUT /api/table/active", s.requireMaster(s.handleSetActiveMap))
 	mux.HandleFunc("GET /api/table/scenes", s.requireMaster(s.handleListScenes))
+	mux.HandleFunc("PUT /api/table/frozen", s.requireMaster(s.handleFreezeTable)) // session_aids.go
+	mux.HandleFunc("GET /api/session/notes", s.requireMaster(s.handleGetSessionNotes))
+	mux.HandleFunc("PUT /api/session/notes", s.requireMaster(s.handleSetSessionNotes))
+	mux.HandleFunc("GET /api/session/places", s.requireMaster(s.handleSessionPlaces))
 	mux.HandleFunc("GET /api/table", s.requireMember(s.handleGetTable))
 	mux.HandleFunc("GET /api/ws", s.requireMember(s.handleWS)) // mesa em tempo real (ws.go)
 
@@ -124,7 +129,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/maps/{id}/tokens", s.requireMaster(s.handleCreateToken))
 	mux.HandleFunc("PATCH /api/tokens/{id}", s.requireMaster(s.handleUpdateToken))
 	mux.HandleFunc("DELETE /api/tokens/{id}", s.requireMaster(s.handleDeleteToken))
-	mux.HandleFunc("POST /api/maps/{id}/fog", s.requireMaster(s.handleFog)) // névoa (fog.go)
+	mux.HandleFunc("POST /api/maps/{id}/fog", s.requireMaster(s.handleFog))       // névoa (fog.go)
 	mux.HandleFunc("POST /api/maps/{id}/combat", s.requireMaster(s.handleCombat)) // iniciativa e turnos (combat.go)
 
 	// campanhas (campaigns.go, ADR 0028 e 0039): quem cria é o mestre

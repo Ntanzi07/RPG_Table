@@ -1,4 +1,4 @@
-import { MapPin, Moon, Sunrise, UsersRound } from 'lucide-react'
+import { ArrowUpCircle, MapPin, Moon, Sunrise, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api/client'
@@ -27,12 +27,14 @@ export function GroupPanel({ online, map }: { online: OnlineUser[]; map?: GroupO
   const tokenOf = (h: CharacterFull) => map?.tokens.find((t) => t.characterId === h.id)
   const missing = map ? heroes.filter((h) => !tokenOf(h)) : []
 
-  // Descanso do grupo: um PATCH por herói (cada um com a regra do servidor).
-  async function partyRest(rest: 'short' | 'long') {
+  const canLevel = heroes.filter((h) => h.computed.level < 20)
+
+  // Para o grupo: um pedido por herói (cada um com a regra do servidor).
+  async function forEach(list: CharacterFull[], run: (h: CharacterFull) => Promise<unknown>) {
     setBusy(true)
     setPartyError(null)
     try {
-      for (const h of heroes) await api.patch(`/api/characters/${h.id}/session`, { rest })
+      for (const h of list) await run(h)
     } catch (e) {
       setPartyError(e)
     } finally {
@@ -40,6 +42,9 @@ export function GroupPanel({ online, map }: { online: OnlineUser[]; map?: GroupO
       setBusy(false)
     }
   }
+
+  const partyRest = (rest: 'short' | 'long') => forEach(heroes, (h) => api.patch(`/api/characters/${h.id}/session`, { rest }))
+  const partyLevelUp = () => forEach(canLevel, (h) => api.post(`/api/characters/${h.id}/level-up`, {}))
 
   return (
     <>
@@ -58,6 +63,12 @@ export function GroupPanel({ online, map }: { online: OnlineUser[]; map?: GroupO
             onClick={() => confirm('Descanso longo para TODOS os heróis da campanha?') && partyRest('long')}>
             <Moon size={16} aria-hidden />Descanso longo
           </button>
+          {heroes.length > 1 && (
+            <button type="button" className="wide" disabled={busy || canLevel.length === 0}
+              onClick={() => confirm(`Subir um nível?\n\n${canLevel.map((h) => `${h.name}: ${h.computed.level} → ${h.computed.level + 1}`).join('\n')}\n\nOs PV máximos sobem; cada jogador escolhe o resto na ficha.`) && partyLevelUp()}>
+              <ArrowUpCircle size={16} aria-hidden />Subir o grupo de nível
+            </button>
+          )}
         </div>
       )}
       {game.isLoading && <Loading />}

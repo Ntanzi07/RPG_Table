@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -29,7 +30,7 @@ type worldRef struct {
 	Revealed bool   `json:"revealed"`
 }
 
-// imageFocus: o enquadramento da imagem (ADR 0036). X e Y = o ponto da imagem, em %,
+// imageFocus: o enquadramento da imagem da tela de entrada (ADR 0036). X e Y = o ponto da imagem, em %,
 // que fica no centro quando ela é cortada; Zoom em % (100 = sem zoom).
 type imageFocus struct {
 	X    int32 `json:"x"`
@@ -43,13 +44,14 @@ func (f imageFocus) valid() bool {
 
 type worldItem struct {
 	worldRef
-	ID       string     `json:"id"`
-	Summary  string     `json:"summary"`
-	ImageURL string     `json:"imageUrl,omitempty"`
-	Focus    imageFocus `json:"focus"`
-	ParentID string     `json:"parentId,omitempty"`
-	Position int32      `json:"position"`
-	Period   string     `json:"period,omitempty"` // "quando", na linha do tempo
+	ID       string          `json:"id"`
+	Summary  string          `json:"summary"`
+	ImageURL string          `json:"imageUrl,omitempty"`
+	Layout   string          `json:"layout"` // "wide" = banner, "tall" = retrato (ADR 0047)
+	Crop     json.RawMessage `json:"crop"`
+	ParentID string          `json:"parentId,omitempty"`
+	Position int32           `json:"position"`
+	Period   string          `json:"period,omitempty"` // "quando", na linha do tempo
 	// Links: slugs das entradas citadas com [[...]] que QUEM LÊ pode ver
 	// (só na lista; a linha do tempo mostra "quem e onde" de cada evento).
 	Links []string `json:"links,omitempty"`
@@ -112,7 +114,7 @@ func (s *Server) handleListWorld(w http.ResponseWriter, r *http.Request) {
 		item := worldItem{
 			worldRef: worldRef{Slug: e.Slug, Title: e.Title, Kind: e.Kind, Revealed: e.Revealed},
 			ID:       e.ID.String(), Summary: e.Summary, ImageURL: imageURL(e.Image), ParentID: uuidStr(e.ParentID),
-			Position: e.Position, Period: e.Period, Focus: imageFocus{e.ImageX, e.ImageY, e.ImageZoom},
+			Position: e.Position, Period: e.Period, Layout: e.ImageLayout, Crop: e.ImageCrop,
 		}
 		seen := map[string]bool{}
 		for _, l := range e.Links {
@@ -139,7 +141,7 @@ func (s *Server) handleGetWorld(w http.ResponseWriter, r *http.Request) {
 		worldItem: worldItem{
 			worldRef: worldRef{Slug: e.Slug, Title: e.Title, Kind: e.Kind, Revealed: e.Revealed},
 			ID:       e.ID.String(), Summary: e.Summary, ImageURL: imageURL(e.Image), ParentID: uuidStr(e.ParentID),
-			Position: e.Position, Period: e.Period, Focus: imageFocus{e.ImageX, e.ImageY, e.ImageZoom},
+			Position: e.Position, Period: e.Period, Layout: e.ImageLayout, Crop: e.ImageCrop,
 		},
 		Body: e.Body, Ancestors: []worldRef{}, Children: []worldItem{}, Backlinks: []worldRef{},
 	}
@@ -164,7 +166,7 @@ func (s *Server) handleGetWorld(w http.ResponseWriter, r *http.Request) {
 		out.Children = append(out.Children, worldItem{
 			worldRef: worldRef{Slug: c.Slug, Title: c.Title, Kind: c.Kind, Revealed: c.Revealed},
 			ID:       c.ID.String(), Summary: c.Summary, ImageURL: imageURL(c.Image),
-			Position: c.Position, Period: c.Period, Focus: imageFocus{c.ImageX, c.ImageY, c.ImageZoom},
+			Position: c.Position, Period: c.Period, Layout: c.ImageLayout, Crop: c.ImageCrop,
 		})
 	}
 
@@ -187,18 +189,19 @@ func (s *Server) handleGetWorld(w http.ResponseWriter, r *http.Request) {
 }
 
 type worldIn struct {
-	Kind          string      `json:"kind"`
-	Title         string      `json:"title"`
-	Summary       string      `json:"summary"`
-	Body          string      `json:"body"`
-	MasterNotes   string      `json:"masterNotes"`
-	ParentID      string      `json:"parentId"`
-	MapID         string      `json:"mapId"`
-	MonsterSlug   string      `json:"monsterSlug"`
-	MonsterSource string      `json:"monsterSource"`
-	Revealed      bool        `json:"revealed"`
-	Period        string      `json:"period"`
-	Focus         *imageFocus `json:"focus"` // ausente = centro, sem zoom
+	Kind          string          `json:"kind"`
+	Title         string          `json:"title"`
+	Summary       string          `json:"summary"`
+	Body          string          `json:"body"`
+	MasterNotes   string          `json:"masterNotes"`
+	ParentID      string          `json:"parentId"`
+	MapID         string          `json:"mapId"`
+	MonsterSlug   string          `json:"monsterSlug"`
+	MonsterSource string          `json:"monsterSource"`
+	Revealed      bool            `json:"revealed"`
+	Period        string          `json:"period"`
+	Layout        string          `json:"layout"` // vazio = "wide"
+	Crop          json.RawMessage `json:"crop"`
 }
 
 // validateWorld converte e confere a entrada. self = id da entrada sendo editada
@@ -220,18 +223,18 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self, cid pgtype.UU
 	if len(in.Body) > 200_000 || len(in.MasterNotes) > 200_000 || len(in.Summary) > 2_000 {
 		return p, "texto grande demais", nil
 	}
-	focus := imageFocus{50, 50, 100}
-	if in.Focus != nil {
-		focus = *in.Focus
+	if in.Layout == "" {
+		in.Layout = "wide"
 	}
-	if !focus.valid() {
-		return p, "enquadramento da imagem inválido", nil
+	crop, ok := parseCrop(string(in.Crop))
+	if !ok || (in.Layout != "wide" && in.Layout != "tall") {
+		return p, "formato da imagem inválido", nil
 	}
 	p = sqlc.CreateWorldEntryParams{
 		Kind: in.Kind, Title: in.Title, Summary: strings.TrimSpace(in.Summary), Body: in.Body,
 		MasterNotes: in.MasterNotes, Revealed: in.Revealed, Links: extractLinks(in.Body),
 		Period: in.Period, CampaignID: cid,
-		ImageX: focus.X, ImageY: focus.Y, ImageZoom: focus.Zoom,
+		ImageLayout: in.Layout, ImageCrop: crop,
 	}
 
 	if in.ParentID != "" {
@@ -341,7 +344,7 @@ func (s *Server) handleUpdateWorld(w http.ResponseWriter, r *http.Request) {
 		ID: e.ID, Kind: p.Kind, Title: p.Title, Summary: p.Summary, Body: p.Body, MasterNotes: p.MasterNotes,
 		ParentID: p.ParentID, MapID: p.MapID, MonsterSlug: p.MonsterSlug, MonsterSource: p.MonsterSource,
 		Revealed: p.Revealed, Links: p.Links, Period: p.Period,
-		ImageX: p.ImageX, ImageY: p.ImageY, ImageZoom: p.ImageZoom,
+		ImageLayout: p.ImageLayout, ImageCrop: p.ImageCrop,
 	})
 	if err != nil {
 		internalError(w, err)

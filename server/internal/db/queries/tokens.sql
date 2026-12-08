@@ -6,7 +6,7 @@
 -- o limite do arraste no controle do mestre (o Go escolhe qual usar).
 SELECT t.id, t.map_id, t.kind, t.character_id, t.monster_slug, t.monster_source,
        t.label, t.size, t.col, t.row, t.hidden, t.hp_current, t.hp_max, t.initiative,
-       c.photo AS character_photo, c.name AS character_name,
+       c.photo AS character_photo, c.photo_crop AS character_photo_crop, c.name AS character_name,
        coalesce(e.data->>'speed', '')::text AS monster_speed,
        coalesce(e.data->>'hit_points', '')::text AS monster_hp,
        coalesce(e.data->>'dexterity', '')::text AS monster_dex

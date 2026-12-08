@@ -17,6 +17,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500&display=swap" />
+    <!-- Tema deste aparelho antes de a página aparecer (ADR 0046); o resto em src/lib/settings.ts -->
+    <script>
+      try {
+        var s = JSON.parse(localStorage.getItem('rpg.settings') || '{}'), d = document.documentElement.dataset
+        d.theme = s.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : s.theme || 'dark'
+        d.text = s.text || 'normal'
+      } catch (e) {}
+    </script>
     <title>RPG Table</title>
   </head>
   <body>

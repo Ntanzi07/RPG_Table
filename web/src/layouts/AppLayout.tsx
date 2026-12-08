@@ -55,7 +55,7 @@ export function AppLayout() {
             </a>
           )}
           <NavLink to="/conta" title="Minha conta" aria-label={`Minha conta (${me?.username ?? ''})`}>
-            {me?.photo ? <Avatar name={me.username} photo={me.photo} /> : <UserRound aria-hidden />}
+            {me?.photo ? <Avatar name={me.username} photo={me.photo} crop={me.photoCrop} /> : <UserRound aria-hidden />}
             <span className="who">{me?.username}{role && <small>{role}</small>}</span>
           </NavLink>
           <button type="button" title="Sair" aria-label="Sair" onClick={() => logout.mutate(undefined, { onSuccess: () => nav('/login') })}>

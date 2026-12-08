@@ -1,8 +1,7 @@
 import {
-  Eye, EyeOff, Grid3x3, Magnet, MonitorOff, MonitorUp, Radio, ScrollText, SkipForward, Skull, Swords, Trash2, UsersRound, X,
+  Eye, EyeOff, Grid3x3, Magnet, MonitorOff, MonitorUp, NotebookPen, Pause, Play, Radio, ScrollText, SkipForward, Skull, Swords, Trash2, UsersRound, X,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { useCombatActions, useFogActions, useMapActions, useTokenActions } from '../../../api/hooks'
 import type { useTableSocket } from '../../../api/socket'
 import type { Cell, FogRect, MapDetail, MapSettings, Token, TokenSeed } from '../../../api/types'
@@ -13,6 +12,8 @@ import { MapStage } from '../../../components/map/MapStage'
 import { TokenLayer } from '../../../components/map/TokenLayer'
 import type { View } from '../../../components/map/view'
 import { GroupPanel } from '../GroupPanel'
+import { HeroDialog, type HeroPeek } from '../HeroDialog'
+import { NotesPanel } from '../NotesPanel'
 import { SessionShell, type PanelTab, type TabId } from '../SessionShell'
 import { CombatPanel } from './CombatPanel'
 import { CreaturesPanel } from './CreaturesPanel'
@@ -22,8 +23,8 @@ import { MonsterDialog } from './MonsterDialog'
 import { HeroHP, MonsterHP } from './TokenHP'
 
 // O mapa de batalha com todas as ferramentas do mestre (ADR 0043): pôr heróis,
-// monstros e marcadores, mover, grade, névoa e câmera da mesa. Usado na sessão
-// (/mestre, com o mapa que está na mesa) e ao preparar (/mestre/mapas/:id).
+// monstros e marcadores, mover, grade, névoa e câmera da mesa. Na sessão (/mestre) abre o
+// mapa que está na mesa, ou outro nos bastidores (active = false; ADR 0048).
 
 // O que está "na mão" esperando o clique no mapa. Monstro repete: cada clique põe mais um.
 type Placing = { label: string; seeds: TokenSeed[]; repeat: boolean }
@@ -31,10 +32,14 @@ type Placing = { label: string; seeds: TokenSeed[]; repeat: boolean }
 type Props = {
   m: MapDetail
   active: boolean // é o mapa que a mesa mostra agora
+  frozen: boolean // na mesa, mas os jogadores continuam vendo como estava antes
+  showing: string // nos bastidores: o que a mesa mostra enquanto isso ('' = nada)
+  onBack: () => void // sair dos bastidores
+  onTakeOff: () => void // saiu da mesa: continua no palco, nos bastidores
   sock: ReturnType<typeof useTableSocket>
   tab: TabId
   onTab: (t: TabId) => void
-  tableTab?: PanelTab // a aba "Mesa", só na sessão
+  tableTab: PanelTab
 }
 
 const settingsOf = (m: MapDetail): MapSettings => ({
@@ -42,7 +47,7 @@ const settingsOf = (m: MapDetail): MapSettings => ({
   showGrid: m.showGrid, feetPerCell: m.feetPerCell, diagonal: m.diagonal,
 })
 
-export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
+export function MapWorkspace({ m, active, frozen, showing, onBack, onTakeOff, sock, tab, onTab, tableTab }: Props) {
   const actions = useMapActions()
   const tokenActions = useTokenActions(m.id)
   const fogAction = useFogActions(m.id)
@@ -59,6 +64,7 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
   const [limitMove, setLimitMove] = useState(true) // arraste para no deslocamento (Alt solta)
   const [asTable, setAsTable] = useState(false) // ver só o que os jogadores veem
   const [sheet, setSheet] = useState<string | null>(null)
+  const [peek, setPeek] = useState<HeroPeek | null>(null)
 
   // Ferramentas do mapa: uma de cada vez.
   const [placing, setPlacing] = useState<Placing | null>(null)
@@ -179,6 +185,13 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
     } catch { /* o erro aparece acima do mapa */ }
   }
 
+  async function takeOff() {
+    try {
+      await actions.setActive.mutateAsync(null)
+      onTakeOff()
+    } catch { /* o erro aparece acima do mapa */ }
+  }
+
   const tabs: PanelTab[] = [
     {
       id: 'grupo', label: 'Grupo', icon: UsersRound,
@@ -216,10 +229,11 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
         </section>
       </>,
     },
-    ...(tableTab ? [tableTab] : []),
+    { id: 'notas', label: 'Notas', icon: NotebookPen, content: <NotesPanel mapId={m.id} /> },
+    tableTab,
   ]
   const error = tokenActions.create.error ?? tokenActions.update.error ?? tokenActions.remove.error
-    ?? actions.setView.error ?? actions.setActive.error
+    ?? actions.setView.error ?? actions.setActive.error ?? actions.setFrozen.error
 
   return (
     <>
@@ -227,7 +241,7 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
         <>
           <div className="stage-bar">
             <strong className="stage-name">{m.name}</strong>
-            <span className="badge">{active ? 'na mesa' : 'fora da mesa'}</span>
+            <span className="badge">{!active ? 'só você vê' : frozen ? 'mesa congelada' : 'na mesa'}</span>
             <div className="stage-tools">
               <Toggle on={limitMove} onClick={() => setLimitMove(!limitMove)} title="O arraste para no deslocamento do token. Segure Alt para soltar só daquela vez.">
                 <Magnet size={16} aria-hidden />Limitar passo
@@ -237,12 +251,16 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
               </Toggle>
               {active ? (
                 <>
+                  {!frozen && (
+                    <button type="button" className="small-btn" disabled={actions.setFrozen.isPending} title="Os jogadores continuam vendo o mapa como está agora, e você monta sem eles verem"
+                      onClick={() => actions.setFrozen.mutate(true)}><Pause size={16} aria-hidden />Congelar mesa</button>
+                  )}
                   <Toggle on={follow} onClick={toggleFollow} title="A tela da mesa acompanha o seu zoom e arraste, ao vivo">
                     <Radio size={16} aria-hidden />Mesa me segue
                   </Toggle>
                   <button type="button" className="small-btn" disabled={follow || actions.setView.isPending} title="A tela da mesa mostra a parte do mapa que você está vendo"
                     onClick={() => actions.setView.mutate({ id: m.id, view })}><MonitorUp size={16} aria-hidden />Enviar visão</button>
-                  <button type="button" className="ghost small-btn" disabled={actions.setActive.isPending} onClick={() => actions.setActive.mutate(null)}>
+                  <button type="button" className="ghost small-btn" disabled={actions.setActive.isPending} onClick={takeOff}>
                     <MonitorOff size={16} aria-hidden />Tirar da mesa
                   </button>
                 </>
@@ -253,6 +271,20 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
               )}
             </div>
           </div>
+          {!active && (
+            <div className="stage-note" role="status">
+              <EyeOff size={16} aria-hidden />
+              <span><strong>Bastidores.</strong> {showing ? <>A mesa continua em <strong>{showing}</strong>.</> : 'A mesa está vazia.'}</span>
+              <button type="button" className="ghost small-btn" onClick={onBack}>{showing ? 'Voltar ao que está na mesa' : 'Fechar o mapa'}</button>
+            </div>
+          )}
+          {active && frozen && (
+            <div className="stage-note" role="status">
+              <Pause size={16} aria-hidden />
+              <span><strong>Mesa congelada.</strong> Eles veem o mapa como estava; o que você fizer agora só aparece ao soltar.</span>
+              <button type="button" className="primary small-btn" disabled={actions.setFrozen.isPending} onClick={() => actions.setFrozen.mutate(false)}><Play size={16} aria-hidden />Soltar a mesa</button>
+            </div>
+          )}
           <ErrorBox error={error} />
           <div className="stage-map" ref={stage}>
             <MapStage className={`map-box ${placing || aligning ? 'aiming' : ''}`} imageUrl={m.imageUrl} width={m.width} height={m.height}
@@ -279,11 +311,12 @@ export function MapWorkspace({ m, active, sock, tab, onTab, tableTab }: Props) {
               </div>
             )}
             {!armed && selected && (
-              <SelectedBar key={selected.id} t={selected} actions={tokenActions} onSheet={setSheet} onClose={() => setSelectedId(null)} />
+              <SelectedBar key={selected.id} t={selected} actions={tokenActions} onSheet={setSheet} onHero={setPeek} onClose={() => setSelectedId(null)} />
             )}
           </div>
         </>
       } />
+      <HeroDialog peek={peek} onClose={() => setPeek(null)} />
       <MonsterDialog slug={sheet} onClose={() => setSheet(null)} />
     </>
   )
@@ -298,8 +331,8 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 }
 
 // Barra do token selecionado, em cima do mapa.
-function SelectedBar({ t, actions, onSheet, onClose }: {
-  t: Token; actions: ReturnType<typeof useTokenActions>; onSheet: (slug: string) => void; onClose: () => void
+function SelectedBar({ t, actions, onSheet, onHero, onClose }: {
+  t: Token; actions: ReturnType<typeof useTokenActions>; onSheet: (slug: string) => void; onHero: (p: HeroPeek) => void; onClose: () => void
 }) {
   const [label, setLabel] = useState(t.label)
   const patch = (p: Parameters<typeof actions.update.mutate>[0]['patch']) => actions.update.mutate({ id: t.id, patch: p })
@@ -325,7 +358,7 @@ function SelectedBar({ t, actions, onSheet, onClose }: {
       <IconButton label={t.hidden ? 'Mostrar na mesa' : 'Ocultar da mesa'} onClick={() => patch({ hidden: !t.hidden })}>
         {t.hidden ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
       </IconButton>
-      {t.kind === 'character' && <Link className="button ghost icon" aria-label={`Ficha de ${t.label}`} title="Ver a ficha" to={`/fichas/${t.characterId}`}><ScrollText size={16} aria-hidden /></Link>}
+      {t.kind === 'character' && <IconButton label="Ver a ficha" onClick={() => onHero({ id: t.characterId!, name: t.label, tab: 'Combate' })}><ScrollText size={16} aria-hidden /></IconButton>}
       {t.kind === 'monster' && <IconButton label="Ver a ficha" onClick={() => onSheet(t.monsterSlug!)}><ScrollText size={16} aria-hidden /></IconButton>}
       <IconButton label="Tirar do mapa" onClick={() => { actions.remove.mutate(t.id); onClose() }}><Trash2 size={16} aria-hidden /></IconButton>
       <IconButton label="Fechar" onClick={onClose}><X size={16} aria-hidden /></IconButton>

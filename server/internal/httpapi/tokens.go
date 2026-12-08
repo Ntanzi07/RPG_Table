@@ -35,6 +35,8 @@ type tokenOut struct {
 	Row           int32  `json:"row"`
 	Hidden        bool   `json:"hidden"`
 	PhotoURL      string `json:"photoUrl,omitempty"`
+	// recorte do retrato (ADR 0046)
+	PhotoCrop json.RawMessage `json:"photoCrop,omitempty"`
 	// Deslocamento em pés (limite do arraste no controle do mestre).
 	// Só preenchido por withMasterInfo nas respostas do MESTRE; 0 = desconhecido (move livre).
 	Speed int `json:"speed,omitempty"`
@@ -83,7 +85,7 @@ func listTokens(ctx context.Context, q *sqlc.Queries, mapID pgtype.UUID) ([]toke
 			o.CharacterID = t.CharacterID.String()
 			o.Label = t.CharacterName.String // sempre o nome atual da ficha
 			if t.CharacterPhoto.Valid && t.CharacterPhoto.String != "" {
-				o.PhotoURL = uploads.URL(t.CharacterPhoto.String)
+				o.PhotoURL, o.PhotoCrop = uploads.URL(t.CharacterPhoto.String), t.CharacterPhotoCrop
 			}
 		}
 		out = append(out, o)
@@ -105,6 +107,7 @@ func (s *Server) masterTokens(ctx context.Context, q *sqlc.Queries, mapID pgtype
 //   - personagem: o que o motor calcula da ficha (Computed.Speed);
 //   - monstro: o do compêndio (andar; se não anda, o maior que tiver — voo, natação…);
 //   - marcador ou sem dado: 0 = move livre.
+//
 // Calcula a ficha a cada chamada: são poucos personagens por mapa e assim a
 // velocidade nunca fica velha (mudou a raça na ficha → muda aqui).
 func (s *Server) withMasterInfo(ctx context.Context, q *sqlc.Queries, tokens []tokenOut) ([]tokenOut, error) {

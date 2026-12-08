@@ -1,6 +1,6 @@
 # 0036 — Enquadramento das imagens do Mundo
 
-- **Status:** Aceita (complementa as ADRs 0023 e 0029)
+- **Status:** Aceita (complementa as ADRs 0023 e 0029; editor e regra por tipo substituídos pela 0047)
 - **Data:** 2026-12-07
 
 ## Contexto

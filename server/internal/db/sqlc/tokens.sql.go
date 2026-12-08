@@ -7,6 +7,7 @@ package sqlc
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -178,7 +179,7 @@ const listTokens = `-- name: ListTokens :many
 
 SELECT t.id, t.map_id, t.kind, t.character_id, t.monster_slug, t.monster_source,
        t.label, t.size, t.col, t.row, t.hidden, t.hp_current, t.hp_max, t.initiative,
-       c.photo AS character_photo, c.name AS character_name,
+       c.photo AS character_photo, c.photo_crop AS character_photo_crop, c.name AS character_name,
        coalesce(e.data->>'speed', '')::text AS monster_speed,
        coalesce(e.data->>'hit_points', '')::text AS monster_hp,
        coalesce(e.data->>'dexterity', '')::text AS monster_dex
@@ -193,25 +194,26 @@ ORDER BY t.created_at
 `
 
 type ListTokensRow struct {
-	ID             pgtype.UUID `json:"id"`
-	MapID          pgtype.UUID `json:"mapId"`
-	Kind           string      `json:"kind"`
-	CharacterID    pgtype.UUID `json:"characterId"`
-	MonsterSlug    pgtype.Text `json:"monsterSlug"`
-	MonsterSource  pgtype.Text `json:"monsterSource"`
-	Label          string      `json:"label"`
-	Size           int16       `json:"size"`
-	Col            int32       `json:"col"`
-	Row            int32       `json:"row"`
-	Hidden         bool        `json:"hidden"`
-	HpCurrent      pgtype.Int4 `json:"hpCurrent"`
-	HpMax          pgtype.Int4 `json:"hpMax"`
-	Initiative     pgtype.Int4 `json:"initiative"`
-	CharacterPhoto pgtype.Text `json:"characterPhoto"`
-	CharacterName  pgtype.Text `json:"characterName"`
-	MonsterSpeed   string      `json:"monsterSpeed"`
-	MonsterHp      string      `json:"monsterHp"`
-	MonsterDex     string      `json:"monsterDex"`
+	ID                 pgtype.UUID     `json:"id"`
+	MapID              pgtype.UUID     `json:"mapId"`
+	Kind               string          `json:"kind"`
+	CharacterID        pgtype.UUID     `json:"characterId"`
+	MonsterSlug        pgtype.Text     `json:"monsterSlug"`
+	MonsterSource      pgtype.Text     `json:"monsterSource"`
+	Label              string          `json:"label"`
+	Size               int16           `json:"size"`
+	Col                int32           `json:"col"`
+	Row                int32           `json:"row"`
+	Hidden             bool            `json:"hidden"`
+	HpCurrent          pgtype.Int4     `json:"hpCurrent"`
+	HpMax              pgtype.Int4     `json:"hpMax"`
+	Initiative         pgtype.Int4     `json:"initiative"`
+	CharacterPhoto     pgtype.Text     `json:"characterPhoto"`
+	CharacterPhotoCrop json.RawMessage `json:"characterPhotoCrop"`
+	CharacterName      pgtype.Text     `json:"characterName"`
+	MonsterSpeed       string          `json:"monsterSpeed"`
+	MonsterHp          string          `json:"monsterHp"`
+	MonsterDex         string          `json:"monsterDex"`
 }
 
 // Tokens no mapa (ADR 0020).
@@ -243,6 +245,7 @@ func (q *Queries) ListTokens(ctx context.Context, mapID pgtype.UUID) ([]ListToke
 			&i.HpMax,
 			&i.Initiative,
 			&i.CharacterPhoto,
+			&i.CharacterPhotoCrop,
 			&i.CharacterName,
 			&i.MonsterSpeed,
 			&i.MonsterHp,

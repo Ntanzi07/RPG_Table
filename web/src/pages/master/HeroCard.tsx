@@ -1,10 +1,13 @@
-import { ArrowUpCircle, ChevronDown, Heart, HeartCrack, Moon, ShieldPlus, Sparkles, Sunrise, Swords } from 'lucide-react'
+import { ArrowUpCircle, Backpack, ChevronDown, Heart, HeartCrack, Moon, ShieldPlus, Sparkles, Sunrise, Swords } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useLevelUp, useSessionAction } from '../../api/hooks'
 import type { CharacterFull, SessionOp } from '../../api/types'
 import { ClassIcon } from '../../components/ClassIcon'
+import { FocusImage } from '../../components/FocusImage'
+import { cropOf } from '../../lib/crop'
 import { ErrorBox } from '../../components/common'
+import { HeroDialog, type HeroPeek } from './HeroDialog'
 
 const title = (slug: string) => slug[0].toUpperCase() + slug.slice(1)
 
@@ -26,6 +29,7 @@ export function HeroCard({ h, conditions, online, selected, mapAction }: {
   const [amount, setAmount] = useState('')
   const [pickCond, setPickCond] = useState(false)
   const [more, setMore] = useState(false)
+  const [peek, setPeek] = useState<HeroPeek | null>(null)
   const n = Math.max(0, Math.floor(Number(amount) || 0))
   const max = h.computed.hpMax
   const hp = h.sheet.hpCurrent ?? max
@@ -35,17 +39,19 @@ export function HeroCard({ h, conditions, online, selected, mapAction }: {
   const low = hp > 0 && hp <= max / 4
   const cls = h.classes[0]?.class ?? ''
   const level = h.computed.level
+  const casters = h.computed.spellcasting.filter((x) => x.mode)
+  const slots = h.computed.spellcasting.flatMap((x) => Object.entries(x.slots)).filter(([, total]) => total > 0)
   const apply = (op: SessionOp) => { send(op); setAmount('') }
 
   return (
     <article ref={card} className={`hero-card ${hp === 0 ? 'down' : ''} ${selected ? 'selected' : ''}`}>
       <header className="hero-head">
         <div className="hero-portrait">
-          {h.photo ? <img src={h.photo} alt="" /> : <span>{h.name[0]}</span>}
+          {h.photo ? <FocusImage src={h.photo} focus={cropOf(h.photoCrop, 'tall')} /> : <span>{h.name[0]}</span>}
           <span className={`presence-dot ${online ? 'on' : ''}`} title={online ? 'conectado' : 'desconectado'} />
         </div>
         <div className="hero-id">
-          <Link to={`/fichas/${h.id}`} className="hero-name">{h.name}</Link>
+          <button type="button" className="hero-name" title="Ver a ficha aqui" onClick={() => setPeek({ id: h.id, name: h.name, tab: 'Combate' })}>{h.name}</button>
           <span className="entry-meta with-icon">{cls && <ClassIcon slug={cls} size={14} />}{h.classSummary} · {h.raceName}</span>
           <span className="entry-meta">{h.ownerName} · {online ? 'conectado' : 'fora'}</span>
         </div>
@@ -69,6 +75,17 @@ export function HeroCard({ h, conditions, online, selected, mapAction }: {
         {low && <p className="status-line danger"><Heart size={14} aria-hidden /> PV baixo</p>}
       </div>
 
+      <dl className="hero-facts">
+        <div title="Percepção passiva"><dt>Percepção</dt><dd>{h.computed.passivePerception}</dd></div>
+        <div title="Deslocamento por turno"><dt>Desloc.</dt><dd>{h.computed.speed} pés</dd></div>
+        {casters.map((x) => <div key={x.classSlug} title={`CD das magias de ${x.class}`}><dt>CD magia</dt><dd>{x.saveDc}</dd></div>)}
+        {slots.length > 0 && (
+          <div title="Espaços de magia que sobram, por círculo">
+            <dt>Espaços</dt><dd>{slots.map(([lvl, total]) => `${lvl}º ${total - (se.slotsUsed[lvl] ?? 0)}/${total}`).join(' · ')}</dd>
+          </div>
+        )}
+      </dl>
+
       <form className="hp-controls" onSubmit={(e) => { e.preventDefault(); if (n) apply({ damage: n }) }}>
         <input type="number" inputMode="numeric" min={0} value={amount} placeholder="0" aria-label={`Quantidade para ${h.name}`}
           onChange={(e) => setAmount(e.target.value)} />
@@ -89,7 +106,6 @@ export function HeroCard({ h, conditions, online, selected, mapAction }: {
         <button type="button" className="ghost small-btn" aria-expanded={pickCond} onClick={() => setPickCond(!pickCond)}>
           {pickCond ? 'Fechar' : '+ Condição'}
         </button>
-        {se.levelUp && <span className="badge" title={`Subiu do ${se.levelUp.from}º para o ${se.levelUp.to}º; o jogador ainda não confirmou as escolhas`}>nível novo: aguardando jogador</span>}
       </div>
       {pickCond && (
         <div className="chips condition-chips">
@@ -113,13 +129,24 @@ export function HeroCard({ h, conditions, online, selected, mapAction }: {
         </div>
       )}
 
-      {/* Descanso de UM herói (quando só ele descansa) e subir de nível */}
+      {se.levelUp && (
+        <p className="hero-pending">
+          <span>Nível {se.levelUp.to}: falta o jogador escolher.</span>
+          <Link to={`/fichas/${h.id}/subir-nivel`}>Fazer as escolhas</Link>
+        </p>
+      )}
       <div className="hero-more">
+        <button type="button" className="small-btn" onClick={() => setPeek({ id: h.id, name: h.name, tab: 'Inventário' })}><Backpack size={14} aria-hidden />Inventário</button>
+        <button type="button" className="small-btn" disabled={levelUp.isPending || level >= 20} title={level >= 20 ? 'Já está no nível máximo' : `Do nível ${level} para o ${level + 1}`}
+          onClick={() => confirm(`Subir ${h.name} para o nível ${level + 1}? Os PV máximos sobem; o jogador escolhe o resto na ficha.`) && levelUp.mutate({ id: h.id })}>
+          <ArrowUpCircle size={14} aria-hidden />Subir nível
+        </button>
         {mapAction}
         <button type="button" className="ghost small-btn" aria-expanded={more} onClick={() => setMore(!more)}>
-          Descanso e nível<ChevronDown size={14} aria-hidden />
+          Descanso<ChevronDown size={14} aria-hidden />
         </button>
       </div>
+      {/* descanso de UM herói, quando só ele descansa */}
       {more && <footer className="hero-foot">
         <button type="button" className="ghost small-btn" disabled={act.isPending}
           title="Bruxo recupera os espaços; os dados de vida o jogador gasta na ficha"
@@ -130,15 +157,9 @@ export function HeroCard({ h, conditions, online, selected, mapAction }: {
           onClick={() => confirm(`Descanso longo para ${h.name}? PV cheios, espaços de volta.`) && send({ rest: 'long' })}>
           <Moon size={14} aria-hidden />Longo
         </button>
-        <span className="hero-level">
-          <span className="label">Nível</span><strong className="num">{level}</strong>
-        </span>
-        <button type="button" className="small-btn" disabled={levelUp.isPending || level >= 20}
-          onClick={() => confirm(`Subir ${h.name} para o nível ${level + 1}? Os PV máximos sobem; o jogador escolhe o resto na ficha.`) && levelUp.mutate({ id: h.id })}>
-          <ArrowUpCircle size={14} aria-hidden />Subir nível
-        </button>
       </footer>}
       <ErrorBox error={act.error ?? levelUp.error} />
+      <HeroDialog peek={peek} onClose={() => setPeek(null)} />
     </article>
   )
 }

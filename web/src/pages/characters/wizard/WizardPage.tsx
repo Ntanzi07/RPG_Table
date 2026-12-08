@@ -3,16 +3,17 @@ import { ArrowLeft, ArrowRight, Check, RotateCcw, Save, Sparkles, UserRound, X }
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useBlocker, useNavigate, useParams } from 'react-router'
 import { api, errorMessage } from '../../../api/client'
-import { useBuilderOptions, useCharacter, usePreview, useProgression, useSaveCharacter } from '../../../api/hooks'
-import { emptySheet, isFull, type CharacterFull, type Sheet } from '../../../api/types'
+import { photoForm, useBuilderOptions, useCharacter, usePreview, useProgression, useSaveCharacter } from '../../../api/hooks'
+import { emptySheet, isFull, type CharacterFull, type PhotoChange, type Sheet } from '../../../api/types'
 import { ErrorBox, Loading, Page } from '../../../components/common'
 import { InfoDialog } from '../../../components/InfoDialog'
+import type { PortraitDraft } from '../../../components/PortraitPicker'
 import { ContentCampaign } from '../../../lib/campaign'
 import { Combat, ComputedWarnings, CoreStats, SpellSlots, FeaturesAndProfs, SavesAndSkills } from '../ComputedView'
 import { InventoryEditor } from '../InventoryEditor'
 import { changedKeys, mergeEdits } from './edit'
 import { buildInventory, pendingEquipment, type Selections } from './equipment'
-import { draftStep, makeFlow, STEP, STEPS, stepStatus, visibleSteps, type Flow } from './flow'
+import { draftStep, makeFlow, pendingStep, STEP, STEPS, stepStatus, visibleSteps, type Flow } from './flow'
 import {
   AbilityStep, BackgroundStep, ChoicesStep, ClassChoicesStep, ClassLevelStep, ClassStep, DetailsStep, EquipmentStep, RaceStep, SpellsStep,
 } from './steps'
@@ -54,16 +55,22 @@ function Wizard({ hero }: { hero?: CharacterFull }) {
   const [initial] = useState(() => (hero ? null : loadDraft()))
   const [base] = useState<Sheet>(() => hero?.sheet ?? emptySheet()) // como estava ao abrir
   const [s, setS] = useState<Sheet>(initial?.sheet ?? base)
-  const [wantedStep, setStep] = useState(() => initial?.step ?? (editing && new URLSearchParams(location.search).get('passo') === 'escolhas' ? STEP['Escolhas'] : 0))
+  // ?passo=escolhas: abre onde está a primeira escolha que falta (só dá para saber com o cálculo)
+  const [seekChoice, setSeekChoice] = useState(() => editing && new URLSearchParams(location.search).get('passo') === 'escolhas')
+  const [wantedStep, setStep] = useState(() => initial?.step ?? (seekChoice ? STEP['Escolhas'] : 0))
   const [sel, setSel] = useState<Selections>(initial?.sel ?? {})
   const [selFor, setSelFor] = useState(initial?.selFor ?? '')
   // Retrato escolhido no criador: fica só na memória (arquivo não cabe no rascunho do
   // navegador) e sobe logo depois que a ficha é criada — a rota de foto precisa do id.
   // A URL de prévia nasce no clique (e é liberada ao trocar/tirar/criar).
-  const [portrait, setPortraitState] = useState<{ file: File; url: string } | null>(null)
-  const setPortrait = (file: File | null) => {
-    if (portrait) URL.revokeObjectURL(portrait.url)
-    setPortraitState(file ? { file, url: URL.createObjectURL(file) } : null)
+  const [portrait, setPortraitState] = useState<PortraitDraft | null>(null)
+  const setPortrait = (v: PhotoChange | null) => {
+    if (v && !v.file) { // só o recorte: continua a imagem escolhida antes, ou a que já está salva
+      setPortraitState({ file: null, url: hero?.photo ?? '', ...portrait, crop: v.crop })
+      return
+    }
+    if (portrait?.file) URL.revokeObjectURL(portrait.url)
+    setPortraitState(v?.file ? { ...v, url: URL.createObjectURL(v.file) } : null)
   }
   const set = <K extends keyof Sheet>(k: K, v: Sheet[K]) => setS((prev) => ({ ...prev, [k]: v }))
 
@@ -91,6 +98,10 @@ function Wizard({ hero }: { hero?: CharacterFull }) {
 
   const debounced = useDebounced(full, 250)
   const preview = usePreview(debounced)
+  if (seekChoice && preview.data) {
+    setSeekChoice(false)
+    setStep(pendingStep(preview.data))
+  }
   // Enquanto o rascunho mudou e o cálculo novo não chegou, avisa que é provisório.
   const stale = debounced !== full || preview.isFetching
   const save = useSaveCharacter(hero?.id)
@@ -106,10 +117,8 @@ function Wizard({ hero }: { hero?: CharacterFull }) {
 
   async function uploadPortrait(id: string, done: string) {
     if (!portrait) return
-    const fd = new FormData()
-    fd.append('photo', portrait.file)
     try {
-      await api.post(`/api/characters/${id}/photo`, fd)
+      await api.post(`/api/characters/${id}/photo`, photoForm(portrait))
       await qc.invalidateQueries({ queryKey: ['characters'] })
     } catch (err) {
       alert(`${done}, mas o retrato não subiu (${errorMessage(err)}). Dá para enviar de novo na ficha.`)
@@ -209,7 +218,7 @@ function Wizard({ hero }: { hero?: CharacterFull }) {
           {step === STEP['Equipamento'] && !editing && <EquipmentStep {...props} sel={activeSel} setSel={updateSel} gold={opts.data?.background.gold ?? 0} inventory={full.inventory} />}
           {step === STEP['Magias'] && <SpellsStep {...props} scope="leveled" />}
           {step === STEP['Truques'] && <SpellsStep {...props} scope="cantrips" />}
-          {step === STEP['Detalhes'] && <DetailsStep {...props} photo={hero?.photo} portrait={portrait} setPortrait={setPortrait} />}
+          {step === STEP['Detalhes'] && <DetailsStep {...props} hero={hero} portrait={portrait} setPortrait={setPortrait} />}
           {step === STEP['Revisão'] && (preview.data ? (
             <>
               <h3 className="review-name">{full.name || 'Sem nome'}</h3>
@@ -331,7 +340,7 @@ function WizardTimeline({ step, status, flow, onGo }: {
               <span className="wt-dot" aria-hidden>
                 {status[i] && i !== step ? <Check size={sub ? 10 : 13} strokeWidth={2.5} /> : sub ? '' : flow.number(i)}
               </span>
-              <span className="wt-label">{x.name}</span>
+              <span className="wt-label">{x.short ?? x.name}</span>
             </button>
           </li>
         )

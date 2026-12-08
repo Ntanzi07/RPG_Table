@@ -3,9 +3,9 @@ import { useEffect, useRef, type ReactNode } from 'react'
 
 // Janela de detalhes (item, magia, traço). <dialog> nativo com showModal():
 // o navegador cuida do foco preso dentro, do Esc e de devolver o foco ao botão
-// que abriu. Clicar fora (no fundo escuro) também fecha.
-export function InfoDialog({ open, onClose, title, kicker, icon, children }: {
-  open: boolean; onClose: () => void; title: string; kicker?: string; icon?: ReactNode; children: ReactNode
+// que abriu. Clicar fora (no fundo escuro) também fecha, menos com keepOpen (trabalho em andamento).
+export function InfoDialog({ open, onClose, title, kicker, icon, keepOpen, children }: {
+  open: boolean; onClose: () => void; title: string; kicker?: string; icon?: ReactNode; keepOpen?: boolean; children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -16,8 +16,9 @@ export function InfoDialog({ open, onClose, title, kicker, icon, children }: {
   }, [open])
 
   return (
-    <dialog ref={ref} className="info-dialog" onClose={onClose}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <dialog ref={ref} className="info-dialog"
+      onClose={(e) => { if (e.target === e.currentTarget) onClose() }} // e não o de uma janela aberta dentro desta
+      onClick={(e) => { if (!keepOpen && e.target === e.currentTarget) onClose() }}>
       {open && (
         <div className="info-dialog-body">
           <header>

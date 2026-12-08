@@ -56,7 +56,7 @@ UPDATE campaigns SET master_id = $2, updated_at = now() WHERE id = $1;
 
 -- name: ListCampaignMembers :many
 -- O mestre primeiro, depois os jogadores; com os heróis de cada um nesta campanha.
-SELECT u.id, u.username, u.photo, (u.id = c.master_id)::bool AS master,
+SELECT u.id, u.username, u.photo, u.photo_crop, (u.id = c.master_id)::bool AS master,
        (SELECT coalesce(array_agg(h.name ORDER BY lower(h.name)), '{}') FROM characters h
         WHERE h.owner_id = u.id AND h.campaign_id = c.id)::text[] AS heroes
 FROM campaigns c

@@ -19,7 +19,7 @@ func (s *Server) handleListUsers(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]userResponse, 0, len(rows))
 	for _, u := range rows {
-		out = append(out, userResponse{u.ID, u.Username, u.IsAdmin, u.Email.String, u.Google, u.HasPassword, uploads.URL(u.Photo)})
+		out = append(out, userResponse{u.ID, u.Username, u.IsAdmin, u.Email.String, u.Google, u.HasPassword, uploads.URL(u.Photo), u.PhotoCrop})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -40,7 +40,11 @@ Cada cor tem **um único significado** no jogo. Usar só em componentes (barra d
 | `--status-condition` | `#FFB224` | condição/aviso (envenenado, caído…) |
 | `--status-info` | `#0090FF` | info, turno atual |
 
-### 1.4 Regras de cor
+### 1.4 Temas (ADR 0046)
+Os valores acima são do tema Escuro, o padrão. Preto, Meia-noite, Claro e Pergaminho trocam os valores dos mesmos tokens
+(`web/src/styles/tokens.css`). Nos claros, a mesa, a entrada e o texto sobre imagem continuam escuros.
+
+### 1.5 Regras de cor
 - Paleta de arte **só em arte**. Cor de status **só em componente**. Nunca misturar as duas no mesmo elemento.
 - Cor de status sempre acompanhada de **ícone ou texto** (ex.: `♥ 12/42`, `☠ Envenenado`). Nunca usar a cor sozinha para comunicar algo.
 - A interface é majoritariamente neutra; cor é exceção, não regra.
@@ -103,7 +107,7 @@ Mínima. O app fica aberto numa tela na mesa durante a sessão inteira.
 - Só transições curtas (150–250ms) em troca de tela, abrir/fechar painel e rolagem de dado.
 - Animar apenas `opacity` e `transform`.
 - Nada de animação contínua, parallax ou efeito decorativo em loop.
-- Respeitar `prefers-reduced-motion`.
+- Respeitar `prefers-reduced-motion` e a opção "Animações" da conta.
 
 ---
 

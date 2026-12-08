@@ -100,7 +100,7 @@ func (q *Queries) DeleteCharacter(ctx context.Context, id pgtype.UUID) (pgtype.T
 }
 
 const getCharacter = `-- name: GetCharacter :one
-SELECT c.id, c.owner_id, c.name, c.photo, c.race, c.subrace, c.background, c.classes, c.alignment, c.xp, c.ability_method, c.abilities, c.ability_adjust, c.skills, c.inventory, c.spells, c.currency, c.hp_current, c.hp_temp, c.hp_max_override, c.ac_bonus, c.story, c.appearance, c.personality, c.notes, c.created_at, c.updated_at, c.choices, c.session, c.campaign_id, u.username AS owner_name, coalesce(k.name, '') AS campaign_name
+SELECT c.id, c.owner_id, c.name, c.photo, c.race, c.subrace, c.background, c.classes, c.alignment, c.xp, c.ability_method, c.abilities, c.ability_adjust, c.skills, c.inventory, c.spells, c.currency, c.hp_current, c.hp_temp, c.hp_max_override, c.ac_bonus, c.story, c.appearance, c.personality, c.notes, c.created_at, c.updated_at, c.choices, c.session, c.campaign_id, c.photo_crop, u.username AS owner_name, coalesce(k.name, '') AS campaign_name
 FROM characters c
 JOIN users u ON u.id = c.owner_id
 LEFT JOIN campaigns k ON k.id = c.campaign_id
@@ -138,6 +138,7 @@ type GetCharacterRow struct {
 	Choices       json.RawMessage    `json:"choices"`
 	Session       json.RawMessage    `json:"session"`
 	CampaignID    pgtype.UUID        `json:"campaignId"`
+	PhotoCrop     json.RawMessage    `json:"photoCrop"`
 	OwnerName     string             `json:"ownerName"`
 	CampaignName  string             `json:"campaignName"`
 }
@@ -176,6 +177,7 @@ func (q *Queries) GetCharacter(ctx context.Context, id pgtype.UUID) (GetCharacte
 		&i.Choices,
 		&i.Session,
 		&i.CampaignID,
+		&i.PhotoCrop,
 		&i.OwnerName,
 		&i.CampaignName,
 	)
@@ -184,7 +186,7 @@ func (q *Queries) GetCharacter(ctx context.Context, id pgtype.UUID) (GetCharacte
 
 const listCharacters = `-- name: ListCharacters :many
 
-SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo,
+SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo, c.photo_crop,
        c.race, c.subrace, c.background, c.classes, c.updated_at,
        c.campaign_id, coalesce(k.name, '') AS campaign_name
 FROM characters c
@@ -205,6 +207,7 @@ type ListCharactersRow struct {
 	OwnerName    string             `json:"ownerName"`
 	Name         string             `json:"name"`
 	Photo        pgtype.Text        `json:"photo"`
+	PhotoCrop    json.RawMessage    `json:"photoCrop"`
 	Race         string             `json:"race"`
 	Subrace      string             `json:"subrace"`
 	Background   string             `json:"background"`
@@ -231,6 +234,7 @@ func (q *Queries) ListCharacters(ctx context.Context, arg ListCharactersParams) 
 			&i.OwnerName,
 			&i.Name,
 			&i.Photo,
+			&i.PhotoCrop,
 			&i.Race,
 			&i.Subrace,
 			&i.Background,
@@ -397,23 +401,38 @@ func (q *Queries) SetCharacterLevel(ctx context.Context, arg SetCharacterLevelPa
 }
 
 const setCharacterPhoto = `-- name: SetCharacterPhoto :one
-UPDATE characters c SET photo = $2, updated_at = now()
+UPDATE characters c SET photo = $2, photo_crop = $3, updated_at = now()
 FROM (SELECT photo AS old_photo FROM characters WHERE id = $1) old
 WHERE c.id = $1
 RETURNING old.old_photo
 `
 
 type SetCharacterPhotoParams struct {
-	ID    pgtype.UUID `json:"id"`
-	Photo pgtype.Text `json:"photo"`
+	ID        pgtype.UUID     `json:"id"`
+	Photo     pgtype.Text     `json:"photo"`
+	PhotoCrop json.RawMessage `json:"photoCrop"`
 }
 
 // Devolve a foto ANTIGA, para o handler apagar o arquivo do disco.
 func (q *Queries) SetCharacterPhoto(ctx context.Context, arg SetCharacterPhotoParams) (pgtype.Text, error) {
-	row := q.db.QueryRow(ctx, setCharacterPhoto, arg.ID, arg.Photo)
+	row := q.db.QueryRow(ctx, setCharacterPhoto, arg.ID, arg.Photo, arg.PhotoCrop)
 	var old_photo pgtype.Text
 	err := row.Scan(&old_photo)
 	return old_photo, err
+}
+
+const setCharacterPhotoCrop = `-- name: SetCharacterPhotoCrop :exec
+UPDATE characters SET photo_crop = $2, updated_at = now() WHERE id = $1
+`
+
+type SetCharacterPhotoCropParams struct {
+	ID        pgtype.UUID     `json:"id"`
+	PhotoCrop json.RawMessage `json:"photoCrop"`
+}
+
+func (q *Queries) SetCharacterPhotoCrop(ctx context.Context, arg SetCharacterPhotoCropParams) error {
+	_, err := q.db.Exec(ctx, setCharacterPhotoCrop, arg.ID, arg.PhotoCrop)
+	return err
 }
 
 const setCharacterSession = `-- name: SetCharacterSession :exec

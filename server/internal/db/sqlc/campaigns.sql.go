@@ -7,6 +7,7 @@ package sqlc
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -36,7 +37,7 @@ func (q *Queries) AdoptCampaigns(ctx context.Context, masterID pgtype.UUID) erro
 }
 
 const createCampaign = `-- name: CreateCampaign :one
-INSERT INTO campaigns (name, summary, master_id) VALUES ($1, $2, $3) RETURNING id, name, summary, created_at, updated_at, master_id, active_map_id, active_scene_id, packages
+INSERT INTO campaigns (name, summary, master_id) VALUES ($1, $2, $3) RETURNING id, name, summary, created_at, updated_at, master_id, active_map_id, active_scene_id, packages, frozen_table, session_notes
 `
 
 type CreateCampaignParams struct {
@@ -58,6 +59,8 @@ func (q *Queries) CreateCampaign(ctx context.Context, arg CreateCampaignParams) 
 		&i.ActiveMapID,
 		&i.ActiveSceneID,
 		&i.Packages,
+		&i.FrozenTable,
+		&i.SessionNotes,
 	)
 	return i, err
 }
@@ -184,7 +187,7 @@ func (q *Queries) ListCampaignHeroIDs(ctx context.Context, campaignID pgtype.UUI
 }
 
 const listCampaignMembers = `-- name: ListCampaignMembers :many
-SELECT u.id, u.username, u.photo, (u.id = c.master_id)::bool AS master,
+SELECT u.id, u.username, u.photo, u.photo_crop, (u.id = c.master_id)::bool AS master,
        (SELECT coalesce(array_agg(h.name ORDER BY lower(h.name)), '{}') FROM characters h
         WHERE h.owner_id = u.id AND h.campaign_id = c.id)::text[] AS heroes
 FROM campaigns c
@@ -195,11 +198,12 @@ ORDER BY (u.id = c.master_id) DESC, lower(u.username)
 `
 
 type ListCampaignMembersRow struct {
-	ID       pgtype.UUID `json:"id"`
-	Username string      `json:"username"`
-	Photo    string      `json:"photo"`
-	Master   bool        `json:"master"`
-	Heroes   []string    `json:"heroes"`
+	ID        pgtype.UUID     `json:"id"`
+	Username  string          `json:"username"`
+	Photo     string          `json:"photo"`
+	PhotoCrop json.RawMessage `json:"photoCrop"`
+	Master    bool            `json:"master"`
+	Heroes    []string        `json:"heroes"`
 }
 
 // O mestre primeiro, depois os jogadores; com os heróis de cada um nesta campanha.
@@ -216,6 +220,7 @@ func (q *Queries) ListCampaignMembers(ctx context.Context, id pgtype.UUID) ([]Li
 			&i.ID,
 			&i.Username,
 			&i.Photo,
+			&i.PhotoCrop,
 			&i.Master,
 			&i.Heroes,
 		); err != nil {

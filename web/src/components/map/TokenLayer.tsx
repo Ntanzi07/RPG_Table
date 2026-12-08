@@ -13,7 +13,8 @@ import type Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Circle, Group, Image as KImage, Layer, Line, Shape, Text } from 'react-konva'
 
-import type { Cell, Token } from '../../api/types'
+import type { Cell, ImageFocus, Token } from '../../api/types'
+import { cropFrame, cropOf } from '../../lib/crop'
 import { cellCenter, cellOrigin, clampCell, distanceCells, reachArea, reachCells, sameCell, snapCell } from './geometry'
 import { useHTMLImage } from './useImage'
 import type { Grid } from './view'
@@ -208,7 +209,7 @@ function TokenNode({ t, at, grid, draggable, selected, turn, onClick, onDragStar
       {img ? (
         // foto recortada em círculo
         <Group clipFunc={(ctx) => ctx.arc(d / 2, d / 2, r - 2, 0, Math.PI * 2)}>
-          <KImage image={img} {...cover(img, d / 2 - r, d / 2 - r, r * 2)} />
+          <KImage image={img} {...cover(img, cropOf(t.photoCrop, 'square'), d / 2 - r, d / 2 - r, r * 2)} />
         </Group>
       ) : (
         <Text text={initials(t.label)} width={d} height={d} align="center" verticalAlign="middle"
@@ -257,11 +258,11 @@ function initials(label: string) {
 }
 
 // Ajuste tipo "object-fit: cover" para a foto preencher o círculo.
-function cover(img: HTMLImageElement, x: number, y: number, size: number) {
-  const s = Math.max(size / img.width, size / img.height)
-  const w = img.width * s
-  const h = img.height * s
-  return { x: x + (size - w) / 2, y: y + (size - h) / 2, width: w, height: h }
+function cover(img: HTMLImageElement, focus: ImageFocus, x: number, y: number, size: number) {
+  const f = cropFrame(focus, 'square', img.width / img.height)
+  const w = size / f.w
+  const h = size / f.h
+  return { x: x - f.left * w, y: y - f.top * h, width: w, height: h }
 }
 
 function setCursor(e: Konva.KonvaEventObject<MouseEvent>, c: string) {
