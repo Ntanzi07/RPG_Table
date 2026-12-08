@@ -24,8 +24,10 @@ type Props = {
   feetPerCell: number
   diagonal: '5e' | 'alt'
   editable?: boolean
+  inert?: boolean // ferramenta ativa: o clique passa pelos tokens e vai para o mapa
   limit?: boolean // respeitar o deslocamento ao arrastar (padrão: sim; Alt solta)
   selectedId?: string | null
+  turnId?: string | null // de quem é a vez no combate: aro branco
   onSelect?: (t: Token) => void
   onMove?: (t: Token, to: Cell) => void // soltou num quadrado diferente
   onDragCell?: (t: Token, to: Cell | null) => void // quadrado atual durante o arraste (null = acabou)
@@ -35,7 +37,7 @@ type Props = {
 // Arraste em andamento: quadrado onde o token fica se soltar agora.
 type Drag = { id: string; to: Cell; free: boolean }
 
-export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, limit = true, selectedId, onSelect, onMove, onDragCell, ghosts }: Props) {
+export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, inert, limit = true, selectedId, turnId, onSelect, onMove, onDragCell, ghosts }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null)
   // O que o teclado precisa para refazer a conta sem o ponteiro se mexer
   // (apertar/soltar Alt no meio do arraste): token, nó e quadrado sob o ponteiro.
@@ -90,7 +92,7 @@ export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, limi
   const dragMax = dragging ? reachCells(dragging.speed, feetPerCell) : null
 
   return (
-    <Layer>
+    <Layer listening={!inert}>
       {dragging && dragMax !== null && (
         <Reach from={dragging} size={dragging.size} max={dragMax} diagonal={diagonal} grid={grid} free={drag!.free} />
       )}
@@ -104,7 +106,7 @@ export function TokenLayer({ tokens, grid, feetPerCell, diagonal, editable, limi
       {ordered.map((t) => {
         const ghost = ghosts?.[t.id]
         return (
-          <TokenNode key={t.id} t={t} grid={grid} draggable={editable} selected={selectedId === t.id}
+          <TokenNode key={t.id} t={t} grid={grid} draggable={editable} selected={selectedId === t.id} turn={turnId === t.id}
             at={ghost ?? t}
             onClick={() => onSelect?.(t)}
             onDragStart={(node, e) => {
@@ -173,6 +175,7 @@ type NodeProps = {
   grid: Grid
   draggable?: boolean
   selected: boolean
+  turn: boolean
   onClick: () => void
   onDragStart: (node: Konva.Group, e: PointerKeys) => void
   onDragMove: (node: Konva.Group, e: PointerKeys) => void
@@ -182,14 +185,14 @@ type PointerKeys = { altKey: boolean }
 
 const COLORS: Record<Token['kind'], string> = { character: '#2f6fb5', monster: '#a33a2c', marker: '#b5892f' }
 
-function TokenNode({ t, at, grid, draggable, selected, onClick, onDragStart, onDragMove, onDragEnd }: NodeProps) {
+function TokenNode({ t, at, grid, draggable, selected, turn, onClick, onDragStart, onDragMove, onDragEnd }: NodeProps) {
   const img = useHTMLImage(t.photoUrl)
   const d = grid.size * t.size
   const r = d / 2 - Math.max(2, grid.size * 0.06)
   const pos = cellOrigin(grid, at)
 
   return (
-    <Group x={pos.x} y={pos.y} draggable={draggable} opacity={t.hidden ? 0.5 : 1}
+    <Group x={pos.x} y={pos.y} draggable={draggable} opacity={t.hidden || t.down ? 0.5 : 1}
       onClick={(e) => { e.cancelBubble = true; onClick() }}
       onTap={(e) => { e.cancelBubble = true; onClick() }}
       onDragStart={(e) => onDragStart(e.currentTarget as Konva.Group, keys(e.evt))}
@@ -197,6 +200,7 @@ function TokenNode({ t, at, grid, draggable, selected, onClick, onDragStart, onD
       onDragEnd={(e) => onDragEnd(e.currentTarget as Konva.Group, keys(e.evt))}
       onMouseEnter={(e) => draggable && setCursor(e, 'grab')}
       onMouseLeave={(e) => setCursor(e, '')}>
+      {turn && <Circle x={d / 2} y={d / 2} radius={d / 2 + grid.size * 0.04} stroke="#fff" strokeWidth={Math.max(3, grid.size * 0.07)} listening={false} />}
       {/* círculo de fundo + borda (amarela quando selecionado) */}
       <Circle x={d / 2} y={d / 2} radius={r} fill={COLORS[t.kind]}
         stroke={selected ? '#ffd54a' : '#111'} strokeWidth={selected ? 4 : 2}
@@ -210,6 +214,10 @@ function TokenNode({ t, at, grid, draggable, selected, onClick, onDragStart, onD
         <Text text={initials(t.label)} width={d} height={d} align="center" verticalAlign="middle"
           fontSize={r * 0.8} fontStyle="bold" fill="#fff" listening={false} />
       )}
+      {/* monstro com 0 PV: X por cima */}
+      {t.down && [[0.25, 0.25, 0.75, 0.75], [0.75, 0.25, 0.25, 0.75]].map((p, i) => (
+        <Line key={i} points={p.map((v) => v * d)} stroke="#fff" strokeWidth={d * 0.08} lineCap="round" listening={false} />
+      ))}
       {/* nome embaixo */}
       <Text text={t.label} y={d - 2} width={Math.max(d, grid.size * 2)} x={Math.min(0, (d - grid.size * 2) / 2)}
         align="center" fontSize={Math.max(10, grid.size * 0.2)} fill="#fff"

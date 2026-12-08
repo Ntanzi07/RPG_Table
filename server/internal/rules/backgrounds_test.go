@@ -6,14 +6,14 @@ import (
 	"testing"
 )
 
-// Antecedentes do Pacote Nysara: 2 perícias cada, referências que existem,
+// Antecedentes do Common Pack: 2 perícias cada, referências que existem,
 // escolhas de ferramenta chegam ao criador e as escolhidas entram na ficha.
-func TestNysaraBackgrounds(t *testing.T) {
+func TestPackBackgrounds(t *testing.T) {
 	c := srdCatalog(t)
 	n := 0
 	for key, raw := range c.entries {
 		slug, ok := strings.CutPrefix(key, "backgrounds/")
-		if !ok || !strings.Contains(string(raw), `"nysara"`) {
+		if !ok || !strings.Contains(string(raw), `"common"`) {
 			continue
 		}
 		n++

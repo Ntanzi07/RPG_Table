@@ -87,12 +87,12 @@ function NewAccountForm({ title, intro, submit, mutation, footer }: {
   )
 }
 
-// /setup — primeiro acesso: cria o admin (que também começa como mestre).
+// /setup — primeiro acesso: cria o admin (que fica com a primeira campanha).
 export function SetupPage() {
   return (
     <NewAccountForm
       title="Primeiro acesso"
-      intro="Crie a conta de admin. Ela também começa como mestre — dá para passar o papel de mestre depois."
+      intro="Crie a conta de admin. Ela cuida das contas do site e começa mestrando a primeira campanha."
       submit="Criar admin"
       mutation={useSetup()}
     />

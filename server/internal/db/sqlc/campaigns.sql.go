@@ -11,17 +11,42 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const addCampaignMember = `-- name: AddCampaignMember :exec
+INSERT INTO campaign_members (campaign_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING
+`
+
+type AddCampaignMemberParams struct {
+	CampaignID pgtype.UUID `json:"campaignId"`
+	UserID     pgtype.UUID `json:"userId"`
+}
+
+func (q *Queries) AddCampaignMember(ctx context.Context, arg AddCampaignMemberParams) error {
+	_, err := q.db.Exec(ctx, addCampaignMember, arg.CampaignID, arg.UserID)
+	return err
+}
+
+const adoptCampaigns = `-- name: AdoptCampaigns :exec
+UPDATE campaigns SET master_id = $1 WHERE master_id IS NULL
+`
+
+// Primeira conta do site: fica com as campanhas que nasceram com o banco.
+func (q *Queries) AdoptCampaigns(ctx context.Context, masterID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, adoptCampaigns, masterID)
+	return err
+}
+
 const createCampaign = `-- name: CreateCampaign :one
-INSERT INTO campaigns (name, summary) VALUES ($1, $2) RETURNING id, name, summary, created_at, updated_at
+INSERT INTO campaigns (name, summary, master_id) VALUES ($1, $2, $3) RETURNING id, name, summary, created_at, updated_at, master_id, active_map_id, active_scene_id, packages
 `
 
 type CreateCampaignParams struct {
-	Name    string `json:"name"`
-	Summary string `json:"summary"`
+	Name     string      `json:"name"`
+	Summary  string      `json:"summary"`
+	MasterID pgtype.UUID `json:"masterId"`
 }
 
 func (q *Queries) CreateCampaign(ctx context.Context, arg CreateCampaignParams) (Campaign, error) {
-	row := q.db.QueryRow(ctx, createCampaign, arg.Name, arg.Summary)
+	row := q.db.QueryRow(ctx, createCampaign, arg.Name, arg.Summary, arg.MasterID)
 	var i Campaign
 	err := row.Scan(
 		&i.ID,
@@ -29,16 +54,19 @@ func (q *Queries) CreateCampaign(ctx context.Context, arg CreateCampaignParams) 
 		&i.Summary,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.MasterID,
+		&i.ActiveMapID,
+		&i.ActiveSceneID,
+		&i.Packages,
 	)
 	return i, err
 }
 
 const deleteCampaign = `-- name: DeleteCampaign :execrows
-DELETE FROM campaigns c
-WHERE c.id = $1 AND c.id <> (SELECT active_campaign_id FROM table_state WHERE id = 1)
+DELETE FROM campaigns WHERE id = $1
 `
 
-// Só apaga campanha vazia de mundo e mapas (FK RESTRICT) e que não seja a ativa.
+// Só apaga campanha vazia de mundo, mapas e conteúdo da mesa (FK RESTRICT).
 func (q *Queries) DeleteCampaign(ctx context.Context, id pgtype.UUID) (int64, error) {
 	result, err := q.db.Exec(ctx, deleteCampaign, id)
 	if err != nil {
@@ -47,58 +75,96 @@ func (q *Queries) DeleteCampaign(ctx context.Context, id pgtype.UUID) (int64, er
 	return result.RowsAffected(), nil
 }
 
-const getActiveCampaign = `-- name: GetActiveCampaign :one
-SELECT c.id, c.name, c.summary, c.created_at, c.updated_at FROM campaigns c JOIN table_state t ON t.active_campaign_id = c.id
+const deleteStrayTokens = `-- name: DeleteStrayTokens :exec
+DELETE FROM map_tokens t USING characters h, maps m
+WHERE t.character_id = h.id AND t.map_id = m.id
+  AND h.owner_id = $1 AND h.campaign_id IS DISTINCT FROM m.campaign_id
 `
 
-func (q *Queries) GetActiveCampaign(ctx context.Context) (Campaign, error) {
-	row := q.db.QueryRow(ctx, getActiveCampaign)
-	var i Campaign
+// Tokens de heróis desta pessoa em mapas de campanhas onde o herói não joga mais.
+func (q *Queries) DeleteStrayTokens(ctx context.Context, ownerID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteStrayTokens, ownerID)
+	return err
+}
+
+const getCampaignRole = `-- name: GetCampaignRole :one
+SELECT c.id, c.name, c.packages, (c.master_id IS NOT DISTINCT FROM $1::uuid)::bool AS master
+FROM campaigns c
+WHERE c.id = $2::uuid
+  AND (c.master_id = $1::uuid
+       OR EXISTS (SELECT 1 FROM campaign_members p WHERE p.campaign_id = c.id AND p.user_id = $1::uuid))
+`
+
+type GetCampaignRoleParams struct {
+	UserID pgtype.UUID `json:"userId"`
+	ID     pgtype.UUID `json:"id"`
+}
+
+type GetCampaignRoleRow struct {
+	ID       pgtype.UUID `json:"id"`
+	Name     string      `json:"name"`
+	Packages []string    `json:"packages"`
+	Master   bool        `json:"master"`
+}
+
+// A campanha, se a pessoa estiver nela, e se ela é a mestre. Sem linha = não está (ou não existe).
+func (q *Queries) GetCampaignRole(ctx context.Context, arg GetCampaignRoleParams) (GetCampaignRoleRow, error) {
+	row := q.db.QueryRow(ctx, getCampaignRole, arg.UserID, arg.ID)
+	var i GetCampaignRoleRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
-		&i.Summary,
-		&i.CreatedAt,
-		&i.UpdatedAt,
+		&i.Packages,
+		&i.Master,
 	)
 	return i, err
 }
 
-const getCampaign = `-- name: GetCampaign :one
-SELECT c.id, c.name, c.summary, c.created_at, c.updated_at, (c.id = t.active_campaign_id)::boolean AS active
-FROM campaigns c CROSS JOIN table_state t WHERE c.id = $1
+const listAllCampaigns = `-- name: ListAllCampaigns :many
+SELECT c.id, c.name, c.master_id, coalesce(u.username, '')::text AS master_name
+FROM campaigns c LEFT JOIN users u ON u.id = c.master_id ORDER BY c.created_at
 `
 
-type GetCampaignRow struct {
-	ID        pgtype.UUID        `json:"id"`
-	Name      string             `json:"name"`
-	Summary   string             `json:"summary"`
-	CreatedAt pgtype.Timestamptz `json:"createdAt"`
-	UpdatedAt pgtype.Timestamptz `json:"updatedAt"`
-	Active    bool               `json:"active"`
+type ListAllCampaignsRow struct {
+	ID         pgtype.UUID `json:"id"`
+	Name       string      `json:"name"`
+	MasterID   pgtype.UUID `json:"masterId"`
+	MasterName string      `json:"masterName"`
 }
 
-func (q *Queries) GetCampaign(ctx context.Context, id pgtype.UUID) (GetCampaignRow, error) {
-	row := q.db.QueryRow(ctx, getCampaign, id)
-	var i GetCampaignRow
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Summary,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.Active,
-	)
-	return i, err
+// Admin: quem mestra o quê (para passar a campanha adiante).
+func (q *Queries) ListAllCampaigns(ctx context.Context) ([]ListAllCampaignsRow, error) {
+	rows, err := q.db.Query(ctx, listAllCampaigns)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListAllCampaignsRow{}
+	for rows.Next() {
+		var i ListAllCampaignsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.MasterID,
+			&i.MasterName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listCampaignHeroIDs = `-- name: ListCampaignHeroIDs :many
-SELECT id FROM characters WHERE campaign_id = active_campaign() ORDER BY lower(name)
+SELECT id FROM characters WHERE campaign_id = $1 ORDER BY lower(name)
 `
 
-// Heróis da campanha ativa, para a tela de jogo (o handler carrega cada ficha inteira).
-func (q *Queries) ListCampaignHeroIDs(ctx context.Context) ([]pgtype.UUID, error) {
-	rows, err := q.db.Query(ctx, listCampaignHeroIDs)
+// Heróis da campanha, para a tela de jogo (o handler carrega cada ficha inteira).
+func (q *Queries) ListCampaignHeroIDs(ctx context.Context, campaignID pgtype.UUID) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, listCampaignHeroIDs, campaignID)
 	if err != nil {
 		return nil, err
 	}
@@ -117,44 +183,99 @@ func (q *Queries) ListCampaignHeroIDs(ctx context.Context) ([]pgtype.UUID, error
 	return items, nil
 }
 
-const listCampaigns = `-- name: ListCampaigns :many
+const listCampaignMembers = `-- name: ListCampaignMembers :many
+SELECT u.id, u.username, u.photo, (u.id = c.master_id)::bool AS master,
+       (SELECT coalesce(array_agg(h.name ORDER BY lower(h.name)), '{}') FROM characters h
+        WHERE h.owner_id = u.id AND h.campaign_id = c.id)::text[] AS heroes
+FROM campaigns c
+JOIN users u ON u.id = c.master_id
+     OR EXISTS (SELECT 1 FROM campaign_members p WHERE p.campaign_id = c.id AND p.user_id = u.id)
+WHERE c.id = $1
+ORDER BY (u.id = c.master_id) DESC, lower(u.username)
+`
+
+type ListCampaignMembersRow struct {
+	ID       pgtype.UUID `json:"id"`
+	Username string      `json:"username"`
+	Photo    string      `json:"photo"`
+	Master   bool        `json:"master"`
+	Heroes   []string    `json:"heroes"`
+}
+
+// O mestre primeiro, depois os jogadores; com os heróis de cada um nesta campanha.
+func (q *Queries) ListCampaignMembers(ctx context.Context, id pgtype.UUID) ([]ListCampaignMembersRow, error) {
+	rows, err := q.db.Query(ctx, listCampaignMembers, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListCampaignMembersRow{}
+	for rows.Next() {
+		var i ListCampaignMembersRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Username,
+			&i.Photo,
+			&i.Master,
+			&i.Heroes,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listMyCampaigns = `-- name: ListMyCampaigns :many
 
 SELECT c.id, c.name, c.summary, c.created_at,
-       (c.id = t.active_campaign_id)::boolean AS active,
+       (c.master_id IS NOT DISTINCT FROM $1::uuid)::bool AS master,
+       coalesce(u.username, '')::text AS master_name,
+       (SELECT count(*) FROM campaign_members p WHERE p.campaign_id = c.id) AS players,
        (SELECT count(*) FROM characters h WHERE h.campaign_id = c.id) AS heroes,
        (SELECT count(*) FROM world_entries w WHERE w.campaign_id = c.id) AS world_entries,
        (SELECT count(*) FROM maps m WHERE m.campaign_id = c.id) AS maps
-FROM campaigns c CROSS JOIN table_state t
+FROM campaigns c LEFT JOIN users u ON u.id = c.master_id
+WHERE c.master_id = $1::uuid
+   OR EXISTS (SELECT 1 FROM campaign_members p WHERE p.campaign_id = c.id AND p.user_id = $1::uuid)
 ORDER BY c.created_at
 `
 
-type ListCampaignsRow struct {
+type ListMyCampaignsRow struct {
 	ID           pgtype.UUID        `json:"id"`
 	Name         string             `json:"name"`
 	Summary      string             `json:"summary"`
 	CreatedAt    pgtype.Timestamptz `json:"createdAt"`
-	Active       bool               `json:"active"`
+	Master       bool               `json:"master"`
+	MasterName   string             `json:"masterName"`
+	Players      int64              `json:"players"`
 	Heroes       int64              `json:"heroes"`
 	WorldEntries int64              `json:"worldEntries"`
 	Maps         int64              `json:"maps"`
 }
 
-// Campanhas (ADR 0028).
-func (q *Queries) ListCampaigns(ctx context.Context) ([]ListCampaignsRow, error) {
-	rows, err := q.db.Query(ctx, listCampaigns)
+// Campanhas (ADR 0028 e 0039).
+// Só as campanhas em que a pessoa está (mestrando ou jogando).
+func (q *Queries) ListMyCampaigns(ctx context.Context, userID pgtype.UUID) ([]ListMyCampaignsRow, error) {
+	rows, err := q.db.Query(ctx, listMyCampaigns, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ListCampaignsRow{}
+	items := []ListMyCampaignsRow{}
 	for rows.Next() {
-		var i ListCampaignsRow
+		var i ListMyCampaignsRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Name,
 			&i.Summary,
 			&i.CreatedAt,
-			&i.Active,
+			&i.Master,
+			&i.MasterName,
+			&i.Players,
 			&i.Heroes,
 			&i.WorldEntries,
 			&i.Maps,
@@ -169,16 +290,78 @@ func (q *Queries) ListCampaigns(ctx context.Context) ([]ListCampaignsRow, error)
 	return items, nil
 }
 
-const setActiveCampaign = `-- name: SetActiveCampaign :exec
-UPDATE table_state t SET active_campaign_id = $1::uuid,
-    active_map_id = CASE WHEN EXISTS (SELECT 1 FROM maps m WHERE m.id = t.active_map_id AND m.campaign_id = $1::uuid)
-                         THEN t.active_map_id END
-WHERE t.id = 1
+const lockCampaignMaster = `-- name: LockCampaignMaster :one
+SELECT master_id FROM campaigns WHERE id = $1 FOR UPDATE
 `
 
-// Trocar de campanha tira da mesa um mapa que não seja da nova campanha.
-func (q *Queries) SetActiveCampaign(ctx context.Context, id pgtype.UUID) error {
-	_, err := q.db.Exec(ctx, setActiveCampaign, id)
+func (q *Queries) LockCampaignMaster(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, lockCampaignMaster, id)
+	var master_id pgtype.UUID
+	err := row.Scan(&master_id)
+	return master_id, err
+}
+
+const releaseHeroes = `-- name: ReleaseHeroes :exec
+UPDATE characters SET campaign_id = NULL, updated_at = now() WHERE campaign_id = $1 AND owner_id = $2
+`
+
+type ReleaseHeroesParams struct {
+	CampaignID pgtype.UUID `json:"campaignId"`
+	OwnerID    pgtype.UUID `json:"ownerId"`
+}
+
+// Quem sai da campanha leva as fichas (ficam "fora de campanha").
+func (q *Queries) ReleaseHeroes(ctx context.Context, arg ReleaseHeroesParams) error {
+	_, err := q.db.Exec(ctx, releaseHeroes, arg.CampaignID, arg.OwnerID)
+	return err
+}
+
+const removeCampaignMember = `-- name: RemoveCampaignMember :execrows
+DELETE FROM campaign_members WHERE campaign_id = $1 AND user_id = $2
+`
+
+type RemoveCampaignMemberParams struct {
+	CampaignID pgtype.UUID `json:"campaignId"`
+	UserID     pgtype.UUID `json:"userId"`
+}
+
+func (q *Queries) RemoveCampaignMember(ctx context.Context, arg RemoveCampaignMemberParams) (int64, error) {
+	result, err := q.db.Exec(ctx, removeCampaignMember, arg.CampaignID, arg.UserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const setCampaignMaster = `-- name: SetCampaignMaster :exec
+UPDATE campaigns SET master_id = $2, updated_at = now() WHERE id = $1
+`
+
+type SetCampaignMasterParams struct {
+	ID       pgtype.UUID `json:"id"`
+	MasterID pgtype.UUID `json:"masterId"`
+}
+
+func (q *Queries) SetCampaignMaster(ctx context.Context, arg SetCampaignMasterParams) error {
+	_, err := q.db.Exec(ctx, setCampaignMaster, arg.ID, arg.MasterID)
+	return err
+}
+
+const setCampaignPackages = `-- name: SetCampaignPackages :exec
+UPDATE campaigns SET updated_at = now(), packages = (
+    SELECT coalesce(array_agg(s.source ORDER BY s.source), '{}') FROM compendium_sources s
+    WHERE s.source <> 'srd-5.1' AND s.source = ANY($2::text[]))
+WHERE id = $1
+`
+
+type SetCampaignPackagesParams struct {
+	ID       pgtype.UUID `json:"id"`
+	Packages []string    `json:"packages"`
+}
+
+// Guarda só o que existe; o SRD vale sempre e não entra na lista.
+func (q *Queries) SetCampaignPackages(ctx context.Context, arg SetCampaignPackagesParams) error {
+	_, err := q.db.Exec(ctx, setCampaignPackages, arg.ID, arg.Packages)
 	return err
 }
 

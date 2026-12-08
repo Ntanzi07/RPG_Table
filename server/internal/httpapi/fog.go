@@ -20,11 +20,11 @@ import (
 const maxFogCells = 250_000 // grid absurdo (imagem enorme com quadrado de 10 px) não derruba o servidor
 
 func (s *Server) handleFog(w http.ResponseWriter, r *http.Request) {
-	id, ok := parseUUID(r.PathValue("id"))
+	loaded, ok := s.loadMap(w, r)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
+	id := loaded.ID
 	var in struct {
 		Op   string    `json:"op"`
 		Rect *fog.Rect `json:"rect"`
@@ -98,12 +98,7 @@ func (s *Server) handleFog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.live.mu.Lock()
-	active := s.live.activeID == id.String()
-	s.live.mu.Unlock()
-	if active {
-		s.publishTable(r.Context())
-	}
+	s.publishIfActive(r.Context(), loaded.CampaignID, id)
 	writeJSON(w, http.StatusOK, map[string]any{"fogEnabled": out.FogEnabled, "fog": json.RawMessage(out.Fog)})
 }
 

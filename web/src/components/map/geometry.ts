@@ -51,6 +51,22 @@ export function anyRevealed(s: Set<string>, at: Cell, size: number) {
   return false
 }
 
+// Os `n` quadrados livres mais perto de `at`, dentro do mapa (pôr o grupo de uma vez
+// sem empilhar os tokens). Procura em anéis; mapa lotado devolve menos que `n`.
+export function freeCells(tokens: (Cell & { size: number })[], at: Cell, n: number, cols: number, rows: number): Cell[] {
+  const taken = (c: Cell) => tokens.some((t) => c.col >= t.col && c.col < t.col + t.size && c.row >= t.row && c.row < t.row + t.size)
+  const out: Cell[] = []
+  for (let ring = 0; ring <= Math.max(cols, rows) && out.length < n; ring++) {
+    for (let row = at.row - ring; row <= at.row + ring; row++) {
+      for (let col = at.col - ring; col <= at.col + ring; col++) {
+        if (out.length === n || Math.max(Math.abs(row - at.row), Math.abs(col - at.col)) !== ring) continue
+        if (col >= 0 && row >= 0 && col < cols && row < rows && !taken({ col, row })) out.push({ col, row })
+      }
+    }
+  }
+  return out
+}
+
 // ---------- deslocamento: limite do arraste ----------
 
 // Quantos quadrados o deslocamento (pés) permite. null = sem limite (move livre).

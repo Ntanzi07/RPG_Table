@@ -84,8 +84,9 @@ CLAUDE.md / AGENTS.md   apontam as IAs para ai/README.md
 
 ## Conteúdo da mesa
 
-Além do SRD e do Open5e, o app traz o **Pacote Nysara**: 18 sub-raças e 36 subclasses
-originais (catálogo em `docs/pacote-nysara.md`, dados em `server/internal/compendium/nysara/`).
+Além do SRD e do Open5e, o app traz dois pacotes próprios: o **Common Pack**, com 12 antecedentes, 5 sub-raças e
+36 subclasses (`docs/common-pack.md`), e o **Pacote Original**, com 28 subclasses, 41 talentos e 48 monstros
+(`docs/pacote-original.md`). Os dados ficam em `server/internal/compendium/common/` e `original/`.
 
 ## Créditos
 

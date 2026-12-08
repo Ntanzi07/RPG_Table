@@ -1,0 +1,308 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "school-of-wards",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Wards",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "Other wizards ask what a spell can do. You ask what it can be stopped from doing."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying abjuration spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Living Ward",
+     "desc": "When you cast an abjuration spell of 1st level or higher, a ward forms around you until your next long rest. Its hit points are twice your wizard level + your Intelligence modifier, and it takes damage in your place. While it exists, each further abjuration spell restores twice the spell's level. You can form it once per long rest."
+    },
+    {
+     "level": 6,
+     "name": "Lend the Ward",
+     "desc": "When a creature within 30 feet that you can see takes damage, you can use your reaction to have your ward take it instead."
+    },
+    {
+     "level": 10,
+     "name": "Trained Counter",
+     "desc": "When an abjuration spell asks you for an ability check, as counterspell and dispel magic do, add your proficiency bonus."
+    },
+    {
+     "level": 14,
+     "name": "Spell Hide",
+     "desc": "You have advantage on saves against spells, and resistance to damage from spells."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "school-of-summoning",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Summoning",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "Why carry it, when it could simply be here?"
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying conjuration spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Pocket Conjuring",
+     "desc": "As an action, create a nonmagical object you have seen, up to 3 feet on a side and 10 pounds, within 10 feet. It glows faintly and lasts 1 hour, until you use this again, or until it takes or deals damage."
+    },
+    {
+     "level": 6,
+     "name": "Quick Swap",
+     "desc": "As an action, teleport up to 30 feet, or swap places with a willing Small or Medium creature in that range. It returns after a long rest or when you cast a conjuration spell of 1st level or higher."
+    },
+    {
+     "level": 10,
+     "name": "Unbroken Call",
+     "desc": "Taking damage cannot break your concentration on a conjuration spell."
+    },
+    {
+     "level": 14,
+     "name": "Sturdy Servants",
+     "desc": "Creatures you summon or create with a conjuration spell have 30 temporary hit points."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "school-of-foresight",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Foresight",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "You have already had this conversation. It went well."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying divination spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Glimpsed Dice",
+     "desc": "After each long rest, roll two d20s (three from 14th level) and write them down. Before a creature you can see makes an attack roll, ability check, or save, you can replace its roll with one of yours, once per turn. Unused dice are lost at your next long rest."
+    },
+    {
+     "level": 6,
+     "name": "Easy Divining",
+     "desc": "When you cast a divination spell of 2nd level or higher with a slot, you regain one expended slot of a lower level, 5th at most."
+    },
+    {
+     "level": 10,
+     "name": "Opened Eye",
+     "desc": "As an action, until you rest, gain one of these: darkvision 60 feet, sight into the Ethereal Plane within 60 feet, reading any language, or seeing invisible things within 10 feet. Once per short or long rest."
+    },
+    {
+     "level": 14,
+     "name": "Clearer Glimpse",
+     "desc": "Glimpsed Dice now gives you three dice."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "school-of-beguilement",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Beguilement",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "People want to agree with you. You only remove the reasons not to."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying enchantment spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Holding Gaze",
+     "desc": "As an action, a creature within 5 feet that can see or hear you makes a Wisdom save or is charmed, incapacitated, and unable to move until the end of your next turn. You can extend it with your action each turn. It ends if you move away or it takes damage. Once per creature per long rest."
+    },
+    {
+     "level": 6,
+     "name": "Not Me, Him",
+     "desc": "When a creature within 30 feet attacks you, use your reaction to make it save with Wisdom. On a failure it must attack the creature closest to it instead, other than you and itself. On a success you cannot use this on it again until a long rest."
+    },
+    {
+     "level": 10,
+     "name": "Two for One",
+     "desc": "When you cast an enchantment spell of 1st level or higher that targets one creature, you can target a second."
+    },
+    {
+     "level": 14,
+     "name": "You Never Saw Me",
+     "desc": "A creature you charm with a spell does not know it was charmed. Before the spell ends, you can use your action to make it save with Intelligence or forget up to 1 + your Charisma modifier hours of that time."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "school-of-phantasms",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Phantasms",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "A wall that is not there still stops an arrow nobody dares to shoot."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying illusion spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Richer Illusion",
+     "desc": "You know minor illusion, beyond your usual cantrips, and one casting can make both a sound and an image."
+    },
+    {
+     "level": 6,
+     "name": "Edit the Lie",
+     "desc": "You can use your action to change the nature of an illusion of yours that lasts 1 minute or longer, within the limits of the spell."
+    },
+    {
+     "level": 10,
+     "name": "It Was Never Me",
+     "desc": "When an attack would hit you, use your reaction to put an illusory copy in its way. The attack misses. Once per short or long rest."
+    },
+    {
+     "level": 14,
+     "name": "Solid Lie",
+     "desc": "When you cast an illusion spell of 1st level or higher, you can make one nonmagical object in it real for 1 minute. It cannot deal damage directly."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "wizard-2",
+       "type": "level",
+       "name": "Wizard 2"
+      }
+     ],
+     "spell": {
+      "index": "minor-illusion",
+      "name": "Minor Illusion",
+      "url": "/api/2014/spells/minor-illusion"
+     }
+    }
+   ]
+  },
+  {
+   "index": "school-of-undeath",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Undeath",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "Death is a threshold like any other, and you have never liked closed doors."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying necromancy spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Reaper's Share",
+     "desc": "Once per turn, when your spell of 1st level or higher kills a creature, you regain hit points equal to twice the spell's level, or three times for a necromancy spell. Constructs and undead do not count."
+    },
+    {
+     "level": 6,
+     "name": "Better Bones",
+     "desc": "Add animate dead to your spellbook. It raises one extra corpse or pile of bones. Undead you create with necromancy spells have extra hit points equal to your wizard level and add your proficiency bonus to weapon damage."
+    },
+    {
+     "level": 10,
+     "name": "Half Across",
+     "desc": "You have resistance to necrotic damage, and your hit point maximum cannot be reduced."
+    },
+    {
+     "level": 14,
+     "name": "Take the Leash",
+     "desc": "As an action, an undead within 60 feet makes a Charisma save against your spell DC. On a failure it obeys you until you use this again. With Intelligence 8 or higher it has advantage, and with 12 or higher it repeats the save every hour."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "school-of-alteration",
+   "class": {
+    "index": "wizard",
+    "name": "Wizard",
+    "url": "/api/2014/classes/wizard"
+   },
+   "name": "School of Alteration",
+   "subclass_flavor": "Arcane Tradition",
+   "desc": [
+    "Nothing is finished. Lead, flesh, stone: all of it is just waiting for a better idea."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "School Savant",
+     "desc": "Copying transmutation spells into your spellbook takes half the time and gold."
+    },
+    {
+     "level": 2,
+     "name": "Brief Alchemy",
+     "desc": "Work for 10 minutes per cubic foot to turn an object of wood, stone, iron, copper, or silver into another of those. It turns back after 1 hour or when you lose concentration."
+    },
+    {
+     "level": 6,
+     "name": "Changing Stone",
+     "desc": "In 8 hours you make a stone that gives its bearer one of these: darkvision 60 feet, +10 feet of speed, proficiency in Constitution saves, or resistance to acid, cold, fire, lightning, or thunder damage. You can change the effect when you cast a transmutation spell of 1st level or higher. Only one stone at a time."
+    },
+    {
+     "level": 10,
+     "name": "Own Shape",
+     "desc": "Add polymorph to your spellbook. Once per short or long rest, cast it on yourself without a slot to become a beast of challenge rating 1 or lower."
+    },
+    {
+     "level": 14,
+     "name": "Spend the Stone",
+     "desc": "As an action, destroy your Changing Stone for one effect: turn an object up to 5 feet on a side into another of similar or lower value, remove all curses, diseases, and poisons from a creature and heal it fully, cast raise dead without a slot, or make a creature 3d10 years younger. You can make a new stone after a long rest."
+    }
+   ],
+   "source": "original"
+  }
+ ]
+}

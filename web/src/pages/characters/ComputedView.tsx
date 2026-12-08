@@ -3,7 +3,7 @@
 
 import { TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Computed } from '../../api/types'
+import type { Ability, Computed } from '../../api/types'
 import { EntryPeek } from '../../components/compendium'
 import { Warnings } from '../../components/common'
 import { ABILITIES, ABILITY_NAME_PT, ABILITY_PT, signed } from '../../lib/format'
@@ -32,7 +32,7 @@ export function SpellSlots({ c }: { c: Computed }) {
             ) : <p className="muted">Nenhum espaço neste nível.</p>}
             {!!s.subclassSpells?.length && (
               <>
-                <h3 className="label">Sempre preparadas (subclasse)</h3>
+                <h3 className="label">Sempre com você</h3>
                 <p className="ref-chips">
                   {s.subclassSpells.map((sp) => <Link key={sp.slug} to={`/compendio/spells/${sp.slug}`}>{sp.name}</Link>)}
                 </p>
@@ -81,8 +81,9 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 }
 
 // Marca de proficiência: quadrado cheio/vazio + texto para leitor de tela.
-function Pip({ on }: { on: boolean }) {
-  return <span className={`pip ${on ? 'on' : ''}`} role="img" aria-label={on ? 'proficiente' : 'sem proficiência'} />
+function Pip({ on, double }: { on: boolean; double?: boolean }) {
+  const label = double ? 'especialização: dobro da proficiência' : on ? 'proficiente' : 'sem proficiência'
+  return <span className={`pip ${on ? 'on' : ''} ${double ? 'double' : ''}`} role="img" aria-label={label} title={double ? label : undefined} />
 }
 
 export function SavesAndSkills({ c }: { c: Computed }) {
@@ -105,7 +106,7 @@ export function SavesAndSkills({ c }: { c: Computed }) {
         <ul className="check-list two-cols">
           {c.skills.map((s) => (
             <li key={s.slug} className={s.proficient ? 'prof' : ''}>
-              <Pip on={s.proficient} />
+              <Pip on={s.proficient} double={s.expertise} />
               <span className="check-name">{s.name} <span className="label">{ABILITY_PT[s.ability]}</span></span>
               <strong className="num">{signed(s.mod)}</strong>
             </li>
@@ -136,7 +137,7 @@ export function Combat({ c }: { c: Computed }) {
                     )}
                   </td>
                   <td className="num"><strong>{signed(a.attackBonus)}</strong></td>
-                  <td>{a.damage} <span className="muted">{a.damageType}</span>{a.twoHanded && <small className="muted"> · 2 mãos {a.twoHanded}</small>}</td>
+                  <td>{a.damage} <span className="muted">{a.damageType}</span>{a.twoHanded && <small className="muted"> · 2 mãos {a.twoHanded}</small>}{a.note && <small className="muted attack-note">{a.note}</small>}</td>
                   <td>{a.range}</td>
                   <td><small className="muted">{a.properties.join(', ') || '—'}</small></td>
                 </tr>
@@ -164,7 +165,14 @@ export function FeaturesAndProfs({ c }: { c: Computed }) {
               {list.map((f, i) => (
                 <li key={i}>
                   <span className="label">nív. {f.level}</span>
-                  <EntryPeek kind={f.kind} slug={f.slug} label={f.name} />
+                  <EntryPeek kind={f.kind} slug={f.slug} label={f.name} desc={f.desc} />
+                  {!!f.picks?.length && (
+                    <div className="feature-picks">
+                      {f.picks.map((p, j) => p.kind
+                        ? <EntryPeek key={j} kind={p.kind} slug={p.slug} label={p.name} />
+                        : <span key={j} className="badge">{ABILITY_NAME_PT[p.slug as Ability] ? `+1 ${ABILITY_NAME_PT[p.slug as Ability]}` : p.name}</span>)}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -182,6 +190,20 @@ export function FeaturesAndProfs({ c }: { c: Computed }) {
   )
 }
 
-export function ComputedWarnings({ c }: { c: Computed }) {
-  return <Warnings items={c.warnings} />
+// O que ainda falta escolher (não é erro) e, à parte, o que está fora da regra.
+// editTo: na ficha pronta, o caminho para ir escolher.
+export function ComputedWarnings({ c, editTo }: { c: Computed; editTo?: string }) {
+  const pending = c.choices.filter((ch) => !ch.done && !ch.optional)
+  return (
+    <>
+      {pending.length > 0 && (
+        <div className="note pending-choices">
+          <span className="label">Falta escolher</span>
+          <p>{pending.map((ch) => ch.name).join(' · ')}</p>
+          {editTo && <Link to={editTo}>Escolher agora</Link>}
+        </div>
+      )}
+      <Warnings items={c.warnings} />
+    </>
+  )
 }

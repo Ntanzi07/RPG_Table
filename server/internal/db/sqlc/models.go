@@ -19,11 +19,21 @@ type AppSetting struct {
 }
 
 type Campaign struct {
-	ID        pgtype.UUID        `json:"id"`
-	Name      string             `json:"name"`
-	Summary   string             `json:"summary"`
-	CreatedAt pgtype.Timestamptz `json:"createdAt"`
-	UpdatedAt pgtype.Timestamptz `json:"updatedAt"`
+	ID            pgtype.UUID        `json:"id"`
+	Name          string             `json:"name"`
+	Summary       string             `json:"summary"`
+	CreatedAt     pgtype.Timestamptz `json:"createdAt"`
+	UpdatedAt     pgtype.Timestamptz `json:"updatedAt"`
+	MasterID      pgtype.UUID        `json:"masterId"`
+	ActiveMapID   pgtype.UUID        `json:"activeMapId"`
+	ActiveSceneID pgtype.UUID        `json:"activeSceneId"`
+	Packages      []string           `json:"packages"`
+}
+
+type CampaignMember struct {
+	CampaignID pgtype.UUID        `json:"campaignId"`
+	UserID     pgtype.UUID        `json:"userId"`
+	AddedAt    pgtype.Timestamptz `json:"addedAt"`
 }
 
 type Character struct {
@@ -60,18 +70,19 @@ type Character struct {
 }
 
 type CompendiumEntry struct {
-	ID        pgtype.UUID        `json:"id"`
-	Kind      string             `json:"kind"`
-	Slug      string             `json:"slug"`
-	Name      string             `json:"name"`
-	NamePt    pgtype.Text        `json:"namePt"`
-	Source    string             `json:"source"`
-	Meta      json.RawMessage    `json:"meta"`
-	Data      json.RawMessage    `json:"data"`
-	DataPt    json.RawMessage    `json:"dataPt"`
-	Private   bool               `json:"private"`
-	CreatedAt pgtype.Timestamptz `json:"createdAt"`
-	UpdatedAt pgtype.Timestamptz `json:"updatedAt"`
+	ID         pgtype.UUID        `json:"id"`
+	Kind       string             `json:"kind"`
+	Slug       string             `json:"slug"`
+	Name       string             `json:"name"`
+	NamePt     pgtype.Text        `json:"namePt"`
+	Source     string             `json:"source"`
+	Meta       json.RawMessage    `json:"meta"`
+	Data       json.RawMessage    `json:"data"`
+	DataPt     json.RawMessage    `json:"dataPt"`
+	Private    bool               `json:"private"`
+	CreatedAt  pgtype.Timestamptz `json:"createdAt"`
+	UpdatedAt  pgtype.Timestamptz `json:"updatedAt"`
+	CampaignID pgtype.UUID        `json:"campaignId"`
 }
 
 type CompendiumSource struct {
@@ -102,6 +113,8 @@ type Map struct {
 	Fog         json.RawMessage    `json:"fog"`
 	CampaignID  pgtype.UUID        `json:"campaignId"`
 	Kind        string             `json:"kind"`
+	CombatRound int32              `json:"combatRound"`
+	TurnTokenID pgtype.UUID        `json:"turnTokenId"`
 }
 
 type MapToken struct {
@@ -118,6 +131,9 @@ type MapToken struct {
 	Hidden        bool               `json:"hidden"`
 	CreatedAt     pgtype.Timestamptz `json:"createdAt"`
 	UpdatedAt     pgtype.Timestamptz `json:"updatedAt"`
+	HpCurrent     pgtype.Int4        `json:"hpCurrent"`
+	HpMax         pgtype.Int4        `json:"hpMax"`
+	Initiative    pgtype.Int4        `json:"initiative"`
 }
 
 type PasswordReset struct {
@@ -135,22 +151,15 @@ type Session struct {
 	CreatedAt pgtype.Timestamptz `json:"createdAt"`
 }
 
-type TableState struct {
-	ID               int32       `json:"id"`
-	ActiveMapID      pgtype.UUID `json:"activeMapId"`
-	ActiveCampaignID pgtype.UUID `json:"activeCampaignId"`
-	ActiveSceneID    pgtype.UUID `json:"activeSceneId"`
-}
-
 type User struct {
 	ID           pgtype.UUID        `json:"id"`
 	Username     string             `json:"username"`
 	PasswordHash string             `json:"passwordHash"`
-	IsMaster     bool               `json:"isMaster"`
 	CreatedAt    pgtype.Timestamptz `json:"createdAt"`
 	IsAdmin      bool               `json:"isAdmin"`
 	Email        pgtype.Text        `json:"email"`
 	GoogleSub    pgtype.Text        `json:"googleSub"`
+	Photo        string             `json:"photo"`
 }
 
 type WorldEntry struct {

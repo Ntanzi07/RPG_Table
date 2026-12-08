@@ -11,7 +11,7 @@ import (
 	"rpgtable/internal/rules"
 )
 
-// POST /api/characters/{id}/level-up — só o mestre (painel da sessão).
+// POST /api/characters/{id}/level-up — só o mestre da campanha do herói (painel da sessão).
 // Corpo opcional {"class": "wizard"} (multiclasse; vazio = a primeira classe).
 // +1 nível na hora; PV máximos sobem pelo motor. Se o herói estava ferido, os PV
 // atuais sobem o mesmo tanto que o máximo (PV cheios continuam cheios: são nil).
@@ -21,13 +21,17 @@ func (s *Server) handleLevelUp(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !c.master {
+		writeError(w, http.StatusForbidden, "apenas o mestre da campanha")
+		return
+	}
 	var body struct {
 		Class string `json:"class"`
 	}
 	if r.ContentLength != 0 && !readJSON(w, r, &body) {
 		return
 	}
-	in := rowToInput(c)
+	in := rowToInput(c.GetCharacterRow)
 
 	err := s.inTx(r.Context(), func(q *sqlc.Queries) error {
 		row, err := q.LockCharacterLevel(r.Context(), c.ID)
@@ -35,13 +39,13 @@ func (s *Server) handleLevelUp(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		_ = json.Unmarshal(row.Classes, &in.Classes) // a versão travada vale
-		before := s.catalog.Compute(in.Sheet).HPMax
+		before := s.rulesFor(c.CampaignID).Compute(in.Sheet).HPMax
 		classes, total, err := rules.LevelUp(in.Classes, body.Class)
 		if err != nil {
 			return err
 		}
 		in.Classes = classes
-		after := s.catalog.Compute(in.Sheet).HPMax
+		after := s.rulesFor(c.CampaignID).Compute(in.Sheet).HPMax
 
 		hp := row.HpCurrent
 		if hp.Valid {
@@ -72,7 +76,7 @@ func (s *Server) handleLevelUp(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	s.publishTable(r.Context()) // o token na mesa mostra o nível/PV novos
-	s.publishHero(c.ID)
+	s.publishTable(r.Context(), c.CampaignID) // o token na mesa mostra o nível/PV novos
+	s.publishHero(c.GetCharacterRow)
 	s.handleGetCharacter(w, r)
 }

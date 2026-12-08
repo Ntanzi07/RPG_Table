@@ -7,10 +7,10 @@ import { KIND_PT } from '../../lib/format'
 // Barra da esquerda do compêndio (ADR 0032), no molde do menu da campanha: os tipos em grupos
 // (Jogo / Personagem / Regras); o tipo escolhido abre os subtipos embaixo (árvore), com contagem.
 // No celular: uma faixa de tipos que rola para o lado e, abaixo, a faixa dos subtipos.
-type Props = { kind: string; sub: string; set: (param: string, value: string) => void }
+type Props = { kind: string; sub: string; source: string; set: (param: string, value: string) => void }
 
-export function CompendiumNav({ kind, sub, set }: Props) {
-  const kinds = useKinds()
+export function CompendiumNav({ kind, sub, source, set }: Props) {
+  const kinds = useKinds(source)
   const total = (k: string) => kinds.data?.find((x) => x.kind === k)?.total
   const all = kinds.data?.reduce((n, k) => n + k.total, 0)
   const known = new Set(NAV_GROUPS.flatMap((g) => g.kinds))
@@ -41,7 +41,7 @@ export function CompendiumNav({ kind, sub, set }: Props) {
                     aria-expanded={SUB_NAV[k] ? kind === k : undefined} onClick={() => pick(k)}>
                     <KindIcon kind={k} size={16} /><span>{KIND_PT[k] ?? k}</span><small>{total(k)?.toLocaleString('pt-BR')}</small>
                   </button>
-                  {kind === k && SUB_NAV[k] && <SubList kind={k} sub={sub} set={set} className="sub-tree" />}
+                  {kind === k && SUB_NAV[k] && <SubList kind={k} sub={sub} source={source} set={set} className="sub-tree" />}
                 </li>
               ))}
             </ul>
@@ -49,14 +49,14 @@ export function CompendiumNav({ kind, sub, set }: Props) {
         ))}
       </nav>
       {/* no celular a árvore some e os subtipos viram uma faixa própria */}
-      {SUB_NAV[kind] && <SubList kind={kind} sub={sub} set={set} className="sub-strip" />}
+      {SUB_NAV[kind] && <SubList kind={kind} sub={sub} source={source} set={set} className="sub-strip" />}
     </aside>
   )
 }
 
-function SubList({ kind, sub, set, className }: Props & { className: string }) {
+function SubList({ kind, sub, source, set, className }: Props & { className: string }) {
   const cfg = SUB_NAV[kind]
-  const { data, isLoading } = useFacets(kind)
+  const { data, isLoading } = useFacets(kind, source)
   const shown = sortOptions(kind, data?.[cfg.facet] ?? [], cfg.label)
   // a faixa do celular só tem o subtipo depois que as facetas chegam
   useEffect(() => {

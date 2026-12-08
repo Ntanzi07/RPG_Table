@@ -96,7 +96,7 @@ function FeatureList({ features, level, subclassAt, openIdx, onToggle }: {
   )
 }
 
-// SRD: descrição vem do compêndio ("features/slug"). Mesa/Nysara: veio junto.
+// SRD: descrição vem do compêndio ("features/slug"). Mesa e pacotes próprios: veio junto.
 export function FeatureDesc({ f }: { f: ProgFeature }) {
   const { data, isLoading } = useEntry(f.kind || 'features', f.slug ?? '', !f.desc && !!f.slug)
   if (f.desc) return <Desc value={f.desc} />

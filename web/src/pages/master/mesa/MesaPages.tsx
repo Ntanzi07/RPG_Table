@@ -12,7 +12,7 @@ export function MesaListPage() {
     <Page title="Conteúdo da mesa">
       <p className="muted">
         O que o SRD não tem: cadastre a <strong>mecânica</strong>, um <strong>resumo com suas palavras</strong> e a
-        <strong> página do livro</strong>. Fica privado da mesa. Usar o mesmo nome de algo do SRD substitui a versão
+        <strong> página do livro</strong>. Vale só nesta campanha. Usar o mesmo nome de algo do SRD substitui a versão
         original (regra da casa).
       </p>
       <div className="chips">

@@ -1,6 +1,6 @@
 # 0010 — Contas, papéis (admin/mestre/jogador) e sessão
 
-- **Status:** Aceita
+- **Status:** Aceita; o mestre único foi substituído pela ADR 0039
 - **Data:** 2026-11-29
 
 ## Contexto

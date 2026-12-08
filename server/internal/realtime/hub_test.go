@@ -78,20 +78,20 @@ func TestHubBroadcastExceptSender(t *testing.T) {
 func TestHubPresence(t *testing.T) {
 	h := NewHub()
 	var changes atomic.Int32
-	h.OnPresence = func() { changes.Add(1) }
+	h.OnPresence = func(string) { changes.Add(1) }
 	url := newTestServer(t, h)
 
 	c := dial(t, url, "bia")
 	read(t, c)
-	if n := len(h.Online()); n != 1 {
+	if n := len(h.Online("")); n != 1 {
 		t.Fatalf("online = %d, quero 1", n)
 	}
 	c.Close(websocket.StatusNormalClosure, "")
 	deadline := time.Now().Add(2 * time.Second)
-	for len(h.Online()) != 0 && time.Now().Before(deadline) {
+	for len(h.Online("")) != 0 && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
-	if n := len(h.Online()); n != 0 {
+	if n := len(h.Online("")); n != 0 {
 		t.Fatalf("online = %d depois de sair", n)
 	}
 	if changes.Load() != 2 {
@@ -131,10 +131,10 @@ func TestHubSlowClientDropped(t *testing.T) {
 		t.Fatal("Broadcast travou por causa do cliente lento")
 	}
 	deadline := time.Now().Add(3 * time.Second)
-	for len(h.Online()) > 1 && time.Now().Before(deadline) {
+	for len(h.Online("")) > 1 && time.Now().Before(deadline) {
 		time.Sleep(20 * time.Millisecond)
 	}
-	for _, i := range h.Online() {
+	for _, i := range h.Online("") {
 		if i.Username == "lento" {
 			t.Fatal("cliente lento continua conectado")
 		}

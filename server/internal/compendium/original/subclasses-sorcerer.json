@@ -1,0 +1,46 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "chaos-born",
+   "class": {
+    "index": "sorcerer",
+    "name": "Sorcerer",
+    "url": "/api/2014/classes/sorcerer"
+   },
+   "name": "Chaos Born",
+   "subclass_flavor": "Sorcerous Origin",
+   "desc": [
+    "Magic went through you once, by accident, and left a door open. You have mostly stopped apologizing for it."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Surge of Chaos",
+     "desc": "After you cast a sorcerer spell of 1st level or higher, the GM can have you roll a d20. On a 1, roll another d20 on this table:\n\n1. Your hair grows to your feet.\n2. You and the nearest creature swap places.\n3. You cast grease centered on yourself.\n4. A harmless choir sings your name for 1 minute.\n5. You regain 2d8 hit points.\n6. Gravity forgets you: you float 5 feet up until the end of your next turn.\n7. You cast fog cloud centered on yourself.\n8. Every unattended candle and torch within 60 feet goes out.\n9. You regain 2 sorcery points.\n10. You turn bright blue until you finish a long rest.\n11. You take 1d10 force damage.\n12. Your next spell attack before the end of your next turn has advantage.\n13. You teleport up to 60 feet to a space you can see.\n14. You are invisible until the end of your next turn.\n15. You speak only in rhyme for 1 hour.\n16. Each creature within 10 feet, you included, makes a Strength save against your spell DC or falls prone.\n17. A friendly goat appears beside you for 1 hour.\n18. You have resistance to all damage until the end of your next turn.\n19. You cast fireball as a 3rd-level spell centered on yourself.\n20. You regain your lowest-level expended spell slot."
+    },
+    {
+     "level": 1,
+     "name": "Lean on Luck",
+     "desc": "You can give yourself advantage on one attack roll, ability check, or save. You regain the use after a long rest, or when the GM has you roll on the Surge of Chaos table after a sorcerer spell; the GM can call for that roll without the first d20."
+    },
+    {
+     "level": 6,
+     "name": "Nudge Fate",
+     "desc": "When a creature you can see makes an attack roll, ability check, or save, you can use your reaction and 2 sorcery points to roll 1d4 and add it to or subtract it from the result."
+    },
+    {
+     "level": 14,
+     "name": "Tame the Surge",
+     "desc": "When you roll on the Surge of Chaos table, roll twice and choose."
+    },
+    {
+     "level": 18,
+     "name": "Overflow",
+     "desc": "Once per turn, when you roll the highest number on a spell damage die, roll one of those dice again and add it."
+    }
+   ],
+   "source": "original"
+  }
+ ]
+}

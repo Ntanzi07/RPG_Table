@@ -28,9 +28,10 @@ export function RefList({ refs }: { refs?: Ref[] }) {
 
 // "Espiar" uma entrada sem sair da tela: é assim que um item na ficha
 // mostra o que faz ("quando eu colocar o item, ele já diz o que faz").
-export function EntryPeek({ kind, slug, label }: { kind: string; slug: string; label: string }) {
+// desc: o texto já veio junto (recurso de subclasse ou antecedente, sem entrada própria).
+export function EntryPeek({ kind, slug, label, desc }: { kind: string; slug: string; label: string; desc?: string }) {
   const [open, setOpen] = useState(false)
-  const { data, isLoading } = useEntry(kind, slug, open)
+  const { data, isLoading } = useEntry(kind, slug, open && !desc)
   return (
     <span className="peek">
       <button type="button" className={`peek-toggle ${open ? 'open' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -38,8 +39,9 @@ export function EntryPeek({ kind, slug, label }: { kind: string; slug: string; l
       </button>
       {open && (
         <div className="peek-body">
+          {desc && <Desc value={desc} />}
           {isLoading && <Loading />}
-          {data && (
+          {data && !desc && (
             <>
               <EntryQuickFacts kind={kind} data={data.data} />
               <Desc value={data.data.desc} />

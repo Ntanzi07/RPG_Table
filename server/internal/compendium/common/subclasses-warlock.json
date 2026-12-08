@@ -1,0 +1,539 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "the-ashen-creditor",
+      "class": {
+        "index": "warlock",
+        "name": "Warlock",
+        "url": "/api/2014/classes/warlock"
+      },
+      "name": "The Ashen Creditor",
+      "subclass_flavor": "Otherworldly Patron",
+      "desc": [
+        "Your patron is the keeper of the contracts of Nysara: a figure of ash that never forgets a debt. You collect in its name — and it always gets paid."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Collect Interest",
+          "desc": "As a bonus action, you mark a creature you can see within 60 feet for 1 minute. Once per turn, when you hit it with an attack or spell, you deal extra damage equal to your proficiency bonus; and when it deals damage to you, it takes psychic damage equal to your Charisma modifier (minimum of 1). Uses: your Charisma modifier (minimum of 1) per long rest."
+        },
+        {
+          "level": 6,
+          "name": "Escape Clause",
+          "desc": "When you take damage, you can use your reaction to halve it. Once per short or long rest."
+        },
+        {
+          "level": 10,
+          "name": "Ironclad Contract",
+          "desc": "You have advantage on saving throws against being charmed and frightened, and no one can read your thoughts without your permission."
+        },
+        {
+          "level": 14,
+          "name": "Foreclosure",
+          "desc": "Once per long rest, as an action, the creature marked by Collect Interest must make a Charisma saving throw against your spell save DC: on a failure, it takes 10d10 psychic damage and is charmed by you until the end of your next turn; on a success, it takes half as much damage."
+        }
+      ],
+      "source": "common",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Warlock 1"
+            }
+          ],
+          "spell": {
+            "index": "command",
+            "name": "Command",
+            "url": "/api/2014/spells/command"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Warlock 1"
+            }
+          ],
+          "spell": {
+            "index": "charm-person",
+            "name": "Charm Person",
+            "url": "/api/2014/spells/charm-person"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Warlock 3"
+            }
+          ],
+          "spell": {
+            "index": "suggestion",
+            "name": "Suggestion",
+            "url": "/api/2014/spells/suggestion"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Warlock 3"
+            }
+          ],
+          "spell": {
+            "index": "zone-of-truth",
+            "name": "Zone of Truth",
+            "url": "/api/2014/spells/zone-of-truth"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Warlock 5"
+            }
+          ],
+          "spell": {
+            "index": "bestow-curse",
+            "name": "Bestow Curse",
+            "url": "/api/2014/spells/bestow-curse"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Warlock 5"
+            }
+          ],
+          "spell": {
+            "index": "magic-circle",
+            "name": "Magic Circle",
+            "url": "/api/2014/spells/magic-circle"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Warlock 7"
+            }
+          ],
+          "spell": {
+            "index": "compulsion",
+            "name": "Compulsion",
+            "url": "/api/2014/spells/compulsion"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Warlock 7"
+            }
+          ],
+          "spell": {
+            "index": "banishment",
+            "name": "Banishment",
+            "url": "/api/2014/spells/banishment"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Warlock 9"
+            }
+          ],
+          "spell": {
+            "index": "geas",
+            "name": "Geas",
+            "url": "/api/2014/spells/geas"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Warlock 9"
+            }
+          ],
+          "spell": {
+            "index": "dominate-person",
+            "name": "Dominate Person",
+            "url": "/api/2014/spells/dominate-person"
+          }
+        }
+      ]
+    },
+    {
+      "index": "the-hungry-rift",
+      "class": {
+        "index": "warlock",
+        "name": "Warlock",
+        "url": "/api/2014/classes/warlock"
+      },
+      "name": "The Hungry Rift",
+      "subclass_flavor": "Otherworldly Patron",
+      "desc": [
+        "Your patron has no face: it is the Rift itself, hungry for everything that exists on this side. It lends power to those who feed it."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Mouth of the Rift",
+          "desc": "As a bonus action, you open a small rift next to a creature you can see within 30 feet: it must succeed on a Strength saving throw against your spell save DC or be pulled 10 feet toward the rift and take 1d10 force damage. Uses: your Charisma modifier (minimum of 1) per long rest."
+        },
+        {
+          "level": 6,
+          "name": "Belly of the Rift",
+          "desc": "You have resistance to force and necrotic damage."
+        },
+        {
+          "level": 10,
+          "name": "Inner Void",
+          "desc": "When you take damage from a creature you can see, you can use your reaction to teleport up to 30 feet, and it takes 2d10 force damage. Once per short or long rest."
+        },
+        {
+          "level": 14,
+          "name": "Swallow",
+          "desc": "Once per long rest, as an action, a creature within 60 feet must make a Charisma saving throw against your spell save DC. On a failure, the Rift swallows it until the end of your next turn and it returns taking 8d10 force damage; on a success, it takes half as much damage and isn't swallowed."
+        }
+      ],
+      "source": "common",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Warlock 1"
+            }
+          ],
+          "spell": {
+            "index": "false-life",
+            "name": "False Life",
+            "url": "/api/2014/spells/false-life"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Warlock 1"
+            }
+          ],
+          "spell": {
+            "index": "shield",
+            "name": "Shield",
+            "url": "/api/2014/spells/shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Warlock 3"
+            }
+          ],
+          "spell": {
+            "index": "blindness-deafness",
+            "name": "Blindness/Deafness",
+            "url": "/api/2014/spells/blindness-deafness"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Warlock 3"
+            }
+          ],
+          "spell": {
+            "index": "web",
+            "name": "Web",
+            "url": "/api/2014/spells/web"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Warlock 5"
+            }
+          ],
+          "spell": {
+            "index": "blink",
+            "name": "Blink",
+            "url": "/api/2014/spells/blink"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Warlock 5"
+            }
+          ],
+          "spell": {
+            "index": "slow",
+            "name": "Slow",
+            "url": "/api/2014/spells/slow"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Warlock 7"
+            }
+          ],
+          "spell": {
+            "index": "arcane-eye",
+            "name": "Arcane Eye",
+            "url": "/api/2014/spells/arcane-eye"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Warlock 7"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Warlock 9"
+            }
+          ],
+          "spell": {
+            "index": "contact-other-plane",
+            "name": "Contact Other Plane",
+            "url": "/api/2014/spells/contact-other-plane"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Warlock 9"
+            }
+          ],
+          "spell": {
+            "index": "wall-of-force",
+            "name": "Wall of Force",
+            "url": "/api/2014/spells/wall-of-force"
+          }
+        }
+      ]
+    },
+    {
+      "index": "the-dying-star",
+      "class": {
+        "index": "warlock",
+        "name": "Warlock",
+        "url": "/api/2014/classes/warlock"
+      },
+      "name": "The Dying Star",
+      "subclass_flavor": "Otherworldly Patron",
+      "desc": [
+        "On the other side of the Rift, a star has been dying for a thousand years. It speaks to few, and what it offers is its last light: cold, heavy, and beautiful."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Wounding Light",
+          "desc": "When you hit a creature with a cantrip that deals damage, you can change the damage type to radiant; the target then glows and can't benefit from being invisible until the end of your next turn."
+        },
+        {
+          "level": 6,
+          "name": "Dying Warmth",
+          "desc": "You have resistance to radiant and cold damage."
+        },
+        {
+          "level": 10,
+          "name": "Weight of the Star",
+          "desc": "Once per turn, when you cast a warlock spell of 1st level or higher, each creature of your choice within 10 feet must succeed on a Strength saving throw against your spell save DC or be knocked prone."
+        },
+        {
+          "level": 14,
+          "name": "Supernova",
+          "desc": "Once per long rest, as an action, each creature of your choice within 30 feet must make a Constitution saving throw against your spell save DC: on a failure, it takes 8d8 radiant damage and is blinded for 1 minute (repeating the save at the end of each of its turns); on a success, it takes half as much damage and isn't blinded."
+        }
+      ],
+      "source": "common",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Warlock 1"
+            }
+          ],
+          "spell": {
+            "index": "faerie-fire",
+            "name": "Faerie Fire",
+            "url": "/api/2014/spells/faerie-fire"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-1",
+              "type": "level",
+              "name": "Warlock 1"
+            }
+          ],
+          "spell": {
+            "index": "color-spray",
+            "name": "Color Spray",
+            "url": "/api/2014/spells/color-spray"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Warlock 3"
+            }
+          ],
+          "spell": {
+            "index": "moonbeam",
+            "name": "Moonbeam",
+            "url": "/api/2014/spells/moonbeam"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-3",
+              "type": "level",
+              "name": "Warlock 3"
+            }
+          ],
+          "spell": {
+            "index": "see-invisibility",
+            "name": "See Invisibility",
+            "url": "/api/2014/spells/see-invisibility"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Warlock 5"
+            }
+          ],
+          "spell": {
+            "index": "fireball",
+            "name": "Fireball",
+            "url": "/api/2014/spells/fireball"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-5",
+              "type": "level",
+              "name": "Warlock 5"
+            }
+          ],
+          "spell": {
+            "index": "hypnotic-pattern",
+            "name": "Hypnotic Pattern",
+            "url": "/api/2014/spells/hypnotic-pattern"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Warlock 7"
+            }
+          ],
+          "spell": {
+            "index": "fire-shield",
+            "name": "Fire Shield",
+            "url": "/api/2014/spells/fire-shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-7",
+              "type": "level",
+              "name": "Warlock 7"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Warlock 9"
+            }
+          ],
+          "spell": {
+            "index": "cone-of-cold",
+            "name": "Cone of Cold",
+            "url": "/api/2014/spells/cone-of-cold"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "warlock-9",
+              "type": "level",
+              "name": "Warlock 9"
+            }
+          ],
+          "spell": {
+            "index": "scrying",
+            "name": "Scrying",
+            "url": "/api/2014/spells/scrying"
+          }
+        }
+      ]
+    }
+  ]
+}

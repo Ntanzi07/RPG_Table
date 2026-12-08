@@ -1,6 +1,6 @@
 package rules
 
-// Proficiências que a subclasse dá. Nos pacotes próprios (Nysara) elas vêm no campo
+// Proficiências que a subclasse dá. Nos pacotes próprios elas vêm no campo
 // "proficiencies" da entrada; o SRD só as descreve no texto do recurso ("Bonus
 // Proficiency: you gain proficiency with heavy armor"), então ficam nesta tabela.
 // São as únicas duas do SRD 5.1.

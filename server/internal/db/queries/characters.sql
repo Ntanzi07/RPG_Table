@@ -1,13 +1,14 @@
 -- Fichas (ADR 0013).
 
 -- name: ListCharacters :many
--- Lista com o resumo PÚBLICO (todos podem ver).
+-- Resumo PÚBLICO: as fichas da pessoa (em qualquer campanha) e as da campanha em que ela está.
 SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo,
        c.race, c.subrace, c.background, c.classes, c.updated_at,
        c.campaign_id, coalesce(k.name, '') AS campaign_name
 FROM characters c
 JOIN users u ON u.id = c.owner_id
 LEFT JOIN campaigns k ON k.id = c.campaign_id
+WHERE c.owner_id = sqlc.arg(user_id)::uuid OR c.campaign_id = sqlc.narg(campaign_id)::uuid
 ORDER BY lower(c.name);
 
 -- name: GetCharacter :one
@@ -22,12 +23,12 @@ INSERT INTO characters (
     owner_id, name, race, subrace, background, classes, alignment, xp,
     ability_method, abilities, ability_adjust, skills, inventory, spells, currency,
     hp_current, hp_temp, hp_max_override, ac_bonus,
-    story, appearance, personality, notes, choices
+    story, appearance, personality, notes, choices, campaign_id
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7, $8,
     $9, $10, $11, $12, $13, $14, $15,
     $16, $17, $18, $19,
-    $20, $21, $22, $23, $24
+    $20, $21, $22, $23, $24, $25
 )
 RETURNING id;
 
@@ -52,12 +53,12 @@ RETURNING old.old_photo;
 DELETE FROM characters WHERE id = $1 RETURNING photo;
 
 -- name: ListRuleEntries :many
--- Carrega no cache do motor só os tipos que ele usa. Ordem: outros livros,
--- depois SRD, depois mesa — no cache, o último a entrar vence.
-SELECT kind, slug, data
+-- Carrega no cache do motor só os tipos que ele usa. Ordem: outros livros, depois SRD
+-- (o último a entrar vence); com campaign_id, é conteúdo da mesa e vai para a camada dela.
+SELECT kind, slug, data, campaign_id
 FROM compendium_entries
 WHERE kind = ANY(sqlc.arg(kinds)::text[])
-ORDER BY CASE source WHEN 'mesa' THEN 2 WHEN 'srd-5.1' THEN 1 ELSE 0 END, kind, slug;
+ORDER BY source = 'srd-5.1', source, kind, slug;
 
 -- name: LockCharacterSession :one
 -- Painel de sessão: trava a linha (FOR UPDATE) para dano/cura de duas telas

@@ -1,5 +1,5 @@
-import { ArrowUpCircle, Heart, HeartCrack, Moon, ShieldPlus, Sparkles, Sunrise, Swords } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowUpCircle, ChevronDown, Heart, HeartCrack, Moon, ShieldPlus, Sparkles, Sunrise, Swords } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useLevelUp, useSessionAction } from '../../api/hooks'
 import type { CharacterFull, SessionOp } from '../../api/types'
@@ -11,12 +11,21 @@ const title = (slug: string) => slug[0].toUpperCase() + slug.slice(1)
 // Cartão de um herói no painel do mestre: PV, condições, descanso e nível.
 // Cada clique é o mesmo PATCH da ficha (ou o POST de subir de nível); o servidor
 // avisa pelo WebSocket e a ficha do jogador atualiza junto.
-export function HeroCard({ h, conditions, online }: { h: CharacterFull; conditions: string[]; online: boolean }) {
+// mapAction: pôr/achar no mapa; selected: o token dele está selecionado no mapa.
+export function HeroCard({ h, conditions, online, selected, mapAction }: {
+  h: CharacterFull; conditions: string[]; online: boolean; selected?: boolean; mapAction?: ReactNode
+}) {
+  const card = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // só com o painel ao lado do mapa: no celular rolaria a página para longe dele
+    if (selected && matchMedia('(min-width: 1101px)').matches) card.current?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
   const act = useSessionAction(h.id)
   const levelUp = useLevelUp()
   const send = (op: SessionOp) => act.mutate(op)
   const [amount, setAmount] = useState('')
   const [pickCond, setPickCond] = useState(false)
+  const [more, setMore] = useState(false)
   const n = Math.max(0, Math.floor(Number(amount) || 0))
   const max = h.computed.hpMax
   const hp = h.sheet.hpCurrent ?? max
@@ -29,7 +38,7 @@ export function HeroCard({ h, conditions, online }: { h: CharacterFull; conditio
   const apply = (op: SessionOp) => { send(op); setAmount('') }
 
   return (
-    <article className={`hero-card ${hp === 0 ? 'down' : ''}`}>
+    <article ref={card} className={`hero-card ${hp === 0 ? 'down' : ''} ${selected ? 'selected' : ''}`}>
       <header className="hero-head">
         <div className="hero-portrait">
           {h.photo ? <img src={h.photo} alt="" /> : <span>{h.name[0]}</span>}
@@ -80,6 +89,7 @@ export function HeroCard({ h, conditions, online }: { h: CharacterFull; conditio
         <button type="button" className="ghost small-btn" aria-expanded={pickCond} onClick={() => setPickCond(!pickCond)}>
           {pickCond ? 'Fechar' : '+ Condição'}
         </button>
+        {se.levelUp && <span className="badge" title={`Subiu do ${se.levelUp.from}º para o ${se.levelUp.to}º; o jogador ainda não confirmou as escolhas`}>nível novo: aguardando jogador</span>}
       </div>
       {pickCond && (
         <div className="chips condition-chips">
@@ -104,7 +114,13 @@ export function HeroCard({ h, conditions, online }: { h: CharacterFull; conditio
       )}
 
       {/* Descanso de UM herói (quando só ele descansa) e subir de nível */}
-      <footer className="hero-foot">
+      <div className="hero-more">
+        {mapAction}
+        <button type="button" className="ghost small-btn" aria-expanded={more} onClick={() => setMore(!more)}>
+          Descanso e nível<ChevronDown size={14} aria-hidden />
+        </button>
+      </div>
+      {more && <footer className="hero-foot">
         <button type="button" className="ghost small-btn" disabled={act.isPending}
           title="Bruxo recupera os espaços; os dados de vida o jogador gasta na ficha"
           onClick={() => confirm(`Descanso curto para ${h.name}?`) && send({ rest: 'short' })}>
@@ -116,13 +132,12 @@ export function HeroCard({ h, conditions, online }: { h: CharacterFull; conditio
         </button>
         <span className="hero-level">
           <span className="label">Nível</span><strong className="num">{level}</strong>
-          {se.levelUp && <span className="badge" title={`Subiu do ${se.levelUp.from}º para o ${se.levelUp.to}º; o jogador ainda não confirmou as escolhas`}>aguardando jogador</span>}
         </span>
         <button type="button" className="small-btn" disabled={levelUp.isPending || level >= 20}
           onClick={() => confirm(`Subir ${h.name} para o nível ${level + 1}? Os PV máximos sobem; o jogador escolhe o resto na ficha.`) && levelUp.mutate({ id: h.id })}>
           <ArrowUpCircle size={14} aria-hidden />Subir nível
         </button>
-      </footer>
+      </footer>}
       <ErrorBox error={act.error ?? levelUp.error} />
     </article>
   )

@@ -1,5 +1,4 @@
 import { useInvite } from '../lib/invite'
-import { useInstall } from '../lib/pwa'
 import { QRCode } from './QRCode'
 
 // Cartão de convite: QR + endereço. Usado na tela de espera da mesa e em /convidar.
@@ -32,26 +31,6 @@ function InviteProblem({ docker }: { docker: boolean }) {
       <pre>PUBLIC_URL=http://192.168.0.10</pre>
       <p className="muted">Troque pelo IP do notebook (Linux: <code>ip -4 a</code> · Windows: <code>ipconfig</code>) e rode
         <code> docker compose up -d</code>. Ou abra esta tela pelo IP em vez de "localhost".</p>
-    </div>
-  )
-}
-
-// Dica de "instalar" o app, conforme o aparelho (ADR 0022).
-export function InstallCard() {
-  const ins = useInstall()
-  if (ins.standalone) return null
-  return (
-    <div className="card">
-      <h3>📲 App no celular</h3>
-      {ins.canPrompt ? (
-        <button onClick={ins.prompt}>Instalar o RPG Table</button>
-      ) : ins.ios ? (
-        <p>No Safari: toque em <strong>Compartilhar</strong> (□↑) → <strong>Adicionar à Tela de Início</strong>. Abre em tela cheia, como app.</p>
-      ) : (
-        <p>No Chrome: menu <strong>⋮</strong> → <strong>Adicionar à tela inicial</strong>.
-          {!ins.secure && <small className="muted"> (pela rede de casa, em http, vira um atalho; a instalação completa exige https)</small>}
-        </p>
-      )}
     </div>
   )
 }

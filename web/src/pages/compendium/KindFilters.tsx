@@ -6,13 +6,14 @@ import { SUB_NAV } from '../../lib/compendiumNav'
 // Filtros por tipo do compêndio (os parâmetros ficam em lib/compendiumFilters.ts).
 type Props = {
   kind: string
+  source: string
   values: Record<string, string>
   set: (param: string, value: string) => void
   clear: () => void
 }
 
-export function KindFilters({ kind, values, set, clear }: Props) {
-  const { data: f } = useFacets(kind)
+export function KindFilters({ kind, source, values, set, clear }: Props) {
+  const { data: f } = useFacets(kind, source)
   // o subtipo da barra lateral (efeito, tipo, categoria…) se limpa lá, em "Todos"
   const own = (FILTER_PARAMS[kind] ?? []).filter((p) => p !== SUB_NAV[kind]?.param)
   if (own.length === 0) return null

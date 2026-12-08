@@ -5,8 +5,8 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client'
-import { useHealth, useMe } from '../api/hooks'
-import { Loading } from '../components/common'
+import { useCampaign, useCampaigns, useHealth, useMe } from '../api/hooks'
+import { ErrorBox, Loading } from '../components/common'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const me = useMe()
@@ -21,14 +21,26 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+// Telas de dentro de uma campanha: sem ter entrado em uma, vai escolher (ADR 0039).
+export function RequireCampaign({ children }: { children: ReactNode }) {
+  const list = useCampaigns()
+  const campaign = useCampaign()
+  if (campaign) return <>{children}</>
+  if (list.isLoading) return <Loading />
+  if (list.error) return <ErrorBox error={list.error} />
+  return <Navigate to="/campanhas" replace />
+}
+
+// master: quem mestra a campanha em que a pessoa está.
 export function RequireRole({ role, children }: { role: 'admin' | 'master'; children: ReactNode }) {
   const { data: me } = useMe()
-  const ok = role === 'admin' ? me?.isAdmin : me?.isMaster
+  const campaign = useCampaign()
+  const ok = role === 'admin' ? me?.isAdmin : campaign?.master
   if (!ok) {
     return (
       <div className="page">
         <h1>Sem acesso</h1>
-        <p>Esta tela é só para {role === 'admin' ? 'o admin' : 'quem está mestrando'}.</p>
+        <p>Esta tela é só para {role === 'admin' ? 'o admin' : 'quem mestra esta campanha'}.</p>
       </div>
     )
   }

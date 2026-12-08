@@ -12,6 +12,7 @@ import (
 
 	"rpgtable/internal/auth"
 	"rpgtable/internal/db/sqlc"
+	"rpgtable/internal/uploads"
 )
 
 const sessionTTL = 30 * 24 * time.Hour // um mês logado: a mesa é entre conhecidos
@@ -28,16 +29,16 @@ type userResponse struct {
 	ID       pgtype.UUID `json:"id"`
 	Username string      `json:"username"`
 	IsAdmin  bool        `json:"isAdmin"`
-	IsMaster bool        `json:"isMaster"`
 	Email    string      `json:"email"` // vazio = sem e-mail; só a própria pessoa e o admin recebem
 	Google   bool        `json:"google"`
 	// false = conta criada pelo Google, ainda sem senha
-	HasPassword bool `json:"hasPassword"`
+	HasPassword bool   `json:"hasPassword"`
+	Photo       string `json:"photo"` // vazio = sem foto
 }
 
 func (s *Server) userView(ctx context.Context, id pgtype.UUID) (userResponse, error) {
 	u, err := s.queries.GetUser(ctx, id)
-	return userResponse{u.ID, u.Username, u.IsAdmin, u.IsMaster, u.Email.String, u.Google, u.HasPassword}, err
+	return userResponse{u.ID, u.Username, u.IsAdmin, u.Email.String, u.Google, u.HasPassword, uploads.URL(u.Photo)}, err
 }
 
 func (s *Server) writeUser(w http.ResponseWriter, r *http.Request, status int, id pgtype.UUID) {
@@ -64,7 +65,7 @@ func (s *Server) confirmPassword(w http.ResponseWriter, r *http.Request, id pgty
 	return true
 }
 
-// POST /api/setup — cria a primeira conta: admin E mestre. Só funciona com o banco vazio.
+// POST /api/setup — cria a primeira conta: o admin, que fica com as campanhas sem mestre. Só funciona com o banco vazio.
 func (s *Server) handleSetup(w http.ResponseWriter, r *http.Request) {
 	n, err := s.queries.CountUsers(r.Context())
 	if err != nil {
@@ -115,7 +116,7 @@ func (s *Server) createAccount(w http.ResponseWriter, r *http.Request, first boo
 		return
 	}
 	id, err := s.queries.CreateUser(r.Context(), sqlc.CreateUserParams{
-		Username: name, PasswordHash: hash, IsAdmin: first, IsMaster: first, Email: email,
+		Username: name, PasswordHash: hash, IsAdmin: first, Email: email,
 	})
 	if isUniqueViolation(err) {
 		// Pode ser nome repetido — ou dois setups ao mesmo tempo, que o
@@ -126,6 +127,12 @@ func (s *Server) createAccount(w http.ResponseWriter, r *http.Request, first boo
 	if err != nil {
 		internalError(w, err)
 		return
+	}
+	if first {
+		if err := s.queries.AdoptCampaigns(r.Context(), id); err != nil {
+			internalError(w, err)
+			return
+		}
 	}
 	if err := s.startSession(r.Context(), w, id); err != nil {
 		internalError(w, err)

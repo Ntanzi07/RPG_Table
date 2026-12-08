@@ -17,10 +17,10 @@ export type User = {
   id: string
   username: string
   isAdmin: boolean
-  isMaster: boolean
   email: string // vazio = sem e-mail
   google: boolean // entra com Google (ADR 0035)
   hasPassword: boolean // false = conta criada pelo Google, ainda sem senha
+  photo: string // vazio = sem foto
 }
 export type GoogleStart = { id: string; code: string; url: string; interval: number }
 export type GoogleStatus = { status: 'pending' | 'ok' | 'new'; user?: User; email?: string; name?: string; emailTaken?: boolean }
@@ -57,7 +57,10 @@ export type Item = { kind: 'equipment' | 'magic-items'; slug: string; name?: str
 export type SpellRef = { slug: string; prepared: boolean }
 export type AbilityMethod = 'rolled' | 'point-buy' | 'standard-array'
 
-export type Choices = { raceAbilities: Ability[]; proficiencies: string[]; languages: string[] }
+export type Choices = {
+  raceAbilities: Ability[]; proficiencies: string[]; languages: string[]
+  features?: Record<string, string[]> // slug do recurso → opções marcadas (ADR 0038)
+}
 
 // O que o PUT/POST recebe (e o que vem em "sheet").
 export type Sheet = {
@@ -96,7 +99,9 @@ export type Spellcasting = {
   attackBonus: number
   cantripsKnown: number
   slots: Record<string, number>
-  subclassSpells?: { slug: string; name: string }[] // domínio/juramento/patrono: sempre preparadas
+  subclassSpells?: { slug: string; name: string }[] // domínio, juramento ou recurso: sempre preparadas
+  listSpells?: SpellOut[] // patrono do bruxo: entram na lista para aprender
+  list: string // classe dona da lista de magias (Spellblade: Wizard)
   mode: '' | 'known' | 'prepared' | 'spellbook'
   maxLevel: number
   spellsKnown: number
@@ -108,12 +113,31 @@ export type SpellOut = {
   concentration: boolean; ritual: boolean; castingTime: string; range: string; offList?: boolean
 }
 
+// Escolha que um recurso de classe ou raça pede (rules/choices.go).
+export type PickedOption = { kind?: string; slug: string; name: string }
+export type FeatureChoice = {
+  key: string
+  type: 'feature' | 'invocation' | 'expertise' | 'enemy' | 'terrain' | 'humanoid' | 'language' | 'ability' | 'spell' | 'skill' | 'proficiency' | 'increase'
+  kind: string
+  slug: string
+  name: string
+  from: string
+  class: string // vazio = raça
+  level: number
+  choose: number
+  optional?: boolean
+  done: boolean
+  picked: PickedOption[]
+  options: { kind?: string; slug: string; name: string; desc?: string; blocked?: string }[]
+  spells?: { class: string; min: number; max: number }
+}
+
 export type Computed = {
   level: number
   proficiencyBonus: number
   abilities: Record<Ability, { base: number; racial: number; adjust: number; score: number; mod: number }>
   saves: Record<Ability, { mod: number; proficient: boolean }>
-  skills: { slug: string; name: string; ability: Ability; mod: number; proficient: boolean }[]
+  skills: { slug: string; name: string; ability: Ability; mod: number; proficient: boolean; expertise?: boolean }[]
   passivePerception: number
   initiative: number
   speed: number
@@ -131,12 +155,14 @@ export type Computed = {
     range: string
     properties: string[]
     proficient: boolean
+    note?: string // bônus de recurso já somado
   }[]
   spellcasting: Spellcasting[]
   spells: SpellOut[] // magias da ficha resolvidas no compêndio (rules/spells.go)
   proficiencies: string[]
   languages: string[]
-  features: { kind: string; slug: string; name: string; level: number; from: string }[]
+  features: { kind: string; slug: string; name: string; level: number; from: string; desc?: string; picks?: PickedOption[] }[]
+  choices: FeatureChoice[]
   // peso (lb); itemWeights segue a ordem do inventário (null = sem peso no compêndio)
   carry?: { weight: number; capacity: number; itemWeights: (number | null)[] | null }
   warnings: string[]
@@ -168,11 +194,15 @@ export type Campaign = {
   name: string
   summary: string
   createdAt: string
-  active: boolean
+  master: boolean // eu mestro esta campanha (senão, jogo nela)
+  masterName: string
+  players: number
   heroes: number
   worldEntries: number
   maps: number
 }
+
+export type Member = { id: string; username: string; photo: string; master: boolean; heroes: string[] }
 
 // Painel de sessão (rules/session.go). PV atual/temporário ficam em sheet.
 export type DeathSaves = { successes: number; failures: number }
@@ -216,7 +246,7 @@ export function emptySheet(): Sheet {
     abilities: { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 },
     abilityAdjust: {}, skills: [], inventory: [], spells: [],
     hpMaxOverride: null, acBonus: 0, alignment: '', xp: 0, currency: {},
-    choices: { raceAbilities: [], proficiencies: [], languages: [] },
+    choices: { raceAbilities: [], proficiencies: [], languages: [], features: {} },
     hpCurrent: null, hpTemp: 0, story: '', appearance: '', personality: '', notes: '',
   }
 }
@@ -271,6 +301,8 @@ export type MapData = {
   state: Record<string, unknown>
   fogEnabled: boolean
   fog: FogRun[] // quadrados REVELADOS (ADR 0021)
+  combatRound: number // ADR 0044; 0 = sem combate
+  turnTokenId: string | null // de quem é a vez (a mesa não recebe se o token estiver escondido)
 }
 // Faixa revelada da névoa: [linha, colunaInicial, colunaFinal]
 export type FogRun = [number, number, number]
@@ -293,6 +325,11 @@ export type Token = {
   hidden: boolean
   photoUrl?: string
   speed?: number // deslocamento em pés (só o mestre recebe); ausente = move livre
+  initiative?: number // ausente = fora da ordem
+  down?: boolean // monstro com 0 PV
+  hp: number // PV do monstro e bônus de iniciativa: só o mestre recebe
+  hpMax?: number
+  initBonus?: number
 }
 export type Cell = { col: number; row: number }
 export type MapDetail = MapData & { tokens: Token[] }
@@ -300,12 +337,18 @@ export type MapDetail = MapData & { tokens: Token[] }
 export type TableScene = { id: string; title: string; imageUrl: string }
 export type TableState = { map: MapData | null; tokens: Token[]; scene?: TableScene | null }
 export type SceneItem = { id: string; slug: string; title: string; imageUrl: string; focus: ImageFocus; revealed: boolean; active: boolean }
-export type NewToken =
-  | { kind: 'character'; characterId: string; col: number; row: number; hidden?: boolean }
-  | { kind: 'monster'; monsterSlug: string; monsterSource: string; col: number; row: number; hidden?: boolean }
-  | { kind: 'marker'; label: string; col: number; row: number; hidden?: boolean }
+// o que vai para o mapa, antes de saber em que quadrado
+export type TokenSeed =
+  | { kind: 'character'; characterId: string }
+  | { kind: 'monster'; monsterSlug: string; monsterSource: string }
+  | { kind: 'marker'; label: string }
+export type NewToken = TokenSeed & { col: number; row: number; hidden?: boolean }
 // (por extenso: o "Pick" do criador guiado esconde o Pick<> do TypeScript)
-export type TokenPatch = { label?: string; size?: number; col?: number; row?: number; hidden?: boolean }
+export type TokenPatch = {
+  label?: string; size?: number; col?: number; row?: number; hidden?: boolean
+  damage?: number; heal?: number; hpMax?: number; initiative?: number; clearInitiative?: boolean
+}
+export type CombatOp = { op: 'roll'; tokenId?: string } | { op: 'start' | 'next' | 'prev' | 'end' }
 
 export type MapListItem = { id: string; name: string; kind: MapKind; imageUrl: string; width: number; height: number; active: boolean }
 // (escrito por extenso: o tipo "Pick" do criador guiado, acima, esconde o Pick<> do TypeScript)

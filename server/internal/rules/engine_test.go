@@ -62,6 +62,7 @@ func TestHillDwarfFighter(t *testing.T) {
 		AbilityMethod: "point-buy",
 		Abilities:     Abilities{"str": 15, "dex": 10, "con": 14, "int": 8, "wis": 12, "cha": 10},
 		Skills:        []string{"athletics", "perception"},
+		Choices:       Choices{Features: map[string][]string{"fighter-fighting-style": {"fighter-fighting-style-protection"}}},
 		Inventory: []Item{
 			{Kind: "equipment", Slug: "chain-mail", Qty: 1, Equipped: true},
 			{Kind: "equipment", Slug: "shield", Qty: 1, Equipped: true},
@@ -81,7 +82,7 @@ func TestHillDwarfFighter(t *testing.T) {
 	check("CON final (14 + 2 anão)", got.Abilities["con"].Score, 16)
 	check("SAB final (12 + 1 colina)", got.Abilities["wis"].Score, 13)
 	check("bônus de proficiência", got.ProficiencyBonus, 2)
-	check("PV (d10 cheio + CON 3)", got.HPMax, 13)
+	check("PV (d10 cheio + CON 3 + 1 do Dwarven Toughness)", got.HPMax, 14)
 	check("CA (cota 16 + escudo 2)", got.AC, 18)
 	check("deslocamento anão", got.Speed, 25)
 	check("percepção passiva (10 + SAB 1 + prof 2)", got.PassivePerception, 13)
@@ -112,6 +113,7 @@ func TestHighElfWizard(t *testing.T) {
 		AbilityMethod: "standard-array",
 		Abilities:     Abilities{"str": 8, "dex": 14, "con": 13, "int": 15, "wis": 12, "cha": 10},
 		Skills:        []string{"arcana", "history"},
+		Choices:       Choices{Features: map[string][]string{"high-elf-cantrip": {"light"}, "extra-language": {"draconic"}}},
 		Inventory:     []Item{{Kind: "equipment", Slug: "dagger", Qty: 1, Equipped: true}},
 	})
 	if len(got.Warnings) != 0 {

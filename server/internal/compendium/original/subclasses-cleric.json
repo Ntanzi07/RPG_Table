@@ -1,0 +1,1222 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "lorekeeper-domain",
+   "class": {
+    "index": "cleric",
+    "name": "Cleric",
+    "url": "/api/2014/classes/cleric"
+   },
+   "name": "Lorekeeper Domain",
+   "subclass_flavor": "Divine Domain",
+   "desc": [
+    "For your god, forgetting is the only real death. You collect what people know before it is lost."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Keeper of Records",
+     "desc": "You learn two languages and become an expert in two fields: you gain proficiency in both skills, and your proficiency bonus is doubled for them.",
+     "choices": [
+      {
+       "key": "fields",
+       "type": "skill",
+       "choose": 2,
+       "options": [
+        {
+         "index": "skill-arcana",
+         "name": "Arcana"
+        },
+        {
+         "index": "skill-history",
+         "name": "History"
+        },
+        {
+         "index": "skill-nature",
+         "name": "Nature"
+        },
+        {
+         "index": "skill-religion",
+         "name": "Religion"
+        }
+       ],
+       "double": true
+      },
+      {
+       "key": "languages",
+       "type": "language",
+       "name": "Bonus languages",
+       "choose": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Channel Divinity: Borrowed Expertise",
+     "desc": "As an action, choose any skill or tool. You are proficient with it for 10 minutes."
+    },
+    {
+     "level": 6,
+     "name": "Channel Divinity: Open Book",
+     "desc": "As an action, choose a creature within 60 feet. If it fails a Wisdom save, you read its surface thoughts for 1 minute. You can end this early to cast suggestion on it without a slot, and it fails that save automatically. A creature that succeeds is immune to this until you finish a long rest."
+    },
+    {
+     "level": 8,
+     "name": "Empowered Cantrips",
+     "desc": "Your cleric cantrips deal extra damage equal to your Wisdom modifier."
+    },
+    {
+     "level": 17,
+     "name": "Memory of Places",
+     "desc": "Meditate for at least 1 minute while holding an object or standing in a place, and you see its recent past: its owners, or important events up to your Wisdom score in days ago. Once per short or long rest."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "command",
+      "name": "Command",
+      "url": "/api/2014/spells/command"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "identify",
+      "name": "Identify",
+      "url": "/api/2014/spells/identify"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "augury",
+      "name": "Augury",
+      "url": "/api/2014/spells/augury"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "suggestion",
+      "name": "Suggestion",
+      "url": "/api/2014/spells/suggestion"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "nondetection",
+      "name": "Nondetection",
+      "url": "/api/2014/spells/nondetection"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "speak-with-dead",
+      "name": "Speak with Dead",
+      "url": "/api/2014/spells/speak-with-dead"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "arcane-eye",
+      "name": "Arcane Eye",
+      "url": "/api/2014/spells/arcane-eye"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "confusion",
+      "name": "Confusion",
+      "url": "/api/2014/spells/confusion"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "legend-lore",
+      "name": "Legend Lore",
+      "url": "/api/2014/spells/legend-lore"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "scrying",
+      "name": "Scrying",
+      "url": "/api/2014/spells/scrying"
+     }
+    }
+   ]
+  },
+  {
+   "index": "radiance-domain",
+   "class": {
+    "index": "cleric",
+    "name": "Cleric",
+    "url": "/api/2014/classes/cleric"
+   },
+   "name": "Radiance Domain",
+   "subclass_flavor": "Divine Domain",
+   "desc": [
+    "You carry the dawn. It warms those who walk with you, and it is merciless to what hides from it."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Spark of Dawn",
+     "desc": "You know the light cantrip, and it does not count against the cantrips you can know."
+    },
+    {
+     "level": 1,
+     "name": "Blinding Flare",
+     "desc": "When a creature you can see within 30 feet attacks you, you can use your reaction to flare with light and give that attack disadvantage. Uses: your Wisdom modifier (minimum 1) per long rest."
+    },
+    {
+     "level": 2,
+     "name": "Channel Divinity: Daybreak",
+     "desc": "As an action, you end magical darkness within 30 feet, and each hostile creature there makes a Constitution save. It takes 2d10 + your cleric level radiant damage, or half on a success."
+    },
+    {
+     "level": 6,
+     "name": "Shared Flare",
+     "desc": "You can use Blinding Flare when the attack targets someone else."
+    },
+    {
+     "level": 8,
+     "name": "Empowered Cantrips",
+     "desc": "Your cleric cantrips deal extra damage equal to your Wisdom modifier."
+    },
+    {
+     "level": 17,
+     "name": "Walking Sun",
+     "desc": "As an action, you shed sunlight for 1 minute: bright in 60 feet, dim for 30 more. Enemies in the bright light have disadvantage on saves against your fire and radiant spells."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "burning-hands",
+      "name": "Burning Hands",
+      "url": "/api/2014/spells/burning-hands"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "faerie-fire",
+      "name": "Faerie Fire",
+      "url": "/api/2014/spells/faerie-fire"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "flaming-sphere",
+      "name": "Flaming Sphere",
+      "url": "/api/2014/spells/flaming-sphere"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "scorching-ray",
+      "name": "Scorching Ray",
+      "url": "/api/2014/spells/scorching-ray"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "daylight",
+      "name": "Daylight",
+      "url": "/api/2014/spells/daylight"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "fireball",
+      "name": "Fireball",
+      "url": "/api/2014/spells/fireball"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "guardian-of-faith",
+      "name": "Guardian of Faith",
+      "url": "/api/2014/spells/guardian-of-faith"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "wall-of-fire",
+      "name": "Wall of Fire",
+      "url": "/api/2014/spells/wall-of-fire"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "flame-strike",
+      "name": "Flame Strike",
+      "url": "/api/2014/spells/flame-strike"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "scrying",
+      "name": "Scrying",
+      "url": "/api/2014/spells/scrying"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "light",
+      "name": "Light",
+      "url": "/api/2014/spells/light"
+     }
+    }
+   ]
+  },
+  {
+   "index": "wildwood-domain",
+   "class": {
+    "index": "cleric",
+    "name": "Cleric",
+    "url": "/api/2014/classes/cleric"
+   },
+   "name": "Wildwood Domain",
+   "subclass_flavor": "Divine Domain",
+   "desc": [
+    "Your temple has no roof. You speak for the forest, the field, and whatever lives in them."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Child of the Grove",
+     "desc": "You learn one druid cantrip and gain proficiency in one skill and with heavy armor.",
+     "choices": [
+      {
+       "key": "cantrip",
+       "type": "spell",
+       "choose": 1,
+       "spells": {
+        "class": "druid",
+        "min": 0,
+        "max": 0
+       },
+       "name": "Druid cantrip"
+      },
+      {
+       "key": "skill",
+       "type": "skill",
+       "choose": 1,
+       "options": [
+        {
+         "index": "skill-animal-handling",
+         "name": "Animal Handling"
+        },
+        {
+         "index": "skill-nature",
+         "name": "Nature"
+        },
+        {
+         "index": "skill-survival",
+         "name": "Survival"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Channel Divinity: Peace of the Wild",
+     "desc": "As an action, each beast and plant creature within 30 feet that can see you makes a Wisdom save. On a failure it is charmed by you for 1 minute or until it takes damage, and it is friendly to those you name."
+    },
+    {
+     "level": 6,
+     "name": "Shelter from the Elements",
+     "desc": "When you or a creature within 30 feet takes acid, cold, fire, lightning, or thunder damage, you can use your reaction to grant resistance to that damage."
+    },
+    {
+     "level": 8,
+     "name": "Divine Strike",
+     "desc": "Once on each of your turns, a weapon hit of yours deals 1d8 extra cold, fire, or lightning (your choice) damage. From 14th level it deals 2d8."
+    },
+    {
+     "level": 17,
+     "name": "Voice of the Wild",
+     "desc": "Creatures charmed by Peace of the Wild obey you: as a bonus action, tell each of them what to do on its next turn."
+    }
+   ],
+   "source": "original",
+   "proficiencies": [
+    {
+     "index": "heavy-armor",
+     "name": "Heavy Armor",
+     "url": "/api/2014/proficiencies/heavy-armor"
+    }
+   ],
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "animal-friendship",
+      "name": "Animal Friendship",
+      "url": "/api/2014/spells/animal-friendship"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "speak-with-animals",
+      "name": "Speak with Animals",
+      "url": "/api/2014/spells/speak-with-animals"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "barkskin",
+      "name": "Barkskin",
+      "url": "/api/2014/spells/barkskin"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "spike-growth",
+      "name": "Spike Growth",
+      "url": "/api/2014/spells/spike-growth"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "plant-growth",
+      "name": "Plant Growth",
+      "url": "/api/2014/spells/plant-growth"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "wind-wall",
+      "name": "Wind Wall",
+      "url": "/api/2014/spells/wind-wall"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "dominate-beast",
+      "name": "Dominate Beast",
+      "url": "/api/2014/spells/dominate-beast"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "freedom-of-movement",
+      "name": "Freedom of Movement",
+      "url": "/api/2014/spells/freedom-of-movement"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "insect-plague",
+      "name": "Insect Plague",
+      "url": "/api/2014/spells/insect-plague"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "tree-stride",
+      "name": "Tree Stride",
+      "url": "/api/2014/spells/tree-stride"
+     }
+    }
+   ]
+  },
+  {
+   "index": "storm-domain",
+   "class": {
+    "index": "cleric",
+    "name": "Cleric",
+    "url": "/api/2014/classes/cleric"
+   },
+   "name": "Storm Domain",
+   "subclass_flavor": "Divine Domain",
+   "desc": [
+    "Sailors pray to your god out of fear, farmers out of hope. You bring the thunder that both are listening for."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Storm Herald",
+     "desc": "You gain proficiency with martial weapons and heavy armor."
+    },
+    {
+     "level": 1,
+     "name": "Answering Thunder",
+     "desc": "When a creature within 5 feet that you can see hits you, you can use your reaction to strike back. It makes a Dexterity save and takes 2d8 lightning or thunder damage (your choice), or half on a success. Uses: your Wisdom modifier (minimum 1) per long rest."
+    },
+    {
+     "level": 2,
+     "name": "Channel Divinity: Full Fury",
+     "desc": "When you roll lightning or thunder damage, you can use Channel Divinity to deal the maximum instead."
+    },
+    {
+     "level": 6,
+     "name": "Thrown by the Gale",
+     "desc": "When you deal lightning damage to a Large or smaller creature, you can push it up to 10 feet away."
+    },
+    {
+     "level": 8,
+     "name": "Divine Strike",
+     "desc": "Once on each of your turns, a weapon hit of yours deals 1d8 extra thunder damage. From 14th level it deals 2d8."
+    },
+    {
+     "level": 17,
+     "name": "Rider of the Storm",
+     "desc": "Outdoors and above ground, you have a flying speed equal to your walking speed."
+    }
+   ],
+   "source": "original",
+   "proficiencies": [
+    {
+     "index": "martial-weapons",
+     "name": "Martial Weapons",
+     "url": "/api/2014/proficiencies/martial-weapons"
+    },
+    {
+     "index": "heavy-armor",
+     "name": "Heavy Armor",
+     "url": "/api/2014/proficiencies/heavy-armor"
+    }
+   ],
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "fog-cloud",
+      "name": "Fog Cloud",
+      "url": "/api/2014/spells/fog-cloud"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "thunderwave",
+      "name": "Thunderwave",
+      "url": "/api/2014/spells/thunderwave"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "gust-of-wind",
+      "name": "Gust of Wind",
+      "url": "/api/2014/spells/gust-of-wind"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "shatter",
+      "name": "Shatter",
+      "url": "/api/2014/spells/shatter"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "call-lightning",
+      "name": "Call Lightning",
+      "url": "/api/2014/spells/call-lightning"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "sleet-storm",
+      "name": "Sleet Storm",
+      "url": "/api/2014/spells/sleet-storm"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "control-water",
+      "name": "Control Water",
+      "url": "/api/2014/spells/control-water"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "ice-storm",
+      "name": "Ice Storm",
+      "url": "/api/2014/spells/ice-storm"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "conjure-elemental",
+      "name": "Conjure Elemental",
+      "url": "/api/2014/spells/conjure-elemental"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "insect-plague",
+      "name": "Insect Plague",
+      "url": "/api/2014/spells/insect-plague"
+     }
+    }
+   ]
+  },
+  {
+   "index": "domain-of-masks",
+   "class": {
+    "index": "cleric",
+    "name": "Cleric",
+    "url": "/api/2014/classes/cleric"
+   },
+   "name": "Domain of Masks",
+   "subclass_flavor": "Divine Domain",
+   "desc": [
+    "Your god laughs at locks, crowns, and certainty. So do you, usually from behind someone else's face."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Trickster's Favor",
+     "desc": "As an action, touch a willing creature other than yourself. It has advantage on Stealth checks for 1 hour or until you use this again."
+    },
+    {
+     "level": 2,
+     "name": "Channel Divinity: Mirror Self",
+     "desc": "As an action, you create an illusory double within 30 feet for 1 minute (concentration). As a bonus action, move it up to 30 feet, staying within 120 feet of you. You can cast spells from its space, and you have advantage on attacks against a creature that both of you stand next to."
+    },
+    {
+     "level": 6,
+     "name": "Channel Divinity: Slip Away",
+     "desc": "As an action, you become invisible until the end of your next turn, or until you attack or cast a spell."
+    },
+    {
+     "level": 8,
+     "name": "Divine Strike",
+     "desc": "Once on each of your turns, a weapon hit of yours deals 1d8 extra poison damage. From 14th level it deals 2d8."
+    },
+    {
+     "level": 17,
+     "name": "Hall of Mirrors",
+     "desc": "Mirror Self creates up to four doubles, and one bonus action moves any number of them."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "charm-person",
+      "name": "Charm Person",
+      "url": "/api/2014/spells/charm-person"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "disguise-self",
+      "name": "Disguise Self",
+      "url": "/api/2014/spells/disguise-self"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "mirror-image",
+      "name": "Mirror Image",
+      "url": "/api/2014/spells/mirror-image"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "pass-without-trace",
+      "name": "Pass Without Trace",
+      "url": "/api/2014/spells/pass-without-trace"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "blink",
+      "name": "Blink",
+      "url": "/api/2014/spells/blink"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "dispel-magic",
+      "name": "Dispel Magic",
+      "url": "/api/2014/spells/dispel-magic"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "dimension-door",
+      "name": "Dimension Door",
+      "url": "/api/2014/spells/dimension-door"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "polymorph",
+      "name": "Polymorph",
+      "url": "/api/2014/spells/polymorph"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "dominate-person",
+      "name": "Dominate Person",
+      "url": "/api/2014/spells/dominate-person"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "modify-memory",
+      "name": "Modify Memory",
+      "url": "/api/2014/spells/modify-memory"
+     }
+    }
+   ]
+  },
+  {
+   "index": "battle-domain",
+   "class": {
+    "index": "cleric",
+    "name": "Cleric",
+    "url": "/api/2014/classes/cleric"
+   },
+   "name": "Battle Domain",
+   "subclass_flavor": "Divine Domain",
+   "desc": [
+    "Your prayers are short because there is rarely time for long ones. Your god listens best when steel is drawn."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Temple Soldier",
+     "desc": "You gain proficiency with martial weapons and heavy armor. When you take the Attack action, you can make one weapon attack as a bonus action. Uses of the bonus attack: your Wisdom modifier (minimum 1) per long rest."
+    },
+    {
+     "level": 2,
+     "name": "Channel Divinity: Guided Hand",
+     "desc": "When you make an attack roll, you can add 10 to it. Decide after seeing the roll but before knowing whether it hits."
+    },
+    {
+     "level": 6,
+     "name": "Channel Divinity: War Blessing",
+     "desc": "When a creature within 30 feet makes an attack roll, you can use your reaction to add 10 to it, under the same conditions."
+    },
+    {
+     "level": 8,
+     "name": "Divine Strike",
+     "desc": "Once on each of your turns, a weapon hit of yours deals 1d8 extra weapon (the same type the weapon deals) damage. From 14th level it deals 2d8."
+    },
+    {
+     "level": 17,
+     "name": "Body of War",
+     "desc": "You have resistance to bludgeoning, piercing, and slashing damage from nonmagical weapons."
+    }
+   ],
+   "source": "original",
+   "proficiencies": [
+    {
+     "index": "martial-weapons",
+     "name": "Martial Weapons",
+     "url": "/api/2014/proficiencies/martial-weapons"
+    },
+    {
+     "index": "heavy-armor",
+     "name": "Heavy Armor",
+     "url": "/api/2014/proficiencies/heavy-armor"
+    }
+   ],
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "divine-favor",
+      "name": "Divine Favor",
+      "url": "/api/2014/spells/divine-favor"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-1",
+       "type": "level",
+       "name": "Cleric 1"
+      }
+     ],
+     "spell": {
+      "index": "shield-of-faith",
+      "name": "Shield of Faith",
+      "url": "/api/2014/spells/shield-of-faith"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "magic-weapon",
+      "name": "Magic Weapon",
+      "url": "/api/2014/spells/magic-weapon"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-3",
+       "type": "level",
+       "name": "Cleric 3"
+      }
+     ],
+     "spell": {
+      "index": "spiritual-weapon",
+      "name": "Spiritual Weapon",
+      "url": "/api/2014/spells/spiritual-weapon"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "protection-from-energy",
+      "name": "Protection From Energy",
+      "url": "/api/2014/spells/protection-from-energy"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-5",
+       "type": "level",
+       "name": "Cleric 5"
+      }
+     ],
+     "spell": {
+      "index": "spirit-guardians",
+      "name": "Spirit Guardians",
+      "url": "/api/2014/spells/spirit-guardians"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "freedom-of-movement",
+      "name": "Freedom of Movement",
+      "url": "/api/2014/spells/freedom-of-movement"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-7",
+       "type": "level",
+       "name": "Cleric 7"
+      }
+     ],
+     "spell": {
+      "index": "stoneskin",
+      "name": "Stoneskin",
+      "url": "/api/2014/spells/stoneskin"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "flame-strike",
+      "name": "Flame Strike",
+      "url": "/api/2014/spells/flame-strike"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "cleric-9",
+       "type": "level",
+       "name": "Cleric 9"
+      }
+     ],
+     "spell": {
+      "index": "hold-monster",
+      "name": "Hold Monster",
+      "url": "/api/2014/spells/hold-monster"
+     }
+    }
+   ]
+  }
+ ]
+}

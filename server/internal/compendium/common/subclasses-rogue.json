@@ -1,0 +1,120 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "echo-thief",
+      "class": {
+        "index": "rogue",
+        "name": "Rogue",
+        "url": "/api/2014/classes/rogue"
+      },
+      "name": "Echo Thief",
+      "subclass_flavor": "Roguish Archetype",
+      "desc": [
+        "In the Rift, every person leaves an echo. These rogues learned to steal it: a piece of memory, of voice, of the way someone walks — and sometimes of their name."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Steal the Echo",
+          "desc": "When you deal Sneak Attack damage, you steal an echo from the target: until the end of your next turn it can't make opportunity attacks against you, and you learn one of its surface memories (the GM chooses)."
+        },
+        {
+          "level": 9,
+          "name": "Kept Echoes",
+          "desc": "You can keep up to three stolen echoes (until a long rest). Spend one to have advantage on a Charisma check to pass yourself off as the echo's owner, imitating its voice and manner."
+        },
+        {
+          "level": 13,
+          "name": "Distorted Echo",
+          "desc": "When a creature you can see attacks you, you can use your reaction to leave an echo of yourself in your place: the attack has disadvantage. Uses: your Dexterity modifier (minimum of 1) per long rest."
+        },
+        {
+          "level": 17,
+          "name": "Steal the Name",
+          "desc": "Once per long rest, when you deal Sneak Attack damage, you can force the target to make a Wisdom saving throw (DC 8 + your proficiency bonus + your Dexterity modifier). On a failure, it forgets who it is and is stunned until the end of your next turn."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "rift-smuggler",
+      "class": {
+        "index": "rogue",
+        "name": "Rogue",
+        "url": "/api/2014/classes/rogue"
+      },
+      "name": "Rift Smuggler",
+      "subclass_flavor": "Roguish Archetype",
+      "desc": [
+        "Everything forbidden in Nysara crosses the Rift in someone's pocket. These rogues know the hidden routes — and carry a piece of another plane in their clothes."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Rift Pocket",
+          "desc": "You have a personal extradimensional space (up to 1 foot on each side, 30 pounds) that only you can access. Storing or retrieving something from it is a bonus action. When you use Cunning Action to Disengage, you can teleport up to 10 feet."
+        },
+        {
+          "level": 9,
+          "name": "Hidden Route",
+          "desc": "Once per short or long rest, when you touch a door or passage, you link it to another one you have seen in the last 24 hours within 100 feet. Until the end of your next turn, anyone who goes through one comes out of the other."
+        },
+        {
+          "level": 13,
+          "name": "Hot Goods",
+          "desc": "You can't be tracked or located by divination magic, and you have advantage on saving throws against it."
+        },
+        {
+          "level": 17,
+          "name": "Perfect Escape",
+          "desc": "Once per long rest, when you take damage, you can use your reaction to teleport up to 60 feet to a space you can see and become invisible until the end of your next turn."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "collector",
+      "class": {
+        "index": "rogue",
+        "name": "Rogue",
+        "url": "/api/2014/classes/rogue"
+      },
+      "name": "Collector",
+      "subclass_flavor": "Roguish Archetype",
+      "desc": [
+        "In Nysara, debts pass from parent to child — and someone has to collect them. The Collector chooses who owes and doesn't give up until paid."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Promissory Note",
+          "desc": "As a bonus action, you declare a debt against a creature you can see within 60 feet (it lasts 1 minute). Against it, you can use Sneak Attack without needing advantage or a nearby ally (but not if you have disadvantage). You also gain proficiency in Intimidation. Uses: your proficiency bonus per long rest."
+        },
+        {
+          "level": 9,
+          "name": "Interest",
+          "desc": "Each time the debtor deals damage to you, your next Sneak Attack against it deals an extra 1d6 damage (stacks up to 3d6; resets when used)."
+        },
+        {
+          "level": 13,
+          "name": "No One Escapes",
+          "desc": "While pursuing the debtor, your speed increases by 10 feet, and you have advantage on checks to find or follow it."
+        },
+        {
+          "level": 17,
+          "name": "Full Collection",
+          "desc": "Your attacks against the debtor score a critical hit on a roll of 19 or 20 on the d20. When you score a critical hit against it, it must succeed on a Constitution saving throw (DC 8 + your proficiency bonus + your Dexterity modifier) or be stunned until the end of your next turn."
+        }
+      ],
+      "source": "common",
+      "proficiencies": [
+        {
+          "index": "skill-intimidation",
+          "name": "Skill: Intimidation",
+          "url": "/api/2014/proficiencies/skill-intimidation"
+        }
+      ]
+    }
+  ]
+}

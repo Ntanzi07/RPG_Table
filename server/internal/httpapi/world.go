@@ -18,8 +18,7 @@ import (
 // Mundo da campanha (ADR 0023). Mesma regra da névoa: quem não é mestre só
 // recebe o que foi revelado — e o que é segredo nem "existe" (404, não 403).
 //
-// Toda rota aceita ?campaign=<id> (ADR 0029): a tela de campanhas abre o mundo
-// de qualquer campanha. Sem o parâmetro vale a campanha ativa.
+// A campanha é a da requisição (requireMember, middleware.go).
 
 var worldKinds = map[string]bool{"place": true, "faction": true, "npc": true, "event": true, "lore": true}
 
@@ -87,43 +86,13 @@ func uuidStr(u pgtype.UUID) string {
 	return ""
 }
 
-// worldCampaign lê ?campaign=; vazio = a campanha ativa. Campanha que não
-// existe = 404 (e a função já respondeu).
-func (s *Server) worldCampaign(w http.ResponseWriter, r *http.Request) (pgtype.UUID, bool) {
-	raw := r.URL.Query().Get("campaign")
-	if raw == "" {
-		c, err := s.queries.GetActiveCampaign(r.Context())
-		if err != nil {
-			internalError(w, err)
-			return pgtype.UUID{}, false
-		}
-		return c.ID, true
-	}
-	id, ok := parseUUID(raw)
-	if !ok {
-		writeError(w, http.StatusBadRequest, "campanha inválida")
-		return id, false
-	}
-	if _, err := s.queries.GetCampaign(r.Context(), id); errors.Is(err, pgx.ErrNoRows) {
-		writeError(w, http.StatusNotFound, "campanha não encontrada")
-		return id, false
-	} else if err != nil {
-		internalError(w, err)
-		return id, false
-	}
-	return id, true
-}
-
 // GET /api/world?campaign=&kind=&q=
 func (s *Server) handleListWorld(w http.ResponseWriter, r *http.Request) {
-	cid, ok := s.worldCampaign(w, r)
-	if !ok {
-		return
-	}
+	cid := currentCampaign(r).ID
 	q := r.URL.Query()
 	rows, err := s.queries.ListWorld(r.Context(), sqlc.ListWorldParams{
 		CampaignID:   cid,
-		OnlyRevealed: !currentUser(r).IsMaster,
+		OnlyRevealed: !currentCampaign(r).Master,
 		Kind:         optText(q.Get("kind")),
 		Q:            optText(strings.TrimSpace(q.Get("q"))),
 	})
@@ -163,7 +132,7 @@ func (s *Server) handleGetWorld(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	master := currentUser(r).IsMaster
+	master := currentCampaign(r).Master
 	ctx := r.Context()
 
 	out := worldOut{
@@ -303,7 +272,7 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self, cid pgtype.UU
 		p.MapID = mid
 	}
 	if in.MonsterSlug != "" {
-		if _, err := s.queries.GetMonsterForToken(ctx, sqlc.GetMonsterForTokenParams{Slug: in.MonsterSlug, Source: in.MonsterSource}); errors.Is(err, pgx.ErrNoRows) {
+		if _, err := s.queries.GetMonsterForToken(ctx, sqlc.GetMonsterForTokenParams{Slug: in.MonsterSlug, Source: in.MonsterSource, Campaign: cid}); errors.Is(err, pgx.ErrNoRows) {
 			return p, "ficha de combate não encontrada no compêndio", nil
 		} else if err != nil {
 			return p, "", err
@@ -315,10 +284,7 @@ func (s *Server) validateWorld(r *http.Request, in *worldIn, self, cid pgtype.UU
 
 // POST /api/world
 func (s *Server) handleCreateWorld(w http.ResponseWriter, r *http.Request) {
-	cid, ok := s.worldCampaign(w, r)
-	if !ok {
-		return
-	}
+	cid := currentCampaign(r).ID
 	var in worldIn
 	if !readJSON(w, r, &in) {
 		return
@@ -386,10 +352,7 @@ func (s *Server) handleUpdateWorld(w http.ResponseWriter, r *http.Request) {
 
 // PATCH /api/world/{slug} {"revealed": bool} — o botão rápido "revelar".
 func (s *Server) handleRevealWorld(w http.ResponseWriter, r *http.Request) {
-	cid, ok := s.worldCampaign(w, r)
-	if !ok {
-		return
-	}
+	cid := currentCampaign(r).ID
 	var in struct {
 		Revealed bool `json:"revealed"`
 	}
@@ -409,10 +372,7 @@ func (s *Server) handleRevealWorld(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteWorld(w http.ResponseWriter, r *http.Request) {
-	cid, ok := s.worldCampaign(w, r)
-	if !ok {
-		return
-	}
+	cid := currentCampaign(r).ID
 	img, err := s.queries.DeleteWorldEntry(r.Context(), sqlc.DeleteWorldEntryParams{Slug: r.PathValue("slug"), CampaignID: cid})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "entrada não encontrada")
@@ -463,12 +423,9 @@ func (s *Server) handleWorldImage(w http.ResponseWriter, r *http.Request) {
 // loadWorld busca pelo slug. Para quem não é mestre, entrada secreta = 404:
 // a resposta é IGUAL à de uma entrada que não existe (não vaza que existe).
 func (s *Server) loadWorld(w http.ResponseWriter, r *http.Request) (sqlc.WorldEntry, bool) {
-	cid, ok := s.worldCampaign(w, r)
-	if !ok {
-		return sqlc.WorldEntry{}, false
-	}
+	cid := currentCampaign(r).ID
 	e, err := s.queries.GetWorldEntry(r.Context(), sqlc.GetWorldEntryParams{Slug: r.PathValue("slug"), CampaignID: cid})
-	if errors.Is(err, pgx.ErrNoRows) || (err == nil && !e.Revealed && !currentUser(r).IsMaster) {
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && !e.Revealed && !currentCampaign(r).Master) {
 		writeError(w, http.StatusNotFound, "entrada não encontrada")
 		return e, false
 	} else if err != nil {

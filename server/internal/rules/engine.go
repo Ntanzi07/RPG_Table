@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -57,6 +58,8 @@ type Choices struct {
 	RaceAbilities []string `json:"raceAbilities"` // ex.: meio-elfo escolhe 2 atributos para +1
 	Proficiencies []string `json:"proficiencies"` // ferramentas/instrumentos escolhidos (slugs de proficiência)
 	Languages     []string `json:"languages"`     // idiomas escolhidos (slugs)
+	// Escolhas dos recursos: slug do recurso → opções marcadas (ver choices.go).
+	Features map[string][]string `json:"features"`
 }
 
 // ---------- saída: tudo que é CALCULADO ----------
@@ -80,6 +83,7 @@ type SkillOut struct {
 	Ability    string `json:"ability"`
 	Mod        int    `json:"mod"`
 	Proficient bool   `json:"proficient"`
+	Expertise  bool   `json:"expertise,omitempty"` // dobro da proficiência
 }
 
 type Attack struct {
@@ -92,6 +96,7 @@ type Attack struct {
 	Range       string   `json:"range"`
 	Properties  []string `json:"properties"`
 	Proficient  bool     `json:"proficient"`
+	Note        string   `json:"note,omitempty"` // bônus de recurso já somado ("Archery +2")
 }
 
 type Spellcasting struct {
@@ -109,8 +114,12 @@ type Spellcasting struct {
 	MaxLevel    int    `json:"maxLevel"`    // maior círculo com espaço (0 = só truques)
 	SpellsKnown int    `json:"spellsKnown"` // known: magias conhecidas; spellbook: magias no grimório
 	PreparedMax int    `json:"preparedMax"` // prepared/spellbook: quantas preparar
-	// Magias que a subclasse dá (domínio, juramento, patrono) já liberadas no nível atual.
+	// Magias que a subclasse ou um recurso dá (domínio, juramento, patrono, segredos
+	// mágicos…) já liberadas no nível atual: sempre prontas e fora do limite.
 	SubclassSpells []SpellName `json:"subclassSpells,omitempty"`
+	// Bruxo: as magias do patrono só entram na lista para aprender, e contam no limite.
+	ListSpells []SpellOut `json:"listSpells,omitempty"`
+	List       string     `json:"list"` // de qual classe é a lista de magias (Spellblade: Wizard)
 }
 
 // SpellName: slug (para o link no compêndio) + nome.
@@ -124,7 +133,11 @@ type Feature struct {
 	Slug  string `json:"slug"`
 	Name  string `json:"name"`
 	Level int    `json:"level"`
-	From  string `json:"from"` // classe/subclasse/raça
+	From  string `json:"from"` // classe/subclasse/raça/antecedente
+	// Texto do recurso quando ele não tem entrada própria no compêndio.
+	Desc string `json:"desc,omitempty"`
+	// O que o jogador escolheu neste recurso (inimigo favorito: Fey).
+	Picks []PickedOption `json:"picks,omitempty"`
 }
 
 type Computed struct {
@@ -145,7 +158,8 @@ type Computed struct {
 	Proficiencies     []string              `json:"proficiencies"`
 	Languages         []string              `json:"languages"`
 	Features          []Feature             `json:"features"`
-	Spells            []SpellOut            `json:"spells"` // as magias da ficha, resolvidas no compêndio
+	Choices           []FeatureChoice       `json:"choices"` // o que os recursos pedem para escolher
+	Spells            []SpellOut            `json:"spells"`  // as magias da ficha, resolvidas no compêndio
 	Carry             Carry                 `json:"carry"`
 	Warnings          []string              `json:"warnings"`
 }
@@ -238,13 +252,16 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		warn("%s não tem bônus de atributo à escolha", race.Name)
 	}
 	c.validateAbilityMethod(s, warn)
+	choices := c.featureChoices(s, race, sub)
+	increases := c.abilityIncreases(s, choices)
 	for _, a := range AbilityOrder {
 		base := s.Abilities[a]
-		score := base + racial[a] + s.AbilityAdjust[a]
+		adjust := s.AbilityAdjust[a] + increases[a]
+		score := base + racial[a] + adjust
 		if score > 20 {
 			warn("%s final %d passa de 20", abilityPT[a], score)
 		}
-		out.Abilities[a] = AbilityOut{base, racial[a], s.AbilityAdjust[a], score, Mod(score)}
+		out.Abilities[a] = AbilityOut{base, racial[a], adjust, score, Mod(score)}
 	}
 	mod := func(a string) int { return out.Abilities[a].Mod }
 
@@ -273,7 +290,7 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		if !c.get("traits", t.Index, &td) {
 			continue
 		}
-		out.Features = append(out.Features, Feature{"traits", t.Index, td.Name, 1, "raça"})
+		out.Features = append(out.Features, Feature{Kind: "traits", Slug: t.Index, Name: td.Name, Level: 1, From: "raça"})
 		for _, p := range td.Proficiencies {
 			addProf(p.Index)
 		}
@@ -288,6 +305,12 @@ func (c *Catalog) Compute(s Sheet) Computed {
 	if c.get("backgrounds", s.Background, &bg) {
 		for _, p := range bg.StartingProficiencies {
 			addProf(p.Index)
+		}
+		if bg.Feature != nil {
+			out.Features = append(out.Features, Feature{
+				Kind: "backgrounds", Slug: s.Background, Name: bg.Feature.Name, Level: 1,
+				From: bg.Name, Desc: descText(bg.Feature.Desc),
+			})
 		}
 	} else if s.Background != "" {
 		warn("antecedente %q não encontrado no compêndio", s.Background)
@@ -328,6 +351,59 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		}
 	}
 
+	// ----- escolhas dos recursos -----
+	skilled := maps.Clone(granted)
+	for _, sk := range s.Skills {
+		skilled[sk] = true
+	}
+	for _, cl := range s.Classes[:min(1, len(s.Classes))] { // ferramentas da classe (ladino: thieves' tools)
+		var cd classData
+		c.get("classes", cl.Class, &cd)
+		for _, p := range cd.Proficiencies {
+			addProf(p.Index)
+		}
+	}
+	out.Choices = c.finishChoices(s, choices, skilled, profs, out.Languages, warn)
+	expertise, picked := map[string]bool{}, map[string]bool{}
+	var bonus featData // a soma dos efeitos dos talentos
+	for _, ch := range out.Choices {
+		for _, p := range ch.Picked {
+			picked[p.Slug] = true
+			switch ch.Type {
+			case choiceExpertise:
+				expertise[strings.TrimPrefix(p.Slug, "skill-")] = true
+			case choiceLanguage:
+				out.Languages = append(out.Languages, p.Name)
+			case choiceSkill:
+				sk := strings.TrimPrefix(p.Slug, "skill-")
+				granted[sk] = true
+				if ch.double {
+					expertise[sk] = true
+				}
+			case choiceProf:
+				addProf(p.Slug)
+			case choiceIncrease:
+				if ch.save {
+					out.Saves[p.Slug] = CheckOut{Proficient: true}
+				}
+			case choiceAbility:
+				var fe featData
+				if p.Kind != "feats" || !c.get("feats", p.Slug, &fe) {
+					continue
+				}
+				out.Features = append(out.Features, Feature{Kind: "feats", Slug: p.Slug, Name: fe.Name, Level: ch.Level, From: "talento"})
+				for _, x := range fe.Proficiencies {
+					addProf(x.Index)
+				}
+				bonus.Effects.HPPerLevel += fe.Effects.HPPerLevel
+				bonus.Effects.Initiative += fe.Effects.Initiative
+				bonus.Effects.Speed += fe.Effects.Speed
+				bonus.Effects.Passive += fe.Effects.Passive
+			}
+		}
+	}
+	out.Speed += bonus.Effects.Speed
+
 	// ----- classes: PV, salvaguardas, perícias, recursos, magia -----
 	var hp int
 	for i, cl := range s.Classes {
@@ -351,9 +427,6 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		if i == 0 { // salvaguardas e proficiências completas vêm da 1ª classe
 			for _, st := range cd.SavingThrows {
 				out.Saves[st.Index] = CheckOut{Proficient: true}
-			}
-			for _, p := range cd.Proficiencies {
-				addProf(p.Index)
 			}
 			allowed := map[string]bool{}
 			choose := 0
@@ -385,14 +458,14 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		// recursos por nível (classe e subclasse)
 		c.collectFeatures(cl.Class, cl.Level, cd.Name, &out)
 		var subSpells []SpellName
+		var listSpells []SpellOut
+		var subCasting *subclassCasting
 		if cl.Subclass != "" {
 			var sc struct {
 				Name string `json:"name"`
 				// Subclasses da mesa/pacotes guardam os recursos junto (no SRD ficam em "levels").
-				Features []struct {
-					Level int    `json:"level"`
-					Name  string `json:"name"`
-				} `json:"features"`
+				Features     []inlineFeature  `json:"features"`
+				Spellcasting *subclassCasting `json:"spellcasting"`
 				// Magias de domínio/juramento/patrono, liberadas por nível da classe.
 				Spells []struct {
 					Prerequisites []struct {
@@ -402,19 +475,43 @@ func (c *Catalog) Compute(s Sheet) Computed {
 				} `json:"spells"`
 			}
 			if c.get("subclasses", cl.Subclass, &sc) {
+				subCasting = sc.Spellcasting
 				c.collectFeatures(cl.Subclass, cl.Level, sc.Name, &out)
 				for _, f := range sc.Features {
 					if f.Level <= cl.Level {
-						out.Features = append(out.Features, Feature{"subclasses", cl.Subclass, f.Name, f.Level, sc.Name})
+						out.Features = append(out.Features, Feature{
+							Kind: "subclasses", Slug: cl.Subclass, Name: f.Name, Level: f.Level, From: sc.Name, Desc: descText(f.Desc),
+						})
 					}
 				}
 				for _, sp := range sc.Spells {
-					if spellUnlocked(sp.Prerequisites, cl.Class, cl.Level) {
+					if !spellUnlocked(sp.Prerequisites, cl.Class, cl.Level, picked) {
+						continue
+					}
+					if patronList[cl.Class] {
+						if o, ok := c.spellOut(sp.Spell.Index); ok {
+							listSpells = append(listSpells, o)
+						}
+					} else {
 						subSpells = append(subSpells, SpellName{sp.Spell.Index, sp.Spell.Name})
 					}
 				}
 			} else {
 				warn("subclasse %q não encontrada no compêndio", cl.Subclass)
+			}
+		}
+
+		// magias que vieram de uma escolha (segredos mágicos, arcano místico, tomo)
+		fromKnown := 0
+		for _, ch := range out.Choices {
+			if ch.Class != cl.Class || !ch.granted {
+				continue
+			}
+			if ch.counts {
+				fromKnown += ch.Choose
+			}
+			for _, p := range ch.Picked {
+				subSpells = append(subSpells, SpellName{p.Slug, p.Name})
 			}
 		}
 
@@ -430,6 +527,8 @@ func (c *Catalog) Compute(s Sheet) Computed {
 					CantripsKnown:  ld.Spellcasting["cantrips_known"],
 					Slots:          map[int]int{},
 					SubclassSpells: subSpells,
+					ListSpells:     listSpells,
+					List:           cd.Name,
 				}
 				for n := 1; n <= 9; n++ {
 					if v := ld.Spellcasting[fmt.Sprintf("spell_slots_level_%d", n)]; v > 0 {
@@ -437,16 +536,34 @@ func (c *Catalog) Compute(s Sheet) Computed {
 						sp.MaxLevel = n
 					}
 				}
-				spellLimits(&sp, cl.Class, cl.Level, ld.Spellcasting["spells_known"], mod(ab))
+				spellLimits(&sp, cl.Class, cl.Level, ld.Spellcasting["spells_known"]-fromKnown, mod(ab))
 				out.Spellcasting = append(out.Spellcasting, sp)
 			}
+		} else if subCasting != nil && cl.Level >= SubclassLevel(cl.Class) {
+			sp := c.thirdCaster(*subCasting, cl.Level)
+			sp.Class, sp.SubclassSpells = cd.Name, subSpells
+			sp.SaveDC, sp.AttackBonus = 8+pb+mod(sp.Ability), pb+mod(sp.Ability)
+			out.Spellcasting = append(out.Spellcasting, sp)
 		}
 	}
 	if len(out.Spellcasting) > 1 {
 		warn("multiclasse conjuradora: some os espaços pela tabela de multiclasse do livro")
 	}
 	c.computeSpells(s, &out, warn)
-	hp += mod("con") * lvl
+	hp += (mod("con") + bonus.Effects.HPPerLevel) * lvl
+	for _, f := range out.Features {
+		if !extraHP[f.Slug] {
+			continue
+		}
+		if f.Kind == "traits" {
+			hp += lvl
+		}
+		for _, cl := range s.Classes {
+			if f.Kind == "features" && (c.Name("subclasses", cl.Subclass) == f.From || c.Name("classes", cl.Class) == f.From) {
+				hp += cl.Level
+			}
+		}
+	}
 	if hp < lvl {
 		hp = lvl // no mínimo 1 PV por nível
 	}
@@ -477,16 +594,29 @@ func (c *Catalog) Compute(s Sheet) Computed {
 		if prof {
 			m += pb
 		}
-		out.Skills = append(out.Skills, SkillOut{slug, sd.Name, ab, m, prof})
+		double := prof && expertise[slug]
+		if double {
+			m += pb
+		}
+		out.Skills = append(out.Skills, SkillOut{slug, sd.Name, ab, m, prof, double})
 		if slug == "perception" {
-			out.PassivePerception = 10 + m
+			out.PassivePerception = 10 + m + bonus.Effects.Passive
 		}
 	}
-	out.Initiative = mod("dex")
+	out.Initiative = mod("dex") + bonus.Effects.Initiative
 
 	// ----- inventário: CA e ataques -----
 	c.computeEquipment(s, refs, &out, warn)
 
+	for i, f := range out.Features {
+		for _, ch := range out.Choices {
+			if ch.Slug == f.Slug && ch.Kind == f.Kind && (ch.owner == "" || ch.owner == f.Name) {
+				out.Features[i].Picks = append(out.Features[i].Picks, ch.Picked...)
+			} else if picked[ch.Slug] && slices.ContainsFunc(out.Features[i].Picks, func(p PickedOption) bool { return p.Slug == ch.Slug }) {
+				out.Features[i].Picks = append(out.Features[i].Picks, ch.Picked...) // pacto do tomo → os truques
+			}
+		}
+	}
 	sort.Strings(out.Proficiencies)
 	out.Proficiencies = slices.Compact(out.Proficiencies)
 	return out
@@ -499,11 +629,15 @@ func isSkillChoice(ch choice) bool {
 	return strings.HasPrefix(ch.From.Options[0].Item.Index, "skill-")
 }
 
-// spellUnlocked: a magia de subclasse exige "classe-N" e o personagem tem nível >= N?
+// spellUnlocked: a magia de subclasse exige "classe-N" (nível >= N) e, às vezes, uma
+// opção escolhida (Círculo da Terra: "circle-of-the-land-arctic").
 func spellUnlocked(prereqs []struct {
 	Index string `json:"index"`
-}, class string, level int) bool {
+}, class string, level int, picked map[string]bool) bool {
 	for _, p := range prereqs {
+		if picked[p.Index] {
+			continue
+		}
 		var n int
 		if _, err := fmt.Sscanf(strings.TrimPrefix(p.Index, class+"-"), "%d", &n); err != nil || !strings.HasPrefix(p.Index, class+"-") || n > level {
 			return false
@@ -513,13 +647,16 @@ func spellUnlocked(prereqs []struct {
 }
 
 func (c *Catalog) collectFeatures(owner string, upTo int, from string, out *Computed) {
+	if m, ok := missingFeatures[owner]; ok && upTo >= m.level {
+		out.Features = append(out.Features, Feature{Kind: "features", Slug: m.slug, Name: c.Name("features", m.slug), Level: m.level, From: from})
+	}
 	for l := 1; l <= upTo; l++ {
 		var ld levelData
 		if !c.get("levels", fmt.Sprintf("%s-%d", owner, l), &ld) {
 			continue
 		}
 		for _, f := range ld.Features {
-			out.Features = append(out.Features, Feature{"features", f.Index, f.Name, l, from})
+			out.Features = append(out.Features, Feature{Kind: "features", Slug: f.Index, Name: f.Name, Level: l, From: from})
 		}
 	}
 }
@@ -576,6 +713,7 @@ func (c *Catalog) validateAbilityMethod(s Sheet, warn func(string, ...any)) {
 func (c *Catalog) computeEquipment(s Sheet, refs map[string]bool, out *Computed, warn func(string, ...any)) {
 	mod := func(a string) int { return out.Abilities[a].Mod }
 	pb := out.ProficiencyBonus
+	styles := fightingStyles(out.Choices)
 	armorProf := func(cat string) bool {
 		return refs["armor"] || refs[strings.ToLower(cat)+"-armor"]
 	}
@@ -620,13 +758,27 @@ func (c *Catalog) computeEquipment(s Sheet, refs map[string]bool, out *Computed,
 				warn("sem proficiência em armadura %s (%s)", armorCategoryPT[e.ArmorCategory], e.Name)
 			}
 		case e.WeaponCategory != "" && e.Damage != nil:
-			out.Attacks = append(out.Attacks, weaponAttack(it.Slug, e, refs, mod, pb))
+			out.Attacks = append(out.Attacks, weaponAttack(it.Slug, e, refs, mod, pb, styles))
 		}
 	}
 
 	if armor == nil {
 		out.AC = 10 + mod("dex")
 		out.ACSource = "sem armadura (10 + DES)"
+		for _, f := range out.Features {
+			u, ok := unarmoredDefense[f.Slug]
+			if !ok || (shield && !u.shield) {
+				continue
+			}
+			ac, source := u.base+mod("dex"), fmt.Sprintf("%s (%d + DES)", f.Name, u.base)
+			if u.ability != "" {
+				ac += mod(u.ability)
+				source = fmt.Sprintf("%s (%d + DES + %s)", f.Name, u.base, abilityPT[u.ability])
+			}
+			if ac > out.AC {
+				out.AC, out.ACSource = ac, source
+			}
+		}
 	} else {
 		out.AC = armor.ArmorClass.Base
 		out.ACSource = armor.Name
@@ -636,6 +788,10 @@ func (c *Catalog) computeEquipment(s Sheet, refs map[string]bool, out *Computed,
 				d = *armor.ArmorClass.MaxBonus
 			}
 			out.AC += d
+		}
+		if styles["defense"] {
+			out.AC++
+			out.ACSource += " + Defense"
 		}
 	}
 	if shield {
@@ -650,14 +806,15 @@ func (c *Catalog) computeEquipment(s Sheet, refs map[string]bool, out *Computed,
 
 var armorCategoryPT = map[string]string{"Light": "leve", "Medium": "média", "Heavy": "pesada"}
 
-func weaponAttack(slug string, e equipmentData, refs map[string]bool, mod func(string) int, pb int) Attack {
+func weaponAttack(slug string, e equipmentData, refs map[string]bool, mod func(string) int, pb int, styles map[string]bool) Attack {
 	props := []string{}
-	finesse := false
+	finesse, twoHanded := false, false
 	for _, p := range e.Properties {
 		props = append(props, p.Name)
 		if p.Index == "finesse" {
 			finesse = true
 		}
+		twoHanded = twoHanded || p.Index == "two-handed"
 	}
 	// Distância usa DES; acuidade escolhe o melhor entre FOR e DES; o resto usa FOR.
 	m := mod("str")
@@ -673,9 +830,19 @@ func weaponAttack(slug string, e equipmentData, refs map[string]bool, mod func(s
 	if prof {
 		bonus += pb
 	}
+	// Estilos de luta que mudam a conta. Duelo vale com a arma numa mão só.
+	oneHand, note := m, ""
+	if styles["archery"] && e.WeaponRange == "Ranged" {
+		bonus += 2
+		note = "Archery +2"
+	}
+	if styles["dueling"] && e.WeaponRange == "Melee" && !twoHanded {
+		oneHand += 2
+		note = "Dueling +2 (uma arma só)"
+	}
 	a := Attack{
-		Slug: slug, Name: e.Name, AttackBonus: bonus,
-		Damage: dice(e.Damage.Dice, m), DamageType: e.Damage.Type.Name,
+		Slug: slug, Name: e.Name, AttackBonus: bonus, Note: note,
+		Damage: dice(e.Damage.Dice, oneHand), DamageType: e.Damage.Type.Name,
 		Properties: props, Proficient: prof,
 	}
 	if e.TwoHandedDamage != nil {

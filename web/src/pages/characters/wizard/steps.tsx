@@ -11,6 +11,7 @@ import { ABILITIES, ABILITY_NAME_PT, ABILITY_PT, displayName, POINT_BUY_COST, si
 import type { Selections } from './equipment'
 import { ClassIcon } from '../../../components/ClassIcon'
 import { PortraitPicker } from '../../../components/PortraitPicker'
+import { FeatureChoiceList, InlineChoices } from '../FeatureChoices'
 import { SpellPicker } from '../SpellPicker'
 import { FeatureDesc, ProgressionTable } from '../../../components/ProgressionTable'
 import { armorLine, CLASS_INFO } from '../../../lib/classInfo'
@@ -56,7 +57,8 @@ type RaceData = {
   traits?: Ref[]; racial_traits?: Ref[]
 }
 
-export function RaceStep({ s, set, opts }: StepProps) {
+export function RaceStep({ s, set, opts, computed }: StepProps) {
+  const own = computed?.choices.filter((ch) => !ch.class) ?? []
   const race = useEntry('races', s.race)
   const sub = useEntry('subraces', s.subrace)
   const d = race.data?.data as RaceData | undefined
@@ -101,6 +103,7 @@ export function RaceStep({ s, set, opts }: StepProps) {
               ))}
             </div>
           )}
+          {own.length > 0 && <FeatureChoiceList list={own} s={s} set={set} computed={computed} />}
         </>
       )}
     </>
@@ -166,7 +169,7 @@ export function ClassStep({ s, set, onPicked }: StepProps & { onPicked: () => vo
 // ---------- 2b. Nível e subclasse (subtela da classe) ----------
 // A subclasse só aparece quando o nível alcança o da escolha (1º, 2º ou 3º, conforme a
 // classe). Começando no nível 1, a escolha fica para a tela de subir de nível.
-export function ClassLevelStep({ s, set, opts, editing, onChangeClass }: StepProps & { onChangeClass: () => void }) {
+export function ClassLevelStep({ s, set, opts, computed, editing, onChangeClass }: StepProps & { onChangeClass: () => void }) {
   const cl = s.classes[0] ?? { class: '', subclass: '', level: 1 }
   const update = (p: Partial<typeof cl>) => set('classes', [{ ...cl, ...p }, ...s.classes.slice(1)])
   const prog = useProgression(cl.class, cl.subclass)
@@ -231,7 +234,7 @@ export function ClassLevelStep({ s, set, opts, editing, onChangeClass }: StepPro
       )}
 
       {editing && <OtherClasses s={s} set={set} />}
-      <LevelSummary cls={cl.class} subclass={cl.subclass} level={cl.level} />
+      <LevelSummary cls={cl.class} subclass={cl.subclass} level={cl.level} s={s} set={set} computed={computed} />
       <ClassGives cls={cl.class} opts={opts} />
       <ProgressionTable cls={cl.class} subclass={cl.subclass} level={cl.level} />
       <p className="muted">Perícias e equipamento desta classe aparecem nos próximos passos.</p>
@@ -304,7 +307,7 @@ function ClassGives({ cls, opts }: { cls: string; opts?: BuilderOptions }) {
 
 // Resumo do nível escolhido: bônus de proficiência, as colunas da classe e o que
 // entra NESTE nível (com a descrição aberta). O que veio antes fica numa linha só.
-function LevelSummary({ cls, subclass, level }: { cls: string; subclass: string; level: number }) {
+function LevelSummary({ cls, subclass, level, ...sheet }: StepProps & { cls: string; subclass: string; level: number }) {
   const { data } = useProgression(cls, subclass)
   if (!data || data.class !== cls) return null
   const row = data.levels.find((l) => l.level === level)
@@ -333,6 +336,7 @@ function LevelSummary({ cls, subclass, level }: { cls: string; subclass: string;
             {row.features.map((f) => (
               <article key={f.slug ?? f.name} className="card">
                 <h4>{f.name}{f.subclass && <span className="badge">subclasse</span>}</h4>
+                <InlineChoices {...sheet} slug={f.slug} />
                 <FeatureDesc f={f} />
               </article>
             ))}
@@ -416,12 +420,20 @@ export function AbilityStep({ s, set, computed, editing }: StepProps) {
 
 // ---------- 4. Antecedente ----------
 export function BackgroundStep({ s, set }: StepProps) {
+  const { data } = useEntry('backgrounds', s.background)
+  const feature = data?.data.feature as { name: string; desc?: string[] } | undefined
   return (
     <>
       <ChoiceCards kind="backgrounds" value={s.background} onChange={(v) => set('background', v)}
         detail={(m) => ((m.skills as string[] | undefined) ?? []).join(' · ')} />
-      <p className="muted">Perícias, ferramentas e idiomas do antecedente aparecem no passo "Perícias e escolhas"; o equipamento, em "Equipamento".</p>
-      {s.background && <EntryPeek kind="backgrounds" slug={s.background} label="ver detalhes do antecedente" />}
+      <p className="muted">Perícias, ferramentas e idiomas do antecedente aparecem no passo "Perícias"; o equipamento, em "Equipamento".</p>
+      {feature && (
+        <article className="trait-card bg-feature">
+          <span className="label">O que este antecedente dá</span>
+          <h4>{feature.name}</h4>
+          <Desc value={feature.desc} />
+        </article>
+      )}
       <Field label="Tendência">
         <select value={s.alignment} onChange={(e) => set('alignment', e.target.value)}>
           <option value="">—</option>
@@ -439,7 +451,7 @@ function AlignmentOptions({ current }: { current: string }) {
   return <>{custom && <option value={current}>{current}</option>}{data?.items.map((e) => <option key={e.slug} value={e.slug}>{displayName(e)}</option>)}</>
 }
 
-// ---------- 5. Perícias e escolhas ----------
+// ---------- 5. Perícias ----------
 export function ChoicesStep({ s, set, opts, editing }: StepProps) {
   if (!opts) return null
   const groups = groupPicks([
@@ -491,6 +503,13 @@ export function ChoicesStep({ s, set, opts, editing }: StepProps) {
       )}
     </>
   )
+}
+
+// ---------- Escolhas ----------
+export function ClassChoicesStep({ s, set, computed }: StepProps) {
+  const list = computed?.choices.filter((ch) => ch.class) ?? []
+  if (list.length === 0) return <p className="muted">Nada para escolher neste nível.</p>
+  return <FeatureChoiceList list={list} s={s} set={set} computed={computed} />
 }
 
 // ---------- 6. Equipamento ----------

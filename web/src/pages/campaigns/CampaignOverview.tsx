@@ -1,30 +1,25 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { useCampaignActions, useCharacters } from '../../api/hooks'
-import { ErrorBox, Page } from '../../components/common'
+import { useCharacters } from '../../api/hooks'
+import { Page } from '../../components/common'
 import { CharacterCard } from '../characters/CharacterCard'
 import { KINDS, byPosition, entryPath, sectionPath } from '../world/kinds'
 import { useCampaignCtx } from './ctx'
+import { Members } from './Members'
+import { Packages } from './Packages'
 
 // /campanhas/:cid — visão geral: o resumo, uma porta para cada seção do mundo
-// (com algumas entradas de amostra) e os heróis que jogam nela.
+// (com algumas entradas de amostra), os heróis, os participantes e os pacotes.
 export function CampaignOverview() {
-  const { campaign, world, master } = useCampaignCtx()
+  const { campaign, world } = useCampaignCtx()
   const cid = campaign.id
   const heroes = useCharacters()
-  const act = useCampaignActions()
   const mine = (heroes.data ?? []).filter((h) => h.campaignId === cid)
 
   return (
-    <Page title={campaign.name} back={{ to: '/campanhas', label: 'Campanhas' }} actions={master && !campaign.active && (
-      <button type="button" className="primary" disabled={act.activate.isPending}
-        onClick={() => confirm(`Tornar "${campaign.name}" a campanha ativa? A mesa, os mapas e a tela de jogo passam a ser os dela.`) && act.activate.mutate(cid)}>
-        Tornar ativa
-      </button>
-    )}>
+    <Page title={campaign.name} back={{ to: '/campanhas', label: 'Trocar de campanha' }}>
       {campaign.summary && <p className="lead">{campaign.summary}</p>}
-      <ErrorBox error={act.activate.error} />
 
       <div className="section-doors">
         {KINDS.map(({ kind, Icon, plural }) => {
@@ -53,6 +48,9 @@ export function CampaignOverview() {
         {heroes.data && mine.length === 0 && <p className="muted">Nenhum herói nesta campanha ainda. Na ficha, escolha a campanha em que o personagem joga.</p>}
         <div className="grid">{mine.map((c) => <CharacterCard key={c.id} c={c} />)}</div>
       </section>
+
+      <Members />
+      <Packages />
     </Page>
   )
 }

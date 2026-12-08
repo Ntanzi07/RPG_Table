@@ -1,0 +1,118 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "path-of-the-beast-spirit",
+   "class": {
+    "index": "barbarian",
+    "name": "Barbarian",
+    "url": "/api/2014/classes/barbarian"
+   },
+   "name": "Path of the Beast Spirit",
+   "subclass_flavor": "Primal Path",
+   "desc": [
+    "An animal spirit walks beside you. In anger it stops walking beside you and starts moving through you."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Tongue of the Pack",
+     "desc": "You can cast speak with animals as a ritual, without material components."
+    },
+    {
+     "level": 3,
+     "name": "Spirit in the Blood",
+     "desc": "Choose the spirit that answers your rage. Its gift works while you rage without heavy armor.",
+     "choices": [
+      {
+       "key": "spirit",
+       "type": "feature",
+       "choose": 1,
+       "options": [
+        {
+         "index": "bear-spirit",
+         "name": "Bear Spirit",
+         "desc": "Your rage resists every damage type except psychic."
+        },
+        {
+         "index": "eagle-spirit",
+         "name": "Eagle Spirit",
+         "desc": "Opportunity attacks against you have disadvantage, and you can Dash as a bonus action."
+        },
+        {
+         "index": "wolf-spirit",
+         "name": "Wolf Spirit",
+         "desc": "Your allies have advantage on melee attacks against hostile creatures within 5 feet of you."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Mark of the Animal",
+     "desc": "Part of the animal stays with you even when you are calm. You may pick a different spirit this time.",
+     "choices": [
+      {
+       "key": "mark",
+       "type": "feature",
+       "choose": 1,
+       "options": [
+        {
+         "index": "mark-of-the-bear",
+         "name": "Mark of the Bear",
+         "desc": "Your carrying capacity doubles, and you have advantage on Strength checks to push, pull, lift, or break things."
+        },
+        {
+         "index": "mark-of-the-eagle",
+         "name": "Mark of the Eagle",
+         "desc": "You see fine detail up to a mile away, and dim light does not hinder your Perception checks."
+        },
+        {
+         "index": "mark-of-the-wolf",
+         "name": "Mark of the Wolf",
+         "desc": "You can track at a fast pace and move stealthily at a normal pace."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "name": "Ask the Wild",
+     "desc": "You can cast commune with nature as a ritual. Your spirit appears and answers in person."
+    },
+    {
+     "level": 14,
+     "name": "Spirit Unleashed",
+     "desc": "While you rage, the spirit takes shape around you. You may pick a different spirit again.",
+     "choices": [
+      {
+       "key": "unleashed",
+       "type": "feature",
+       "choose": 1,
+       "options": [
+        {
+         "index": "unleashed-bear",
+         "name": "Unleashed Bear",
+         "desc": "Hostile creatures within 5 feet have disadvantage on attacks against anyone but you, unless they cannot see you or cannot be frightened."
+        },
+        {
+         "index": "unleashed-eagle",
+         "name": "Unleashed Eagle",
+         "desc": "You have a flying speed equal to your walking speed. You fall if you end your turn in the air with nothing holding you up."
+        },
+        {
+         "index": "unleashed-wolf",
+         "name": "Unleashed Wolf",
+         "desc": "When you hit a Large or smaller creature with a melee weapon, you can use your bonus action to knock it prone."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "source": "original"
+  }
+ ]
+}

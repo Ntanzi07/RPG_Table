@@ -36,14 +36,23 @@ type tokenOut struct {
 	Hidden        bool   `json:"hidden"`
 	PhotoURL      string `json:"photoUrl,omitempty"`
 	// Deslocamento em pés (limite do arraste no controle do mestre).
-	// Só preenchido por withSpeeds nas respostas do MESTRE; 0 = desconhecido (move livre).
+	// Só preenchido por withMasterInfo nas respostas do MESTRE; 0 = desconhecido (move livre).
 	Speed int `json:"speed,omitempty"`
 
+	// Combate (ADR 0044). Iniciativa e "caído" a mesa vê; PV e bônus, só o mestre (withMasterInfo).
+	Initiative *int `json:"initiative,omitempty"`
+	Down       bool `json:"down,omitempty"` // monstro com 0 PV
+	HP         int  `json:"hp"`
+	HPMax      int  `json:"hpMax,omitempty"` // 0 = desconhecido (marcador, herói, monstro sem ficha)
+	InitBonus  int  `json:"initBonus,omitempty"`
+
+	hp, hpMax    int
+	monsterDex   string
 	monsterSpeed string // JSON do compêndio ({"walk": "30 ft.", ...}); não vai para o cliente
 }
 
-func (s *Server) listTokens(ctx context.Context, mapID pgtype.UUID) ([]tokenOut, error) {
-	rows, err := s.queries.ListTokens(ctx, mapID)
+func listTokens(ctx context.Context, q *sqlc.Queries, mapID pgtype.UUID) ([]tokenOut, error) {
+	rows, err := q.ListTokens(ctx, mapID)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +62,22 @@ func (s *Server) listTokens(ctx context.Context, mapID pgtype.UUID) ([]tokenOut,
 			ID: t.ID.String(), MapID: t.MapID.String(), Kind: t.Kind,
 			MonsterSlug: t.MonsterSlug.String, MonsterSource: t.MonsterSource.String,
 			Label: t.Label, Size: t.Size, Col: t.Col, Row: t.Row, Hidden: t.Hidden,
-			monsterSpeed: t.MonsterSpeed,
+			monsterSpeed: t.MonsterSpeed, monsterDex: t.MonsterDex,
+		}
+		if t.Initiative.Valid {
+			v := int(t.Initiative.Int32)
+			o.Initiative = &v
+		}
+		if t.Kind == "monster" {
+			o.hpMax = number(t.MonsterHp)
+			if t.HpMax.Valid {
+				o.hpMax = int(t.HpMax.Int32)
+			}
+			o.hp = o.hpMax
+			if t.HpCurrent.Valid {
+				o.hp = min(o.hpMax, int(t.HpCurrent.Int32))
+			}
+			o.Down = o.hpMax > 0 && o.hp == 0
 		}
 		if t.CharacterID.Valid {
 			o.CharacterID = t.CharacterID.String()
@@ -67,31 +91,45 @@ func (s *Server) listTokens(ctx context.Context, mapID pgtype.UUID) ([]tokenOut,
 	return out, nil
 }
 
-// withSpeeds preenche o deslocamento de cada token (só para o mestre: a mesa
-// não precisa, e a velocidade do monstro é informação do mestre).
+// masterTokens: os tokens do mapa com o que só o mestre vê.
+func (s *Server) masterTokens(ctx context.Context, q *sqlc.Queries, mapID pgtype.UUID) ([]tokenOut, error) {
+	tokens, err := listTokens(ctx, q, mapID)
+	if err != nil {
+		return nil, err
+	}
+	return s.withMasterInfo(ctx, q, tokens)
+}
+
+// withMasterInfo preenche PV, bônus de iniciativa e o deslocamento de cada token
+// (só para o mestre: os números do monstro não vão para a mesa). Deslocamento:
 //   - personagem: o que o motor calcula da ficha (Computed.Speed);
 //   - monstro: o do compêndio (andar; se não anda, o maior que tiver — voo, natação…);
 //   - marcador ou sem dado: 0 = move livre.
 // Calcula a ficha a cada chamada: são poucos personagens por mapa e assim a
 // velocidade nunca fica velha (mudou a raça na ficha → muda aqui).
-func (s *Server) withSpeeds(ctx context.Context, tokens []tokenOut) ([]tokenOut, error) {
+func (s *Server) withMasterInfo(ctx context.Context, q *sqlc.Queries, tokens []tokenOut) ([]tokenOut, error) {
 	for i := range tokens {
 		t := &tokens[i]
 		switch t.Kind {
 		case "monster":
 			t.Speed = monsterSpeed(t.monsterSpeed)
+			t.HP, t.HPMax = t.hp, t.hpMax
+			if dex := number(t.monsterDex); dex > 0 {
+				t.InitBonus = dex/2 - 5
+			}
 		case "character":
 			id, ok := parseUUID(t.CharacterID)
 			if !ok {
 				continue
 			}
-			c, err := s.queries.GetCharacter(ctx, id)
+			c, err := q.GetCharacter(ctx, id)
 			if errors.Is(err, pgx.ErrNoRows) {
 				continue
 			} else if err != nil {
 				return nil, err
 			}
-			t.Speed = s.catalog.Compute(rowToInput(c).Sheet).Speed
+			comp := s.rulesFor(c.CampaignID).Compute(rowToInput(c).Sheet)
+			t.Speed, t.InitBonus = comp.Speed, comp.Initiative
 		}
 	}
 	return tokens, nil
@@ -121,6 +159,12 @@ func monsterSpeed(raw string) int {
 }
 
 var leadingDigits = regexp.MustCompile(`^\d+`)
+
+// number lê um número do JSON do compêndio ("7", "7 (2d6)"); 0 = não tem.
+func number(s string) int {
+	n, _ := strconv.Atoi(leadingDigits.FindString(strings.TrimSpace(s)))
+	return n
+}
 
 // Tamanhos do 5e → quadrados ocupados (Miúdo e Pequeno ocupam 1 na prática).
 var sizeCells = map[string]int16{"tiny": 1, "small": 1, "medium": 1, "large": 2, "huge": 3, "gargantuan": 4}
@@ -158,8 +202,8 @@ func (s *Server) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		c, err := s.queries.GetCharacter(r.Context(), id)
-		if errors.Is(err, pgx.ErrNoRows) {
-			writeError(w, http.StatusBadRequest, "ficha não encontrada")
+		if errors.Is(err, pgx.ErrNoRows) || (err == nil && c.CampaignID != m.CampaignID) {
+			writeError(w, http.StatusBadRequest, "essa ficha não está nesta campanha")
 			return
 		} else if err != nil {
 			internalError(w, err)
@@ -168,7 +212,7 @@ func (s *Server) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 		p.CharacterID, p.Label = id, c.Name
 
 	case "monster":
-		mon, err := s.queries.GetMonsterForToken(r.Context(), sqlc.GetMonsterForTokenParams{Slug: in.MonsterSlug, Source: in.MonsterSource})
+		mon, err := s.queries.GetMonsterForToken(r.Context(), sqlc.GetMonsterForTokenParams{Slug: in.MonsterSlug, Source: in.MonsterSource, Campaign: m.CampaignID})
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeError(w, http.StatusBadRequest, "monstro não encontrado no compêndio")
 			return
@@ -212,7 +256,7 @@ func (s *Server) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 
 // PATCH /api/tokens/{id} — só os campos enviados mudam (mover = {col,row}).
 func (s *Server) handleUpdateToken(w http.ResponseWriter, r *http.Request) {
-	t, ok := s.loadToken(w, r)
+	t, m, ok := s.loadToken(w, r)
 	if !ok {
 		return
 	}
@@ -222,6 +266,12 @@ func (s *Server) handleUpdateToken(w http.ResponseWriter, r *http.Request) {
 		Col    *int32  `json:"col"`
 		Row    *int32  `json:"row"`
 		Hidden *bool   `json:"hidden"`
+		// combate (ADR 0044)
+		Damage          *int `json:"damage"`
+		Heal            *int `json:"heal"`
+		HPMax           *int `json:"hpMax"`
+		Initiative      *int `json:"initiative"`
+		ClearInitiative bool `json:"clearInitiative"`
 	}
 	if !readJSON(w, r, &in) {
 		return
@@ -250,31 +300,38 @@ func (s *Server) handleUpdateToken(w http.ResponseWriter, r *http.Request) {
 	if in.Hidden != nil {
 		p.Hidden = *in.Hidden
 	}
-	if in.Col != nil || in.Row != nil {
-		m, err := s.queries.GetMap(r.Context(), t.MapID)
-		if err != nil {
-			internalError(w, err)
-			return
-		}
-		if !inBounds(m, p.Col, p.Row) {
-			writeError(w, http.StatusBadRequest, "posição fora do mapa")
+	if (in.Col != nil || in.Row != nil) && !inBounds(m, p.Col, p.Row) {
+		writeError(w, http.StatusBadRequest, "posição fora do mapa")
+		return
+	}
+	if in.Damage != nil || in.Heal != nil || in.HPMax != nil || in.Initiative != nil || in.ClearInitiative {
+		if !s.updateTokenCombat(w, r, m, t, tokenCombat{in.Damage, in.Heal, in.HPMax, in.Initiative, in.ClearInitiative}) {
 			return
 		}
 	}
-	if _, err := s.queries.UpdateToken(r.Context(), p); err != nil {
-		internalError(w, err)
-		return
+	if in.Label != nil || in.Size != nil || in.Col != nil || in.Row != nil || in.Hidden != nil {
+		if _, err := s.queries.UpdateToken(r.Context(), p); err != nil {
+			internalError(w, err)
+			return
+		}
 	}
 	s.afterTokenChange(w, r, t.MapID)
 }
 
 func (s *Server) handleDeleteToken(w http.ResponseWriter, r *http.Request) {
-	id, ok := parseUUID(r.PathValue("id"))
+	t, m, ok := s.loadToken(w, r)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
-	mapID, err := s.queries.DeleteToken(r.Context(), id)
+	var mapID pgtype.UUID
+	err := s.inTx(r.Context(), func(q *sqlc.Queries) error {
+		if err := s.passTurn(r.Context(), q, m.ID, t.ID); err != nil { // era a vez dele: passa adiante
+			return err
+		}
+		var err error
+		mapID, err = q.DeleteToken(r.Context(), t.ID)
+		return err
+	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "token não encontrado")
 		return
@@ -288,16 +345,8 @@ func (s *Server) handleDeleteToken(w http.ResponseWriter, r *http.Request) {
 // afterTokenChange: avisa a mesa (se for o mapa dela) e devolve a lista nova
 // de tokens do mapa — o controle do mestre substitui a dele por esta.
 func (s *Server) afterTokenChange(w http.ResponseWriter, r *http.Request, mapID pgtype.UUID) {
-	s.live.mu.Lock()
-	active := s.live.activeID == mapID.String()
-	s.live.mu.Unlock()
-	if active {
-		s.publishTable(r.Context())
-	}
-	tokens, err := s.listTokens(r.Context(), mapID)
-	if err == nil {
-		tokens, err = s.withSpeeds(r.Context(), tokens)
-	}
+	s.publishIfActive(r.Context(), currentCampaign(r).ID, mapID)
+	tokens, err := s.masterTokens(r.Context(), s.queries, mapID)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -305,21 +354,25 @@ func (s *Server) afterTokenChange(w http.ResponseWriter, r *http.Request, mapID 
 	writeJSON(w, http.StatusOK, tokens)
 }
 
-func (s *Server) loadToken(w http.ResponseWriter, r *http.Request) (sqlc.MapToken, bool) {
-	id, ok := parseUUID(r.PathValue("id"))
-	if !ok {
+// loadToken: o token e o mapa dele, se forem da campanha da requisição.
+func (s *Server) loadToken(w http.ResponseWriter, r *http.Request) (t sqlc.MapToken, m sqlc.Map, ok bool) {
+	id, valid := parseUUID(r.PathValue("id"))
+	if !valid {
 		writeError(w, http.StatusBadRequest, "id inválido")
-		return sqlc.MapToken{}, false
+		return t, m, false
 	}
 	t, err := s.queries.GetToken(r.Context(), id)
-	if errors.Is(err, pgx.ErrNoRows) {
+	if err == nil {
+		m, err = s.queries.GetMap(r.Context(), t.MapID)
+	}
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && m.CampaignID != currentCampaign(r).ID) {
 		writeError(w, http.StatusNotFound, "token não encontrado")
-		return t, false
+		return t, m, false
 	} else if err != nil {
 		internalError(w, err)
-		return t, false
+		return t, m, false
 	}
-	return t, true
+	return t, m, true
 }
 
 func validLabel(s string) bool { n := utf8.RuneCountInString(s); return n >= 1 && n <= 60 }

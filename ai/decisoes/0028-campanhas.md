@@ -1,6 +1,6 @@
 # 0028 — Campanhas (mundo, mapas e heróis por campanha)
 
-- **Status:** Aceita
+- **Status:** Aceita; a "campanha ativa" foi substituída pela ADR 0039
 - **Data:** 2026-12-02
 
 ## Contexto

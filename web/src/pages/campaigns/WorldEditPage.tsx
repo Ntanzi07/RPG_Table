@@ -146,14 +146,12 @@ function WorldForm({ initial, entry }: { initial: WorldInput; entry?: WorldEntry
             <textarea rows={6} value={f.masterNotes} onChange={(e) => set('masterNotes', e.target.value)} />
           </Field>
           <div className="row">
-            {campaign.active ? (
-              <Field label="Mapa deste lugar">
-                <select value={f.mapId} onChange={(e) => set('mapId', e.target.value)}>
-                  <option value="">— nenhum —</option>
-                  {maps.data?.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.kind === 'scene' ? 'imagem do lugar' : 'mapa de mesa'})</option>)}
-                </select>
-              </Field>
-            ) : <p className="muted">Para ligar um mapa, torne esta campanha a ativa (os mapas são da campanha ativa).</p>}
+            <Field label="Mapa deste lugar">
+              <select value={f.mapId} onChange={(e) => set('mapId', e.target.value)}>
+                <option value="">— nenhum —</option>
+                {maps.data?.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.kind === 'scene' ? 'imagem do lugar' : 'mapa de mesa'})</option>)}
+              </select>
+            </Field>
             <MonsterPick slug={f.monsterSlug} onPick={(slug, source) => setF({ ...f, monsterSlug: slug, monsterSource: source })} />
           </div>
         </fieldset>

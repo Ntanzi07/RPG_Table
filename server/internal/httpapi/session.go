@@ -20,7 +20,7 @@ func (s *Server) handleCharacterSession(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	if !s.canEdit(currentUser(r), c.OwnerID) {
+	if !c.canEdit {
 		writeError(w, http.StatusForbidden, "só o dono da ficha ou o mestre podem mexer na sessão")
 		return
 	}
@@ -28,8 +28,8 @@ func (s *Server) handleCharacterSession(w http.ResponseWriter, r *http.Request) 
 	if !readJSON(w, r, &op) {
 		return
 	}
-	in := rowToInput(c)
-	lim := rules.LimitsFor(s.catalog.Compute(in.Sheet), in.Classes)
+	in := rowToInput(c.GetCharacterRow)
+	lim := rules.LimitsFor(s.rulesFor(c.CampaignID).Compute(in.Sheet), in.Classes)
 
 	err := s.inTx(r.Context(), func(q *sqlc.Queries) error {
 		row, err := q.LockCharacterSession(r.Context(), c.ID)
@@ -63,8 +63,8 @@ func (s *Server) handleCharacterSession(w http.ResponseWriter, r *http.Request) 
 		internalError(w, err)
 		return
 	}
-	s.publishHero(c.ID)        // tela de jogo e fichas abertas atualizam ao vivo
-	s.handleGetCharacter(w, r) // devolve a ficha atualizada
+	s.publishHero(c.GetCharacterRow) // tela de jogo e fichas abertas atualizam ao vivo
+	s.handleGetCharacter(w, r)       // devolve a ficha atualizada
 }
 
 // parseSession: JSONB → Session, com listas/mapas nunca nulos (o front não precisa checar).

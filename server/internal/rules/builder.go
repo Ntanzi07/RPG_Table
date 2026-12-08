@@ -233,17 +233,9 @@ func (c *Catalog) languagePick(ch choice, desc string) Pick {
 }
 
 func (c *Catalog) allOf(kind string) []Option {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
 	out := []Option{}
-	prefix := kind + "/"
-	for k := range c.entries {
-		if slug, ok := strings.CutPrefix(k, prefix); ok {
-			out = append(out, Option{Slug: slug})
-		}
-	}
-	for i := range out {
-		out[i].Name = c.nameLocked(kind, out[i].Slug)
+	for slug := range c.slugs(kind) {
+		out = append(out, Option{Slug: slug, Name: c.Name(kind, slug)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

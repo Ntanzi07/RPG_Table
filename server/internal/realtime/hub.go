@@ -35,6 +35,7 @@ type Info struct {
 	Username string `json:"username"`
 	Master   bool   `json:"master"`
 	Screen   string `json:"screen"` // "mesa" (monitor), "controle" (mestre)...
+	Room     string `json:"-"`      // a campanha: cada uma é uma mesa separada (ADR 0039)
 }
 
 type Client struct {
@@ -48,9 +49,9 @@ type Hub struct {
 	mu      sync.Mutex
 	clients map[*Client]struct{}
 
-	// Chamado (fora do lock) sempre que alguém entra ou sai — o httpapi usa
+	// Chamado (fora do lock) sempre que alguém entra ou sai de uma sala — o httpapi usa
 	// para mandar a lista de presença.
-	OnPresence func()
+	OnPresence func(room string)
 }
 
 func NewHub() *Hub { return &Hub{clients: map[*Client]struct{}{}} }
@@ -75,14 +76,14 @@ func (h *Hub) Serve(ctx context.Context, conn *websocket.Conn, info Info,
 		h.mu.Unlock()
 		cancel()
 		conn.CloseNow()
-		h.presenceChanged()
+		h.presenceChanged(info.Room)
 	}()
 
 	go c.writeLoop(ctx)
 	if onJoin != nil {
 		onJoin(c) // estado inicial vai antes da presença: chega primeiro na fila
 	}
-	h.presenceChanged()
+	h.presenceChanged(info.Room)
 
 	for {
 		typ, data, err := conn.Read(ctx)
@@ -165,24 +166,32 @@ func Except(me *Client) func(*Client) bool {
 	return func(c *Client) bool { return c != me }
 }
 
-// CloseAll derruba todas as conexões (ao desligar o servidor: o
-// http.Server.Shutdown não fecha conexões "sequestradas" pelo WebSocket).
-// Os navegadores veem a queda e reconectam quando o servidor voltar.
-func (h *Hub) CloseAll() {
+// Kick derruba as conexões que passarem no filtro (nil = todas): quem ainda puder
+// entrar reconecta sozinho, já com o papel novo.
+func (h *Hub) Kick(who func(*Client) bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for c := range h.clients {
-		c.cancel()
+		if who == nil || who(c) {
+			c.cancel()
+		}
 	}
 }
 
-// Online lista quem está conectado agora, em ordem estável (map em Go
+// CloseAll derruba todas as conexões (ao desligar o servidor: o
+// http.Server.Shutdown não fecha conexões "sequestradas" pelo WebSocket).
+// Os navegadores veem a queda e reconectam quando o servidor voltar.
+func (h *Hub) CloseAll() { h.Kick(nil) }
+
+// Online lista quem está conectado numa sala agora, em ordem estável (map em Go
 // não tem ordem: sem ordenar, a lista "pularia" a cada atualização).
-func (h *Hub) Online() []Info {
+func (h *Hub) Online(room string) []Info {
 	h.mu.Lock()
 	out := make([]Info, 0, len(h.clients))
 	for c := range h.clients {
-		out = append(out, c.Info)
+		if c.Room == room {
+			out = append(out, c.Info)
+		}
 	}
 	h.mu.Unlock()
 	sort.Slice(out, func(i, j int) bool {
@@ -194,8 +203,8 @@ func (h *Hub) Online() []Info {
 	return out
 }
 
-func (h *Hub) presenceChanged() {
+func (h *Hub) presenceChanged(room string) {
 	if h.OnPresence != nil {
-		h.OnPresence()
+		h.OnPresence(room)
 	}
 }

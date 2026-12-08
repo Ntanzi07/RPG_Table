@@ -8,13 +8,13 @@
 SELECT count(*) FROM users;
 
 -- name: CreateUser :one
-INSERT INTO users (username, password_hash, is_admin, is_master, email, google_sub)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO users (username, password_hash, is_admin, email, google_sub)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING id;
 
 -- name: GetUser :one
 -- O que a própria pessoa vê da conta. Sem senha = entra só pelo Google (ADR 0035).
-SELECT id, username, is_admin, is_master, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password
+SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo
 FROM users WHERE id = $1;
 
 -- name: GetUserIDByGoogle :one
@@ -29,11 +29,19 @@ UPDATE users SET google_sub = NULL WHERE id = $1 AND password_hash <> '';
 -- name: GetUserByLogin :one
 -- Nome de usuário ou e-mail (ADR 0034). lower() dos dois lados usa os índices.
 -- Se um nome antigo for igual ao e-mail de outra conta, vale o nome.
-SELECT id, username, password_hash, is_admin, is_master, email
+SELECT id, username, password_hash, is_admin, email
 FROM users
 WHERE lower(username) = lower(sqlc.arg(login)::text) OR lower(email) = lower(sqlc.arg(login)::text)
 ORDER BY lower(username) = lower(sqlc.arg(login)::text) DESC
 LIMIT 1;
+
+-- name: UpdateUsername :exec
+UPDATE users SET username = $2 WHERE id = $1;
+
+-- name: SetUserPhoto :one
+-- Devolve a foto anterior, para apagar o arquivo.
+UPDATE users u SET photo = $2 FROM (SELECT o.id, o.photo FROM users o WHERE o.id = $1 FOR UPDATE) old
+WHERE u.id = old.id RETURNING old.photo;
 
 -- name: UpdateUserEmail :exec
 UPDATE users SET email = $2 WHERE id = $1;
@@ -42,23 +50,17 @@ UPDATE users SET email = $2 WHERE id = $1;
 SELECT password_hash FROM users WHERE id = $1;
 
 -- name: ListUsers :many
-SELECT id, username, is_admin, is_master, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password
+SELECT id, username, is_admin, email, (google_sub IS NOT NULL)::bool AS google, (password_hash <> '')::bool AS has_password, photo
 FROM users
-ORDER BY is_admin DESC, is_master DESC, lower(username);
+ORDER BY is_admin DESC, lower(username);
 
--- name: DeleteUser :execrows
+-- name: DeleteUser :one
 -- "NOT is_admin": o admin não pode ser apagado (nem por engano).
-DELETE FROM users WHERE id = $1 AND NOT is_admin;
+DELETE FROM users WHERE id = $1 AND NOT is_admin RETURNING photo;
 
 -- name: UpdateUserPassword :execrows
 UPDATE users SET password_hash = $2 WHERE id = $1;
 
--- Troca de mestre: as duas queries abaixo rodam na MESMA transação
--- (ver httpapi/users.go). Primeiro tira de quem tem, depois dá ao novo —
--- nessa ordem para não esbarrar no índice de mestre único.
-
--- name: ClearMaster :exec
-UPDATE users SET is_master = false WHERE is_master;
-
--- name: SetMaster :execrows
-UPDATE users SET is_master = true WHERE id = $1;
+-- name: GetUserIDByUsername :one
+-- Só o nome exato (convidar para uma campanha não pode servir para descobrir e-mails).
+SELECT id FROM users WHERE lower(username) = lower(sqlc.arg(username)::text);

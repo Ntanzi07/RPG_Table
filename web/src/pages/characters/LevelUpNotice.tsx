@@ -21,10 +21,13 @@ export function LevelUpNotice({ c }: { c: CharacterFull }) {
     .filter((l) => l.level > fromLevel && l.level <= cl.level).flatMap((l) => l.features)
   const todo: string[] = []
   if (prog.data && prog.data.subclassLevel <= cl.level && !cl.subclass) todo.push('Escolher a subclasse')
-  if (fresh.some((f) => /ability score improvement/i.test(f.name))) todo.push('Aumento de atributo: +2 em um ou +1 em dois (ou um talento)')
+  for (const ch of c.computed.choices) {
+    if (!ch.done && !ch.optional) todo.push(ch.type === 'ability' ? 'Aumento de atributo: +2 em um ou +1 em dois (ou um talento)' : `Escolher: ${ch.name}`)
+  }
   const sc = c.computed.spellcasting[0]
   if (sc?.mode) {
-    const cantrips = c.computed.spells.filter((s) => s.level === 0).length
+    const given = new Set((sc.subclassSpells ?? []).map((s) => s.slug))
+    const cantrips = c.computed.spells.filter((s) => s.level === 0 && !given.has(s.slug)).length
     const leveled = c.computed.spells.filter((s) => s.level > 0).length
     if (cantrips < sc.cantripsKnown) todo.push(`Escolher ${sc.cantripsKnown - cantrips} truque(s)`)
     if (sc.mode !== 'prepared' && leveled < sc.spellsKnown) todo.push(`Escolher ${sc.spellsKnown - leveled} magia(s)`)
@@ -40,7 +43,7 @@ export function LevelUpNotice({ c }: { c: CharacterFull }) {
         <p className="muted">Os PV máximos já subiram (pela média).</p>
         {others.length > 0 && <p><span className="label">Novo</span> {[...new Set(others.map((f) => f.name))].join(' · ')}</p>}
         {todo.length > 0 ? (
-          <ul className="levelup-todo">{todo.map((t) => <li key={t}>{t}</li>)}</ul>
+          <ul className="levelup-todo">{todo.map((t, i) => <li key={i}>{t}</li>)}</ul>
         ) : <p>Nada para escolher: está tudo pronto.</p>}
         <div className="row compact">
           <Link className="button primary" to={`/fichas/${c.id}/subir-nivel`}><ArrowUpCircle size={15} aria-hidden />{todo.length > 0 ? 'Escolher e ver o que ganhei' : 'Ver o que ganhei'}</Link>

@@ -1,6 +1,6 @@
 import { BookOpen } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { useEntry, useKindList, useMe, useProgression, useSourceTitle } from '../../api/hooks'
+import { useCampaign, useEntry, useKindList, useProgression, useSourceTitle } from '../../api/hooks'
 import type { Entry, Ref } from '../../api/types'
 import { Desc, ErrorBox, Loading, Page } from '../../components/common'
 import { EntryPeek, RefLink, RefList } from '../../components/compendium'
@@ -14,7 +14,7 @@ type D = Record<string, any> // eslint-disable-line @typescript-eslint/no-explic
 export function EntryPage() {
   const { kind = '', slug = '' } = useParams()
   const { data, isLoading, error } = useEntry(kind, slug)
-  const { data: me } = useMe()
+  const campaign = useCampaign()
   const sourceTitle = useSourceTitle()
   if (isLoading) return <Loading />
   if (!data) return <ErrorBox error={error} />
@@ -23,7 +23,7 @@ export function EntryPage() {
   const pageRef = data.data.page_ref as string | undefined
   const mesa = data.source === 'mesa'
   return (
-    <Page title={displayName(data)} actions={mesa && me?.isMaster && <Link to={`/mestre/conteudo/${kind}/${slug}/editar`} className="button">Editar</Link>}>
+    <Page title={displayName(data)} actions={mesa && campaign?.master && <Link to={`/mestre/conteudo/${kind}/${slug}/editar`} className="button">Editar</Link>}>
       <p className="muted">
         <Link to={`/compendio?kind=${kind}`}>{KIND_PT[kind] ?? kind}</Link>
         {' '}· fonte: {sourceTitle(data.source)}
@@ -50,7 +50,7 @@ const VIEWS: Record<string, (p: { e: Entry; d: D }) => React.ReactNode> = {
   subclasses: SubclassView,
 }
 
-// Sub-raças/subclasses de TODAS as fontes (SRD, Pacote Nysara, mesa) — a lista
+// Sub-raças/subclasses de TODAS as fontes (SRD, pacotes próprios, mesa) — a lista
 // dentro do JSON da raça/classe do SRD só conhece as do próprio SRD.
 function Options({ kind, field, parent, title }: { kind: string; field: 'raceSlug' | 'classSlug'; parent: string; title: string }) {
   const { data } = useKindList(kind)
@@ -96,7 +96,7 @@ function SubclassView({ d }: { e: Entry; d: D }) {
       {d.proficiencies?.length > 0 && <KV k="Proficiências"><RefList refs={d.proficiencies} /></KV>}
       {d.spells?.length > 0 && (
         <>
-          <h3>Magias da subclasse (sempre preparadas)</h3>
+          <h3>{d.class?.index === 'warlock' ? 'Magias que entram na lista do bruxo' : 'Magias da subclasse (sempre preparadas)'}</h3>
           <ul>
             {Object.entries(groupSpells(d.spells)).map(([lvl, list]) => (
               <li key={lvl}><strong>Nível {lvl}:</strong> {list.map((r, i) => <span key={r.index}>{i > 0 && ', '}<RefLink r={r} /></span>)}</li>
@@ -107,11 +107,22 @@ function SubclassView({ d }: { e: Entry; d: D }) {
       {d.features?.length > 0 && (
         <>
           <h3>Recursos</h3>
-          {d.features.map((f: D, i: number) => <p key={i}><strong>Nível {f.level} — {f.name}.</strong> {f.desc}</p>)}
+          {d.features.map((f: D, i: number) => <FeatureText key={i} f={f} />)}
         </>
       )}
       {!d.features && <p className="muted">Recursos por nível: <Link to={`/compendio?kind=levels&q=${d.index}`}>ver tabela</Link></p>}
     </div>
+  )
+}
+
+// O recurso e, quando ele pede uma escolha, as opções com o texto de cada uma.
+function FeatureText({ f }: { f: D }) {
+  const options: D[] = (f.choices ?? []).flatMap((c: D) => c.options ?? []).filter((o: D) => o.desc)
+  return (
+    <>
+      <p style={{ whiteSpace: 'pre-line' }}><strong>Nível {f.level} — {f.name}.</strong> {f.desc}</p>
+      {options.length > 0 && <ul>{options.map((o) => <li key={o.index}><strong>{o.name}.</strong> {o.desc}</li>)}</ul>}
+    </>
   )
 }
 
@@ -199,7 +210,15 @@ export function SpellView({ d }: { e?: Entry; d: D }) {
   )
 }
 
-function MonsterView({ d }: { e: Entry; d: D }) {
+// "Dirge (1/dia)", "Breath (recarga 5–6)"
+function usageText(u?: D) {
+  if (u?.type === 'per day') return ` (${u.times}/dia)`
+  if (u?.type === 'recharge on roll') return u.min_value === 6 ? ' (recarga 6)' : ` (recarga ${u.min_value}–6)`
+  if (u?.type === 'recharge after rest') return ' (volta com descanso)'
+  return ''
+}
+
+export function MonsterView({ d }: { e: Entry; d: D }) {
   const abil: [string, string][] = [['strength', 'str'], ['dexterity', 'dex'], ['constitution', 'con'], ['intelligence', 'int'], ['wisdom', 'wis'], ['charisma', 'cha']]
   const mod = (v: number) => signed(Math.floor((v - 10) / 2))
   const profs = (d.proficiencies ?? []) as D[]
@@ -213,14 +232,14 @@ function MonsterView({ d }: { e: Entry; d: D }) {
   // a pé primeiro (sem rótulo, como no livro), depois voo, natação etc.
   const speed = Object.entries(d.speed ?? {})
     .sort(([a], [b]) => Number(b === 'walk') - Number(a === 'walk'))
-    .map(([k, v]) => (k === 'walk' ? String(v) : `${k} ${v}`)).join(', ')
+    .map(([k, v]) => (k === 'walk' ? String(v) : k === 'hover' ? 'hover' : `${k} ${v}`)).join(', ')
   const senses = Object.entries(d.senses ?? {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`).join(', ')
   const actions = (title: string, items?: D[], intro?: string) =>
     items?.length ? (
       <section className="entry-section action-list">
         <h3 className="label">{title}</h3>
         {intro && <p className="muted">{intro}</p>}
-        {items.map((a, i) => <p key={i}><strong>{a.name}.</strong> {a.desc}</p>)}
+        {items.map((a, i) => <p key={i}><strong>{a.name}{usageText(a.usage)}.</strong> {a.desc}</p>)}
       </section>
     ) : null
 

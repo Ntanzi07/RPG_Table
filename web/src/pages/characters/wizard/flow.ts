@@ -13,10 +13,11 @@ export const STEPS: Step[] = [
   { name: 'Nível e subclasse', parent: 'Classe', hint: 'Com que nível ele começa e, se já der, a subclasse. Veja o resumo do nível.', editHint: 'Nível, subclasse e, se tiver, as outras classes.' },
   { name: 'Atributos', hint: 'Força, destreza e companhia — o bônus da raça já entra na conta.', editHint: 'Valores base e os ajustes que vieram depois (subir de nível, itens).' },
   { name: 'Antecedente', hint: 'Quem ele era antes da aventura: perícias, ferramentas e um pouco de ouro.' },
-  { name: 'Perícias e escolhas', hint: 'Perícias, idiomas e ferramentas que você escolhe.' },
-  { name: 'Equipamento', hint: 'O que vai na mochila. Toque num item para ver o que ele faz.', editHint: 'O inventário e as moedas como estão hoje.' },
+  { name: 'Perícias', hint: 'Perícias, idiomas e ferramentas que você escolhe.' },
   { name: 'Magias', hint: 'Magias de círculo da classe, dentro do limite do nível. Toque no ⓘ para ler.' },
   { name: 'Truques', parent: 'Magias', hint: 'Truques: magias simples que ele usa à vontade, sem gastar espaço.' },
+  { name: 'Escolhas', hint: 'O que os recursos da classe deixam você decidir: estilo de luta, especialização, inimigo favorito…' },
+  { name: 'Equipamento', hint: 'O que vai na mochila. Toque num item para ver o que ele faz.', editHint: 'O inventário e as moedas como estão hoje.' },
   { name: 'Detalhes', hint: 'Nome, retrato e história.', editHint: 'Nome, retrato, textos e os números mudados à mão.' },
   { name: 'Revisão', hint: 'Confira tudo antes de criar.', editHint: 'Confira tudo antes de salvar.' },
 ]
@@ -29,6 +30,7 @@ export function visibleSteps(c?: Computed): boolean[] {
   return STEPS.map((x) => {
     if (!c) return true
     if (x.name === 'Magias') return !!sc?.mode && sc.maxLevel > 0
+    if (x.name === 'Escolhas') return c.choices.some((ch) => ch.class)
     if (x.name === 'Truques') return !!sc?.mode && sc.cantripsKnown > 0
     return true
   })
@@ -66,13 +68,14 @@ export function stepStatus(s: Sheet, pendingEquip: number, c?: Computed, subLeve
   const cl = s.classes[0]
   const spells = spellCounts(c)
   const done: Record<string, boolean> = {
-    'Raça': !!s.race,
+    'Raça': !!s.race && !c?.choices.some((ch) => !ch.class && !ch.done),
     'Classe': !!cl?.class,
     // subtela: completa quando a subclasse foi escolhida ou ainda não é hora dela
     'Nível e subclasse': !!cl?.class && subLevel !== undefined && (cl.level < subLevel || !!cl.subclass),
     'Atributos': abilitiesDone,
     'Antecedente': !!s.background,
-    'Perícias e escolhas': s.skills.length > 0,
+    'Perícias': s.skills.length > 0,
+    'Escolhas': !!c && c.choices.every((ch) => !ch.class || ch.done || ch.optional),
     'Equipamento': !!cl?.class && pendingEquip === 0,
     'Magias': spells.leveledDone,
     'Truques': spells.cantripsDone,
@@ -86,8 +89,8 @@ export function stepStatus(s: Sheet, pendingEquip: number, c?: Computed, subLeve
 function spellCounts(c?: Computed) {
   const sc = c?.spellcasting[0]
   if (!c || !sc || !sc.mode) return { cantripsDone: !!c, leveledDone: !!c }
-  const cantrips = c.spells.filter((s) => s.level === 0).length
   const sub = new Set((sc.subclassSpells ?? []).map((s) => s.slug))
+  const cantrips = c.spells.filter((s) => s.level === 0 && !sub.has(s.slug)).length
   const leveled = c.spells.filter((s) => s.level > 0 && !sub.has(s.slug))
   const leveledDone = sc.mode === 'prepared' ? leveled.filter((s) => s.prepared).length >= sc.preparedMax
     : leveled.length >= sc.spellsKnown
@@ -99,5 +102,5 @@ const V1 = ['Raça', 'Classe', 'Atributos', 'Antecedente', 'Perícias e escolhas
 const V2 = ['Raça', 'Classe', 'Nível e subclasse', 'Atributos', 'Antecedente', 'Perícias e escolhas', 'Equipamento', 'Magias', 'Detalhes', 'Revisão']
 export function draftStep(d: { step?: number; stepName?: string; v?: number }): number {
   const name = d.stepName ?? (d.v === 2 ? V2 : V1)[d.step ?? 0]
-  return STEP[name] ?? 0
+  return STEP[name === 'Perícias e escolhas' ? 'Perícias' : name] ?? 0
 }

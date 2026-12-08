@@ -1,6 +1,6 @@
 # Estado atual
 
-_Atualizado em: 2026-12-02_
+_Atualizado em: 2026-12-07_
 
 ## Feito
 - **Parte 1 — Esqueleto** (reorganizado na Parte 2).
@@ -76,10 +76,10 @@ _Atualizado em: 2026-12-02_
   bloco "só o mestre" (notas, mapa, ficha de combate), Markdown (`react-markdown`), modelos.
   **Roadmap de funcionalidades concluído.**
 
-- **Pacote Nysara** (ADR 0024): fonte embutida `nysara` com 18 sub-raças, 21 traços e 36
+- **Common Pack** (antes Pacote Nysara; ADR 0024 e 0041): fonte embutida `common` com 18 sub-raças, 21 traços e 36
   subclasses originais (3 por classe); motor aplica proficiências e magias de subclasse;
-  compêndio lista opções de todas as fontes. Editar: JSON em `server/internal/compendium/nysara/`
-  + `go test ./internal/rules/`. Catálogo: `docs/pacote-nysara.md`.
+  compêndio lista opções de todas as fontes. Editar: JSON em `server/internal/compendium/common/`
+  + `go test ./internal/rules/`. Catálogo: `docs/common-pack.md`.
 
 - **Design D1 — Fundação** (ADR 0025, CSS puro + tokens): `web/src/styles/` (tokens, base,
   components, layout, screens) importados por `index.css`; Space Grotesk + JetBrains Mono (Google
@@ -186,7 +186,7 @@ _Atualizado em: 2026-12-02_
 
 - **Antecedentes — Parte 5 do plano E** (ADR 0024, atualização): 12 antecedentes originais no Pacote
   Nysara (`backgrounds.json`), escolha de ferramenta do antecedente no motor/criador, perícias no cartão,
-  teste `TestNysaraBackgrounds`. Catálogo em `docs/pacote-nysara.md`.
+  teste `TestPackBackgrounds`. Catálogo em `docs/common-pack.md`.
 
 - **Prisão Eterna — Parte 6 do plano E** (ADR 0018, atualização): `maps.kind` battle|scene (migração
   `00014`), envio escolhe o tipo, mesa mostra a imagem do lugar inteira. Lore no Mundo da campanha Nysara
@@ -315,6 +315,20 @@ _Atualizado em: 2026-12-02_
   criador já têm o lugar do ícone, que pode virar a foto.
 
 ## Próximas partes (roadmap)
+- **v5** (pedida em 2026-12-07; uma parte por vez):
+  1. ~~Escolhas de cada classe~~ ✅ (ADR 0038): criar, editar, subir de nível e ver na ficha.
+  2. ~~Campanhas separadas~~ ✅ (ADR 0039, migração 00023): escolher a campanha ao entrar, mestre e participantes por
+     campanha, duas mesas ao mesmo tempo. **Não existe mais campanha ativa, `table_state` nem `is_master`.**
+  3. ~~Pacotes por campanha~~ ✅ (ADR 0040, migração 00024): o mestre liga os pacotes, o compêndio abre por pacote, o
+     criador segue a campanha e o conteúdo da mesa é de cada campanha (`compendium_entries.campaign_id`).
+  4. ~~Pacote Original~~ ✅ (ADR 0041, migração 00025): 28 subclasses, 41 talentos e 48 monstros com texto próprio; o
+     Pacote Nysara virou **Common Pack**. Recurso de subclasse e talento podem pedir escolha; Spellblade e Mystic
+     Cutpurse conjuram; magia de patrono só entra na lista do bruxo.
+  5. ~~Conta~~ ✅ (ADR 0042, migração 00026): foto, nome, papel, fichas e campanhas da pessoa em `/conta`.
+  6. ~~Tela única do mestre~~ ✅ (ADR 0043): `/mestre` junta sessão, mapa, grade, névoa, heróis e monstros.
+     `MapWorkspace` serve para jogar e preparar; `TokenPanel` não existe mais.
+  v5 completa: `web/package.json` em 5.0.0.
+  Depois da parte 6: **combate no mapa** ✅ (ADR 0044, migração 00027): PV dos monstros, iniciativa, turnos, ordem na mesa.
 - **Etapa de design** (ADR 0025): D1 fundação ✅ · D2+ telas, uma por vez.
 
 ## Ideias para depois
@@ -322,15 +336,15 @@ _Atualizado em: 2026-12-02_
 - Jogador mover o próprio token pelo celular.
 - `avahi` no notebook para `http://rpg.local`.
 - Câmera ao vivo: mandar o zoom relativo à largura da tela (hoje monitor maior mostra mais área).
-- Tokens: PV/condições no token, régua livre (medir sem mover), ordem de iniciativa.
+- Tokens: condições nos monstros, régua livre (medir sem mover).
 - Névoa: visão automática pelos tokens; pincel; desfazer.
 - HTTPS na LAN (Caddy/mkcert ou domínio com DNS-01) para PWA completo no Android.
 - Code splitting do front (bundle > 500 kB: Konva + compêndio + markdown).
 - Mundo: aviso ao vivo quando algo é revelado; seções secretas dentro do texto; linha do tempo.
-- Pacote Nysara: raças próprias de Nysara; talentos; nomes de magias em português.
+- Common Pack: raças próprias de Nysara; nomes de magias em português.
 - Testes de integração da API (Go `httptest` + Postgres) — hoje manuais com curl;
   o motor de regras já tem testes unitários.
-- Motor: modelar traços que hoje são só texto (Robustez Anã, Defesa sem Armadura) e itens mágicos.
+- Motor: itens mágicos e outros traços que hoje são só texto.
 - Open5e: Tome of Heroes (raças/classes/antecedentes) exige mapear regras.
 - Assistente: ouro inicial alternativo.
 - Limite de tentativas de login (não prioritário).
@@ -339,6 +353,7 @@ _Atualizado em: 2026-12-02_
 - **Alvo:** notebook Linux do Nathan (Docker nativo). **Dev:** PC Windows (Docker Desktop).
 
 ## Armadilhas conhecidas
+- `TEST_EMPTY_DATABASE_URL` (teste das campanhas) **grava**: só Postgres vazio e descartável. `TEST_DATABASE_URL` só lê.
 - **Vite no OneDrive** às vezes não percebe mudança de arquivo (serve o módulo velho mesmo recarregando).
   Reiniciar o dev server resolve; se ficar frequente, `server.watch.usePolling: true` no `vite.config.ts`.
 - Classe global `.actions` (botões do cabeçalho) colide com nomes genéricos — usar nomes específicos.

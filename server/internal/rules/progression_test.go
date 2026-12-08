@@ -28,8 +28,8 @@ func TestProgressionFighterChampion(t *testing.T) {
 	}
 }
 
-// Mago: escolhe no 2º, colunas de truques e espaços; subclasse do Nysara traz descrição junto.
-func TestProgressionWizardNysara(t *testing.T) {
+// Mago: escolhe no 2º, colunas de truques e espaços; subclasse do Common Pack traz descrição junto.
+func TestProgressionWizardPack(t *testing.T) {
 	c := srdCatalog(t)
 	var sub string
 	for key := range c.entries {
@@ -37,13 +37,13 @@ func TestProgressionWizardNysara(t *testing.T) {
 			Class  ref    `json:"class"`
 			Source string `json:"source"`
 		}
-		if len(key) > 11 && key[:11] == "subclasses/" && c.get("subclasses", key[11:], &sc) && sc.Class.Index == "wizard" && sc.Source == "nysara" {
+		if len(key) > 11 && key[:11] == "subclasses/" && c.get("subclasses", key[11:], &sc) && sc.Class.Index == "wizard" && sc.Source == "common" {
 			sub = key[11:]
 			break
 		}
 	}
 	if sub == "" {
-		t.Fatal("nenhuma subclasse de mago do Nysara no catálogo")
+		t.Fatal("nenhuma subclasse de mago do Common Pack no catálogo")
 	}
 	p, _ := c.Progression("wizard", sub)
 	if p.SubclassLevel != 2 || !hasCol(p, "cantrips_known") || !hasCol(p, "spell_slots_level_9") {
@@ -57,7 +57,7 @@ func TestProgressionWizardNysara(t *testing.T) {
 		found = found || (f.Subclass && f.Desc != "")
 	}
 	if !found {
-		t.Errorf("mago 2: recurso da subclasse do Nysara sem descrição: %+v", p.Levels[1].Features)
+		t.Errorf("mago 2: recurso da subclasse do Common Pack sem descrição: %+v", p.Levels[1].Features)
 	}
 	// Subclasse de outra classe é ignorada.
 	if q, _ := c.Progression("fighter", sub); q.Subclass != "" {

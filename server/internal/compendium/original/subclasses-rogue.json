@@ -1,0 +1,119 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "silent-blade",
+   "class": {
+    "index": "rogue",
+    "name": "Rogue",
+    "url": "/api/2014/classes/rogue"
+   },
+   "name": "Silent Blade",
+   "subclass_flavor": "Roguish Archetype",
+   "desc": [
+    "You work alone, you plan for weeks, and the part other people would call the job takes about a second."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Tools of the Trade",
+     "desc": "You gain proficiency with the disguise kit and the poisoner's kit."
+    },
+    {
+     "level": 3,
+     "name": "First Strike",
+     "desc": "You have advantage on attacks against any creature that has not yet taken a turn in the combat. A hit against a surprised creature is a critical hit."
+    },
+    {
+     "level": 9,
+     "name": "Borrowed Life",
+     "desc": "With seven days of work and 25 gp, you build a complete false identity, with papers, history, and people who vouch for you."
+    },
+    {
+     "level": 13,
+     "name": "Perfect Impression",
+     "desc": "After studying someone for three hours, you can copy their speech, writing, and manner. You have advantage on Deception checks to keep up the act."
+    },
+    {
+     "level": 17,
+     "name": "One Clean Blow",
+     "desc": "When you hit a surprised creature, it makes a Constitution save (DC 8 + your Dexterity modifier + your proficiency bonus). On a failure, double the damage."
+    }
+   ],
+   "source": "original",
+   "proficiencies": [
+    {
+     "index": "disguise-kit",
+     "name": "Disguise Kit",
+     "url": "/api/2014/proficiencies/disguise-kit"
+    },
+    {
+     "index": "poisoners-kit",
+     "name": "Poisoner's Kit",
+     "url": "/api/2014/proficiencies/poisoners-kit"
+    }
+   ]
+  },
+  {
+   "index": "mystic-cutpurse",
+   "class": {
+    "index": "rogue",
+    "name": "Rogue",
+    "url": "/api/2014/classes/rogue"
+   },
+   "name": "Mystic Cutpurse",
+   "subclass_flavor": "Roguish Archetype",
+   "desc": [
+    "Locks, pockets, and minds all open the same way: gently, and while the owner looks elsewhere. Magic helps with the looking elsewhere."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Stolen Magic",
+     "desc": "You learn wizard spells and cast them with Intelligence, starting with mage hand. Favor enchantment and illusion: of the spells you know, only those learned at 3rd, 8th, 14th, and 20th level may come from other schools."
+    },
+    {
+     "level": 3,
+     "name": "Unseen Fingers",
+     "desc": "Your mage hand can be invisible. It can pick pockets, stow or take small objects, and use thieves' tools at range. You can control it with the bonus action from Cunning Action."
+    },
+    {
+     "level": 9,
+     "name": "Spell from the Shadows",
+     "desc": "If you are hidden from a creature when you cast a spell on it, it has disadvantage on its save against that spell this turn."
+    },
+    {
+     "level": 13,
+     "name": "Phantom Nudge",
+     "desc": "As a bonus action, point your mage hand at a creature within 5 feet of it. You have advantage on attacks against that creature until the end of the turn."
+    },
+    {
+     "level": 17,
+     "name": "Pickpocket of Spells",
+     "desc": "When a spell targets you or includes you in its area, use your reaction to make the caster save with its spellcasting ability against your spell DC. On a failure the spell does nothing to you, and if it is of a level you can cast, you know it for 8 hours and the caster cannot cast it. Once per long rest."
+    }
+   ],
+   "source": "original",
+   "spellcasting": {
+    "ability": "int",
+    "list": "wizard"
+   },
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "rogue-3",
+       "type": "level",
+       "name": "Rogue 3"
+      }
+     ],
+     "spell": {
+      "index": "mage-hand",
+      "name": "Mage Hand",
+      "url": "/api/2014/spells/mage-hand"
+     }
+    }
+   ]
+  }
+ ]
+}

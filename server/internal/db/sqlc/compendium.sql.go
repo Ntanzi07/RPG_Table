@@ -14,19 +14,28 @@ import (
 
 const countByKind = `-- name: CountByKind :many
 SELECT kind, count(*) AS total
-FROM compendium_entries
+FROM compendium_entries e
 WHERE kind <> 'levels' -- ver SearchEntries
+  AND (e.campaign_id = $1::uuid
+       OR (e.campaign_id IS NULL AND ($2::text[] IS NULL OR e.source = ANY($2::text[]))))
+  AND ($3::text IS NULL OR e.source = $3)
 GROUP BY kind
 ORDER BY kind
 `
+
+type CountByKindParams struct {
+	Campaign pgtype.UUID `json:"campaign"`
+	Packages []string    `json:"packages"`
+	Source   pgtype.Text `json:"source"`
+}
 
 type CountByKindRow struct {
 	Kind  string `json:"kind"`
 	Total int64  `json:"total"`
 }
 
-func (q *Queries) CountByKind(ctx context.Context) ([]CountByKindRow, error) {
-	rows, err := q.db.Query(ctx, countByKind)
+func (q *Queries) CountByKind(ctx context.Context, arg CountByKindParams) ([]CountByKindRow, error) {
+	rows, err := q.db.Query(ctx, countByKind, arg.Campaign, arg.Packages, arg.Source)
 	if err != nil {
 		return nil, err
 	}
@@ -45,19 +54,56 @@ func (q *Queries) CountByKind(ctx context.Context) ([]CountByKindRow, error) {
 	return items, nil
 }
 
+const countBySourceKind = `-- name: CountBySourceKind :many
+SELECT source, kind, count(*) AS total
+FROM compendium_entries
+WHERE kind <> 'levels' -- ver SearchEntries
+  AND (campaign_id IS NULL OR campaign_id = $1::uuid)
+GROUP BY source, kind
+ORDER BY source, total DESC, kind
+`
+
+type CountBySourceKindRow struct {
+	Source string `json:"source"`
+	Kind   string `json:"kind"`
+	Total  int64  `json:"total"`
+}
+
+// O que cada pacote traz, por tipo; e o conteúdo da mesa da campanha, se houver uma.
+func (q *Queries) CountBySourceKind(ctx context.Context, campaign pgtype.UUID) ([]CountBySourceKindRow, error) {
+	rows, err := q.db.Query(ctx, countBySourceKind, campaign)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []CountBySourceKindRow{}
+	for rows.Next() {
+		var i CountBySourceKindRow
+		if err := rows.Scan(&i.Source, &i.Kind, &i.Total); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const createMesaEntry = `-- name: CreateMesaEntry :one
 
-INSERT INTO compendium_entries (kind, slug, name, source, meta, data, private)
-VALUES ($1, $2, $3, 'mesa', $4, $5, true)
+INSERT INTO compendium_entries (kind, slug, name, source, meta, data, private, campaign_id)
+VALUES ($1, $2, $3, 'mesa', $4, $5, true, $6::uuid)
 RETURNING id, kind, slug, name, name_pt, source, meta, data, data_pt, private
 `
 
 type CreateMesaEntryParams struct {
-	Kind string          `json:"kind"`
-	Slug string          `json:"slug"`
-	Name string          `json:"name"`
-	Meta json.RawMessage `json:"meta"`
-	Data json.RawMessage `json:"data"`
+	Kind     string          `json:"kind"`
+	Slug     string          `json:"slug"`
+	Name     string          `json:"name"`
+	Meta     json.RawMessage `json:"meta"`
+	Data     json.RawMessage `json:"data"`
+	Campaign pgtype.UUID     `json:"campaign"`
 }
 
 type CreateMesaEntryRow struct {
@@ -73,7 +119,7 @@ type CreateMesaEntryRow struct {
 	Private bool            `json:"private"`
 }
 
-// ---------- conteúdo da mesa (Parte 8, ADR 0016) ----------
+// ---------- conteúdo da mesa (ADR 0016), sempre de uma campanha (ADR 0040) ----------
 func (q *Queries) CreateMesaEntry(ctx context.Context, arg CreateMesaEntryParams) (CreateMesaEntryRow, error) {
 	row := q.db.QueryRow(ctx, createMesaEntry,
 		arg.Kind,
@@ -81,6 +127,7 @@ func (q *Queries) CreateMesaEntry(ctx context.Context, arg CreateMesaEntryParams
 		arg.Name,
 		arg.Meta,
 		arg.Data,
+		arg.Campaign,
 	)
 	var i CreateMesaEntryRow
 	err := row.Scan(
@@ -99,11 +146,16 @@ func (q *Queries) CreateMesaEntry(ctx context.Context, arg CreateMesaEntryParams
 }
 
 const deleteMesaEntry = `-- name: DeleteMesaEntry :execrows
-DELETE FROM compendium_entries WHERE id = $1 AND source = 'mesa'
+DELETE FROM compendium_entries WHERE id = $1 AND campaign_id = $2::uuid
 `
 
-func (q *Queries) DeleteMesaEntry(ctx context.Context, id pgtype.UUID) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteMesaEntry, id)
+type DeleteMesaEntryParams struct {
+	ID       pgtype.UUID `json:"id"`
+	Campaign pgtype.UUID `json:"campaign"`
+}
+
+func (q *Queries) DeleteMesaEntry(ctx context.Context, arg DeleteMesaEntryParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteMesaEntry, arg.ID, arg.Campaign)
 	if err != nil {
 		return 0, err
 	}
@@ -141,12 +193,18 @@ LATERAL (
          jsonb_array_elements_text(CASE WHEN jsonb_typeof(a.j) = 'array' THEN a.j ELSE '[]'::jsonb END) AS x(v)
 ) AS f
 WHERE e.kind = $1 AND f.key = ANY($2::text[])
+  AND (e.campaign_id = $3::uuid
+       OR (e.campaign_id IS NULL AND ($4::text[] IS NULL OR e.source = ANY($4::text[]))))
+  AND ($5::text IS NULL OR e.source = $5)
 GROUP BY 1, 2
 `
 
 type FacetsParams struct {
-	Kind string   `json:"kind"`
-	Keys []string `json:"keys"`
+	Kind     string      `json:"kind"`
+	Keys     []string    `json:"keys"`
+	Campaign pgtype.UUID `json:"campaign"`
+	Packages []string    `json:"packages"`
+	Source   pgtype.Text `json:"source"`
 }
 
 type FacetsRow struct {
@@ -158,7 +216,13 @@ type FacetsRow struct {
 // Valores existentes (com contagem) de alguns campos do meta de um tipo — as
 // opções dos filtros. Campo lista (ex.: classes da magia) conta cada item.
 func (q *Queries) Facets(ctx context.Context, arg FacetsParams) ([]FacetsRow, error) {
-	rows, err := q.db.Query(ctx, facets, arg.Kind, arg.Keys)
+	rows, err := q.db.Query(ctx, facets,
+		arg.Kind,
+		arg.Keys,
+		arg.Campaign,
+		arg.Packages,
+		arg.Source,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -181,13 +245,17 @@ const getEntry = `-- name: GetEntry :one
 SELECT id, kind, slug, name, name_pt, source, meta, data, data_pt, private
 FROM compendium_entries
 WHERE kind = $1 AND slug = $2
-ORDER BY CASE source WHEN 'mesa' THEN 0 WHEN 'srd-5.1' THEN 1 ELSE 2 END
+  AND (campaign_id IS NULL OR campaign_id = $3::uuid)
+ORDER BY CASE WHEN source = 'mesa' THEN 0 WHEN source = 'srd-5.1' THEN 1
+              WHEN source = ANY($4::text[]) THEN 2 ELSE 3 END, source
 LIMIT 1
 `
 
 type GetEntryParams struct {
-	Kind string `json:"kind"`
-	Slug string `json:"slug"`
+	Kind     string      `json:"kind"`
+	Slug     string      `json:"slug"`
+	Campaign pgtype.UUID `json:"campaign"`
+	Packages []string    `json:"packages"`
 }
 
 type GetEntryRow struct {
@@ -203,9 +271,15 @@ type GetEntryRow struct {
 	Private bool            `json:"private"`
 }
 
-// Se houver a mesma entrada em mais de uma fonte: mesa > SRD > demais livros.
+// A mesma entrada em mais de uma fonte: mesa desta campanha > SRD > pacote ligado > demais.
+// Pacote desligado some das listas, mas a entrada abre: uma ficha pode já usar.
 func (q *Queries) GetEntry(ctx context.Context, arg GetEntryParams) (GetEntryRow, error) {
-	row := q.db.QueryRow(ctx, getEntry, arg.Kind, arg.Slug)
+	row := q.db.QueryRow(ctx, getEntry,
+		arg.Kind,
+		arg.Slug,
+		arg.Campaign,
+		arg.Packages,
+	)
 	var i GetEntryRow
 	err := row.Scan(
 		&i.ID,
@@ -223,8 +297,13 @@ func (q *Queries) GetEntry(ctx context.Context, arg GetEntryParams) (GetEntryRow
 }
 
 const getMesaEntry = `-- name: GetMesaEntry :one
-SELECT id, kind, slug FROM compendium_entries WHERE id = $1 AND source = 'mesa'
+SELECT id, kind, slug FROM compendium_entries WHERE id = $1 AND campaign_id = $2::uuid
 `
+
+type GetMesaEntryParams struct {
+	ID       pgtype.UUID `json:"id"`
+	Campaign pgtype.UUID `json:"campaign"`
+}
 
 type GetMesaEntryRow struct {
 	ID   pgtype.UUID `json:"id"`
@@ -232,8 +311,8 @@ type GetMesaEntryRow struct {
 	Slug string      `json:"slug"`
 }
 
-func (q *Queries) GetMesaEntry(ctx context.Context, id pgtype.UUID) (GetMesaEntryRow, error) {
-	row := q.db.QueryRow(ctx, getMesaEntry, id)
+func (q *Queries) GetMesaEntry(ctx context.Context, arg GetMesaEntryParams) (GetMesaEntryRow, error) {
+	row := q.db.QueryRow(ctx, getMesaEntry, arg.ID, arg.Campaign)
 	var i GetMesaEntryRow
 	err := row.Scan(&i.ID, &i.Kind, &i.Slug)
 	return i, err
@@ -245,6 +324,8 @@ SELECT version FROM compendium_sources WHERE source = $1
 `
 
 // Compêndio (ADR 0011).
+// Escopo das listas (ADR 0040): o conteúdo da mesa da campanha (campaign) + os pacotes
+// ligados nela (packages; nulo = todos, para quem está fora de campanha).
 func (q *Queries) GetSourceVersion(ctx context.Context, source string) (string, error) {
 	row := q.db.QueryRow(ctx, getSourceVersion, source)
 	var version string
@@ -253,15 +334,15 @@ func (q *Queries) GetSourceVersion(ctx context.Context, source string) (string, 
 }
 
 const listSources = `-- name: ListSources :many
-SELECT source, title, entries FROM compendium_sources ORDER BY source
+SELECT source, title FROM compendium_sources ORDER BY source <> 'srd-5.1', source LIKE 'open5e:%', title
 `
 
 type ListSourcesRow struct {
-	Source  string `json:"source"`
-	Title   string `json:"title"`
-	Entries int32  `json:"entries"`
+	Source string `json:"source"`
+	Title  string `json:"title"`
 }
 
+// O SRD (a base), depois os nossos, depois os livros do Open5e.
 func (q *Queries) ListSources(ctx context.Context) ([]ListSourcesRow, error) {
 	rows, err := q.db.Query(ctx, listSources)
 	if err != nil {
@@ -271,7 +352,7 @@ func (q *Queries) ListSources(ctx context.Context) ([]ListSourcesRow, error) {
 	items := []ListSourcesRow{}
 	for rows.Next() {
 		var i ListSourcesRow
-		if err := rows.Scan(&i.Source, &i.Title, &i.Entries); err != nil {
+		if err := rows.Scan(&i.Source, &i.Title); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -283,16 +364,17 @@ func (q *Queries) ListSources(ctx context.Context) ([]ListSourcesRow, error) {
 }
 
 const mesaSlugExists = `-- name: MesaSlugExists :one
-SELECT EXISTS (SELECT 1 FROM compendium_entries WHERE kind = $1 AND slug = $2 AND source = 'mesa')
+SELECT EXISTS (SELECT 1 FROM compendium_entries WHERE kind = $1 AND slug = $2 AND campaign_id = $3::uuid)
 `
 
 type MesaSlugExistsParams struct {
-	Kind string `json:"kind"`
-	Slug string `json:"slug"`
+	Kind     string      `json:"kind"`
+	Slug     string      `json:"slug"`
+	Campaign pgtype.UUID `json:"campaign"`
 }
 
 func (q *Queries) MesaSlugExists(ctx context.Context, arg MesaSlugExistsParams) (bool, error) {
-	row := q.db.QueryRow(ctx, mesaSlugExists, arg.Kind, arg.Slug)
+	row := q.db.QueryRow(ctx, mesaSlugExists, arg.Kind, arg.Slug, arg.Campaign)
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
@@ -317,43 +399,47 @@ func (q *Queries) SRDEntryExists(ctx context.Context, arg SRDEntryExistsParams) 
 const searchEntries = `-- name: SearchEntries :many
 SELECT id, kind, slug, name, name_pt, source, meta,
        count(*) OVER () AS total
-FROM compendium_entries
+FROM compendium_entries e
 WHERE ($1::text IS NULL OR kind = $1)
   -- "levels" (fighter-1…20) são tabelas internas: aparecem dentro da página da
   -- classe (tabela de progressão), não soltas na lista. Só com kind=levels explícito.
   AND ($1::text IS NOT NULL OR kind <> 'levels')
-  AND ($2::text IS NULL OR source = $2)
+  AND (e.campaign_id = $2::uuid
+       OR (e.campaign_id IS NULL AND ($3::text[] IS NULL OR e.source = ANY($3::text[]))))
+  AND ($4::text IS NULL OR e.source = $4)
   -- Filtros por tipo (compendium/filters.go): "o meta contém {...}" e faixa de ND.
-  AND ($3::jsonb IS NULL OR meta @> $3::jsonb)
-  AND ($4::numeric IS NULL OR (meta->>'cr')::numeric >= $4::numeric)
-  AND ($5::numeric IS NULL OR (meta->>'cr')::numeric <= $5::numeric)
-  AND ($6::text IS NULL
-       OR search_norm(name) LIKE '%' || search_norm($6) || '%'
-       OR search_norm(name_pt) LIKE '%' || search_norm($6) || '%')
+  AND ($5::jsonb IS NULL OR meta @> $5::jsonb)
+  AND ($6::numeric IS NULL OR (meta->>'cr')::numeric >= $6::numeric)
+  AND ($7::numeric IS NULL OR (meta->>'cr')::numeric <= $7::numeric)
+  AND ($8::text IS NULL
+       OR search_norm(name) LIKE '%' || search_norm($8) || '%'
+       OR search_norm(name_pt) LIKE '%' || search_norm($8) || '%')
 ORDER BY
     -- Relevância: nome exato > começa com > contém. Sem isso, buscar
     -- "chain mail" trazia primeiro "Barding: Chain Mail" (armadura de cavalo!).
     CASE
-        WHEN $6::text IS NULL THEN 0
-        WHEN search_norm(name) = search_norm($6)
-          OR search_norm(name_pt) = search_norm($6) THEN 0
-        WHEN search_norm(name) LIKE search_norm($6) || '%'
-          OR search_norm(name_pt) LIKE search_norm($6) || '%' THEN 1
+        WHEN $8::text IS NULL THEN 0
+        WHEN search_norm(name) = search_norm($8)
+          OR search_norm(name_pt) = search_norm($8) THEN 0
+        WHEN search_norm(name) LIKE search_norm($8) || '%'
+          OR search_norm(name_pt) LIKE search_norm($8) || '%' THEN 1
         ELSE 2
     END,
     name -- conteúdo em inglês (ADR 0026): ordem alfabética pelo nome que aparece na tela
-LIMIT $8 OFFSET $7
+LIMIT $10 OFFSET $9
 `
 
 type SearchEntriesParams struct {
-	Kind   pgtype.Text     `json:"kind"`
-	Source pgtype.Text     `json:"source"`
-	Filter json.RawMessage `json:"filter"`
-	CrMin  pgtype.Numeric  `json:"crMin"`
-	CrMax  pgtype.Numeric  `json:"crMax"`
-	Q      pgtype.Text     `json:"q"`
-	Off    int32           `json:"off"`
-	Lim    int32           `json:"lim"`
+	Kind     pgtype.Text     `json:"kind"`
+	Campaign pgtype.UUID     `json:"campaign"`
+	Packages []string        `json:"packages"`
+	Source   pgtype.Text     `json:"source"`
+	Filter   json.RawMessage `json:"filter"`
+	CrMin    pgtype.Numeric  `json:"crMin"`
+	CrMax    pgtype.Numeric  `json:"crMax"`
+	Q        pgtype.Text     `json:"q"`
+	Off      int32           `json:"off"`
+	Lim      int32           `json:"lim"`
 }
 
 type SearchEntriesRow struct {
@@ -372,6 +458,8 @@ type SearchEntriesRow struct {
 func (q *Queries) SearchEntries(ctx context.Context, arg SearchEntriesParams) ([]SearchEntriesRow, error) {
 	rows, err := q.db.Query(ctx, searchEntries,
 		arg.Kind,
+		arg.Campaign,
+		arg.Packages,
 		arg.Source,
 		arg.Filter,
 		arg.CrMin,
@@ -434,15 +522,16 @@ func (q *Queries) SetSourceVersion(ctx context.Context, arg SetSourceVersionPara
 const updateMesaEntry = `-- name: UpdateMesaEntry :one
 UPDATE compendium_entries
 SET name = $2, meta = $3, data = $4, updated_at = now()
-WHERE id = $1 AND source = 'mesa'
+WHERE id = $1 AND campaign_id = $5::uuid
 RETURNING id, kind, slug, name, name_pt, source, meta, data, data_pt, private
 `
 
 type UpdateMesaEntryParams struct {
-	ID   pgtype.UUID     `json:"id"`
-	Name string          `json:"name"`
-	Meta json.RawMessage `json:"meta"`
-	Data json.RawMessage `json:"data"`
+	ID       pgtype.UUID     `json:"id"`
+	Name     string          `json:"name"`
+	Meta     json.RawMessage `json:"meta"`
+	Data     json.RawMessage `json:"data"`
+	Campaign pgtype.UUID     `json:"campaign"`
 }
 
 type UpdateMesaEntryRow struct {
@@ -464,6 +553,7 @@ func (q *Queries) UpdateMesaEntry(ctx context.Context, arg UpdateMesaEntryParams
 		arg.Name,
 		arg.Meta,
 		arg.Data,
+		arg.Campaign,
 	)
 	var i UpdateMesaEntryRow
 	err := row.Scan(

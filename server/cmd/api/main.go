@@ -58,10 +58,10 @@ func main() {
 	for name, n := range books {
 		log.Printf("Open5e importado: %s (%d entradas)", name, n)
 	}
-	if n, err := compendium.ImportNysara(ctx, pool); err != nil {
-		log.Fatalf("pacote Nysara: %v", err)
+	if n, err := compendium.ImportPacks(ctx, pool); err != nil {
+		log.Fatalf("pacotes próprios: %v", err)
 	} else if n > 0 {
-		log.Printf("pacote Nysara importado (%d entradas)", n)
+		log.Printf("pacotes próprios importados (%d entradas)", n)
 	}
 
 	// Cache do compêndio para o motor de regras (ADR 0013).
@@ -71,7 +71,11 @@ func main() {
 		log.Fatalf("carregando regras: %v", err)
 	}
 	for _, e := range rows {
-		catalog.Put(e.Kind, e.Slug, e.Data)
+		if e.CampaignID.Valid { // conteúdo da mesa: só vale na campanha dele
+			catalog.Layer(e.CampaignID.String()).Put(e.Kind, e.Slug, e.Data)
+		} else {
+			catalog.Put(e.Kind, e.Slug, e.Data)
+		}
 	}
 	log.Printf("motor de regras: %d entradas em memória", catalog.Len())
 

@@ -1,0 +1,371 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "oath-of-the-green-vow",
+   "class": {
+    "index": "paladin",
+    "name": "Paladin",
+    "url": "/api/2014/classes/paladin"
+   },
+   "name": "Oath of the Green Vow",
+   "subclass_flavor": "Sacred Oath",
+   "desc": [
+    "You swore to protect what makes life worth the trouble: laughter, gardens, songs, first snow. Tenets: kindle hope; shelter the light in others; keep your own alive; be joyful where others can see it."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Channel Divinity: Grasping Roots",
+     "desc": "As an action, spectral roots grab a creature within 10 feet. It makes a Strength or Dexterity save (its choice) or is restrained. It repeats the save at the end of each of its turns."
+    },
+    {
+     "level": 3,
+     "name": "Channel Divinity: Banish the Unkind",
+     "desc": "As an action, each fey and fiend within 30 feet that can hear you makes a Wisdom save or is turned for 1 minute or until it takes damage. Its disguises fall away while turned."
+    },
+    {
+     "level": 7,
+     "name": "Aura of the Old Forest",
+     "desc": "You and friendly creatures within 10 feet have resistance to damage from spells. At 18th level the range is 30 feet."
+    },
+    {
+     "level": 15,
+     "name": "Evergreen",
+     "desc": "When you would drop to 0 hit points without dying outright, you drop to 1 instead. Once per long rest. You also stop suffering the effects of old age."
+    },
+    {
+     "level": 20,
+     "name": "Champion of Spring",
+     "desc": "As an action, for 1 minute, you regain 10 hit points at the start of each turn, can cast paladin spells with a casting time of an action as a bonus action, and enemies within 10 feet have disadvantage on saves against your paladin spells and Channel Divinity. Once per long rest."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-3",
+       "type": "level",
+       "name": "Paladin 3"
+      }
+     ],
+     "spell": {
+      "index": "faerie-fire",
+      "name": "Faerie Fire",
+      "url": "/api/2014/spells/faerie-fire"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-3",
+       "type": "level",
+       "name": "Paladin 3"
+      }
+     ],
+     "spell": {
+      "index": "speak-with-animals",
+      "name": "Speak with Animals",
+      "url": "/api/2014/spells/speak-with-animals"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-5",
+       "type": "level",
+       "name": "Paladin 5"
+      }
+     ],
+     "spell": {
+      "index": "misty-step",
+      "name": "Misty Step",
+      "url": "/api/2014/spells/misty-step"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-5",
+       "type": "level",
+       "name": "Paladin 5"
+      }
+     ],
+     "spell": {
+      "index": "moonbeam",
+      "name": "Moonbeam",
+      "url": "/api/2014/spells/moonbeam"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-9",
+       "type": "level",
+       "name": "Paladin 9"
+      }
+     ],
+     "spell": {
+      "index": "plant-growth",
+      "name": "Plant Growth",
+      "url": "/api/2014/spells/plant-growth"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-9",
+       "type": "level",
+       "name": "Paladin 9"
+      }
+     ],
+     "spell": {
+      "index": "protection-from-energy",
+      "name": "Protection From Energy",
+      "url": "/api/2014/spells/protection-from-energy"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-13",
+       "type": "level",
+       "name": "Paladin 13"
+      }
+     ],
+     "spell": {
+      "index": "ice-storm",
+      "name": "Ice Storm",
+      "url": "/api/2014/spells/ice-storm"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-13",
+       "type": "level",
+       "name": "Paladin 13"
+      }
+     ],
+     "spell": {
+      "index": "stoneskin",
+      "name": "Stoneskin",
+      "url": "/api/2014/spells/stoneskin"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-17",
+       "type": "level",
+       "name": "Paladin 17"
+      }
+     ],
+     "spell": {
+      "index": "commune-with-nature",
+      "name": "Commune With Nature",
+      "url": "/api/2014/spells/commune-with-nature"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-17",
+       "type": "level",
+       "name": "Paladin 17"
+      }
+     ],
+     "spell": {
+      "index": "tree-stride",
+      "name": "Tree Stride",
+      "url": "/api/2014/spells/tree-stride"
+     }
+    }
+   ]
+  },
+  {
+   "index": "oath-of-retribution",
+   "class": {
+    "index": "paladin",
+    "name": "Paladin",
+    "url": "/api/2014/classes/paladin"
+   },
+   "name": "Oath of Retribution",
+   "subclass_flavor": "Sacred Oath",
+   "desc": [
+    "Someone did something that cannot be forgiven, and you promised not to. Tenets: hunt the greater evil; give the truly wicked no mercy; let nothing turn you aside; help those they hurt."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Channel Divinity: Name the Guilty",
+     "desc": "As an action, choose a creature within 60 feet that you can see. It makes a Wisdom save (fiends and undead with disadvantage). On a failure it is frightened and cannot move for 1 minute or until it takes damage. On a success its speed is halved for the same time."
+    },
+    {
+     "level": 3,
+     "name": "Channel Divinity: Sworn Enemy",
+     "desc": "As a bonus action, choose a creature within 10 feet. You have advantage on attacks against it for 1 minute or until it drops to 0 hit points."
+    },
+    {
+     "level": 7,
+     "name": "No Escape",
+     "desc": "When you hit with an opportunity attack, you can move up to half your speed right after it, as part of the same reaction, without provoking opportunity attacks."
+    },
+    {
+     "level": 15,
+     "name": "Answer in Kind",
+     "desc": "When your Sworn Enemy makes an attack, you can use your reaction to make a melee weapon attack against it if it is in reach."
+    },
+    {
+     "level": 20,
+     "name": "Winged Verdict",
+     "desc": "As an action, for 1 hour, you have wings and a 60-foot flying speed, and a 30-foot aura of dread. An enemy that first enters the aura or starts its turn there makes a Wisdom save or is frightened for 1 minute or until it takes damage. Attacks against a creature frightened this way have advantage. Once per long rest."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-3",
+       "type": "level",
+       "name": "Paladin 3"
+      }
+     ],
+     "spell": {
+      "index": "bane",
+      "name": "Bane",
+      "url": "/api/2014/spells/bane"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-3",
+       "type": "level",
+       "name": "Paladin 3"
+      }
+     ],
+     "spell": {
+      "index": "hunters-mark",
+      "name": "Hunter's Mark",
+      "url": "/api/2014/spells/hunters-mark"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-5",
+       "type": "level",
+       "name": "Paladin 5"
+      }
+     ],
+     "spell": {
+      "index": "hold-person",
+      "name": "Hold Person",
+      "url": "/api/2014/spells/hold-person"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-5",
+       "type": "level",
+       "name": "Paladin 5"
+      }
+     ],
+     "spell": {
+      "index": "misty-step",
+      "name": "Misty Step",
+      "url": "/api/2014/spells/misty-step"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-9",
+       "type": "level",
+       "name": "Paladin 9"
+      }
+     ],
+     "spell": {
+      "index": "haste",
+      "name": "Haste",
+      "url": "/api/2014/spells/haste"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-9",
+       "type": "level",
+       "name": "Paladin 9"
+      }
+     ],
+     "spell": {
+      "index": "protection-from-energy",
+      "name": "Protection From Energy",
+      "url": "/api/2014/spells/protection-from-energy"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-13",
+       "type": "level",
+       "name": "Paladin 13"
+      }
+     ],
+     "spell": {
+      "index": "banishment",
+      "name": "Banishment",
+      "url": "/api/2014/spells/banishment"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-13",
+       "type": "level",
+       "name": "Paladin 13"
+      }
+     ],
+     "spell": {
+      "index": "dimension-door",
+      "name": "Dimension Door",
+      "url": "/api/2014/spells/dimension-door"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-17",
+       "type": "level",
+       "name": "Paladin 17"
+      }
+     ],
+     "spell": {
+      "index": "hold-monster",
+      "name": "Hold Monster",
+      "url": "/api/2014/spells/hold-monster"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "paladin-17",
+       "type": "level",
+       "name": "Paladin 17"
+      }
+     ],
+     "spell": {
+      "index": "scrying",
+      "name": "Scrying",
+      "url": "/api/2014/spells/scrying"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,25 +1,39 @@
 import { useState } from 'react'
-import { useAdminActions, useHealth, useLoginImage, useMe, useTestMail, useUsers } from '../../api/hooks'
+import { useAdminActions, useAdminCampaigns, useHealth, useLoginImage, useMe, useTestMail, useUsers } from '../../api/hooks'
 import type { Health, ImageFocus, User } from '../../api/types'
-import { ErrorBox, Loading, Page } from '../../components/common'
+import { ErrorBox, Field, Loading, Page } from '../../components/common'
 import { FocusImage } from '../../components/FocusImage'
 import { FocusPicker } from '../../components/FocusPicker'
 import { CENTER } from '../../lib/focus'
 
-// /admin — contas e quem é o mestre (ADR 0010). Só o admin.
+// /admin — contas e quem mestra cada campanha (ADR 0010 e 0039). Só o admin.
 export function AdminPage() {
   const { data: users, isLoading, error } = useUsers()
   const { data: health } = useHealth()
   const actions = useAdminActions()
-  const master = users?.find((u) => u.isMaster)
+  const campaigns = useAdminCampaigns()
 
   return (
     <Page title="Admin">
       <section className="card">
-        <h2>Mestre da campanha</h2>
-        <p>Mestrando agora: <strong>{master?.username ?? 'ninguém'}</strong></p>
-        {master && <button onClick={() => actions.setMaster.mutate(null)}>Ninguém mestra (entre campanhas)</button>}
-        <ErrorBox error={actions.setMaster.error} />
+        <h2>Mestres</h2>
+        <p className="muted">Quem cria a campanha é o mestre. Aqui você passa uma campanha para outra pessoa; quem mestrava continua nela como jogador.</p>
+        {campaigns.isLoading && <Loading />}
+        <ErrorBox error={campaigns.error ?? actions.setMaster.error} />
+        <div className="admin-masters">
+          {campaigns.data?.map((c) => (
+            <Field key={c.id} label={c.name}>
+              <select value={c.masterId ?? ''} disabled={actions.setMaster.isPending}
+                onChange={(e) => {
+                  const u = users?.find((x) => x.id === e.target.value)
+                  if (u && confirm(`Passar "${c.name}" para ${u.username}?`)) actions.setMaster.mutate({ campaign: c.id, userId: u.id })
+                }}>
+                {!c.masterId && <option value="">ninguém</option>}
+                {users?.map((u) => <option key={u.id} value={u.id}>{u.username}</option>)}
+              </select>
+            </Field>
+          ))}
+        </div>
       </section>
 
       <MailCard />
@@ -30,7 +44,7 @@ export function AdminPage() {
         {isLoading && <Loading />}
         <ErrorBox error={error ?? actions.remove.error} />
         <div className="scroll-x"><table>
-          <thead><tr><th>Usuário</th><th>E-mail</th><th>Papel</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Usuário</th><th>E-mail</th><th>Conta</th><th>Ações</th></tr></thead>
           <tbody>{users?.map((u) => <UserRow key={u.id} u={u} />)}</tbody>
         </table></div>
       </section>
@@ -115,9 +129,8 @@ function UserRow({ u }: { u: User }) {
     <tr>
       <td>{u.username}{u.id === me?.id && ' (você)'}</td>
       <td>{u.email || <span className="muted">—</span>}</td>
-      <td>{[u.isAdmin && 'admin', u.isMaster && 'mestre'].filter(Boolean).join(', ') || 'jogador'}</td>
+      <td>{u.isAdmin ? 'admin' : 'comum'}</td>
       <td className="actions">
-        {!u.isMaster && <button onClick={() => actions.setMaster.mutate(u.id)}>Tornar mestre</button>}
         {resetting ? (
           <span>
             <input placeholder="nova senha" value={pw} onChange={(e) => setPw(e.target.value)} />

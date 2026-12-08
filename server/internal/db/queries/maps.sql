@@ -4,16 +4,16 @@
 -- "IS NOT DISTINCT FROM" em vez de "=": sem mapa ativo, active_map_id é NULL,
 -- e em SQL NULL = x dá NULL (não false) — o Go não aceita NULL num bool.
 SELECT m.id, m.name, m.image, m.width, m.height, m.updated_at, m.kind,
-       (t.active_map_id IS NOT DISTINCT FROM m.id)::boolean AS active
-FROM maps m CROSS JOIN table_state t
-WHERE m.campaign_id = t.active_campaign_id -- só os mapas da campanha ativa (ADR 0028)
+       (c.active_map_id IS NOT DISTINCT FROM m.id)::boolean AS active
+FROM maps m JOIN campaigns c ON c.id = m.campaign_id
+WHERE m.campaign_id = $1
 ORDER BY m.created_at DESC;
 
 -- name: GetMap :one
 SELECT * FROM maps WHERE id = $1;
 
 -- name: CreateMap :one
-INSERT INTO maps (name, image, width, height, kind) VALUES ($1, $2, $3, $4, $5)
+INSERT INTO maps (name, image, width, height, kind, campaign_id) VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
 
 -- name: UpdateMapSettings :one
@@ -29,26 +29,31 @@ UPDATE maps SET view = $2, updated_at = now() WHERE id = $1;
 DELETE FROM maps WHERE id = $1 RETURNING image;
 
 -- name: GetActiveMap :one
-SELECT m.* FROM maps m JOIN table_state t ON t.active_map_id = m.id;
+SELECT m.* FROM maps m JOIN campaigns c ON c.active_map_id = m.id WHERE c.id = $1;
 
--- name: SetActiveMap :exec
+-- name: SetActiveMap :execrows
 -- Mapa e cenário dividem a mesa: pôr um mapa (ou limpar, com NULL) tira o cenário.
-UPDATE table_state SET active_map_id = $1, active_scene_id = NULL WHERE id = 1;
+-- O mapa tem de ser da própria campanha (0 linhas = não é).
+UPDATE campaigns c SET active_map_id = sqlc.narg(map_id)::uuid, active_scene_id = NULL
+WHERE c.id = sqlc.arg(id) AND (sqlc.narg(map_id)::uuid IS NULL
+      OR EXISTS (SELECT 1 FROM maps m WHERE m.id = sqlc.narg(map_id)::uuid AND m.campaign_id = c.id));
 
--- name: SetActiveScene :exec
-UPDATE table_state SET active_scene_id = $1, active_map_id = NULL WHERE id = 1;
+-- name: SetActiveScene :execrows
+UPDATE campaigns c SET active_scene_id = sqlc.arg(scene_id)::uuid, active_map_id = NULL
+WHERE c.id = sqlc.arg(id)
+  AND EXISTS (SELECT 1 FROM world_entries w WHERE w.id = sqlc.arg(scene_id)::uuid AND w.campaign_id = c.id);
 
 -- name: GetActiveScene :one
 SELECT w.id, w.slug, w.title, coalesce(w.image, '')::text AS image
-FROM world_entries w JOIN table_state t ON t.active_scene_id = w.id;
+FROM world_entries w JOIN campaigns c ON c.active_scene_id = w.id WHERE c.id = $1;
 
 -- name: ListScenes :many
--- Cenários = lugares da campanha ativa com imagem (o banner da entrada).
+-- Cenários = lugares da campanha com imagem (o banner da entrada).
 SELECT w.id, w.slug, w.title, w.image::text AS image, w.revealed,
        w.image_x, w.image_y, w.image_zoom,
-       (t.active_scene_id IS NOT DISTINCT FROM w.id)::boolean AS active
-FROM world_entries w CROSS JOIN table_state t
-WHERE w.campaign_id = t.active_campaign_id AND w.kind = 'place'
+       (c.active_scene_id IS NOT DISTINCT FROM w.id)::boolean AS active
+FROM world_entries w JOIN campaigns c ON c.id = w.campaign_id
+WHERE w.campaign_id = $1 AND w.kind = 'place'
   AND w.image IS NOT NULL AND w.image <> ''
 ORDER BY lower(w.title);
 
@@ -59,3 +64,7 @@ SELECT * FROM maps WHERE id = $1 FOR UPDATE;
 
 -- name: UpdateMapFog :exec
 UPDATE maps SET fog_enabled = $2, fog = $3, updated_at = now() WHERE id = $1;
+
+-- name: SetMapTurn :exec
+-- Combate (ADR 0044): rodada 0 = sem combate.
+UPDATE maps SET combat_round = $2, turn_token_id = $3, updated_at = now() WHERE id = $1;

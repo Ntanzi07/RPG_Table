@@ -1,0 +1,174 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "way-of-the-night",
+   "class": {
+    "index": "monk",
+    "name": "Monk",
+    "url": "/api/2014/classes/monk"
+   },
+   "name": "Way of the Night",
+   "subclass_flavor": "Monastic Tradition",
+   "desc": [
+    "Your order keeps no lanterns. It taught you that the dark is not empty; it is simply polite."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Arts of the Night",
+     "desc": "You know the minor illusion cantrip. You can spend 2 ki points to cast darkness, darkvision, pass without trace, or silence without material components."
+    },
+    {
+     "level": 6,
+     "name": "Step Between Shadows",
+     "desc": "As a bonus action in dim light or darkness, teleport up to 60 feet to another dim or dark space you can see. You then have advantage on your first melee attack before the end of the turn."
+    },
+    {
+     "level": 11,
+     "name": "Wrapped in Dark",
+     "desc": "In dim light or darkness, you can use your action to become invisible until you attack, cast a spell, or enter bright light."
+    },
+    {
+     "level": 17,
+     "name": "Punish the Distracted",
+     "desc": "When a creature within 5 feet of you is hit by someone else's attack, you can use your reaction to make a melee attack against it."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "way-of-flowing-elements",
+   "class": {
+    "index": "monk",
+    "name": "Monk",
+    "url": "/api/2014/classes/monk"
+   },
+   "name": "Way of Flowing Elements",
+   "subclass_flavor": "Monastic Tradition",
+   "desc": [
+    "Breath is wind, blood is water, warmth is fire, bone is stone. You were never separate from them; you only learned to ask."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Elemental Disciplines",
+     "desc": "You can create small, harmless effects of air, earth, fire, or water within 30 feet. You also learn one discipline, and one more at 6th, 11th, and 17th level. The save DC is your ki save DC.",
+     "choices": [
+      {
+       "key": "disciplines",
+       "type": "feature",
+       "choose": 1,
+       "options": [
+        {
+         "index": "ember-breath",
+         "name": "Ember Breath",
+         "desc": "2 ki: cast burning hands. Each extra ki point raises the spell level by 1."
+        },
+        {
+         "index": "river-whip",
+         "name": "River Whip",
+         "desc": "2 ki, action: one creature within 30 feet makes a Dexterity save. On a failure it takes 3d10 bludgeoning damage, +1d10 per extra ki point, and you pull it up to 25 feet or knock it prone. Half damage only on a success."
+        },
+        {
+         "index": "cobra-of-flame",
+         "name": "Cobra of Flame",
+         "desc": "1 ki when you take the Attack action: your unarmed reach grows by 10 feet this turn and your strikes deal fire damage. Spend 1 more ki on a hit for 1d10 extra fire damage."
+        },
+        {
+         "index": "palm-of-the-gale",
+         "name": "Palm of the Gale",
+         "desc": "2 ki, action: one creature within 30 feet makes a Strength save. On a failure it takes 3d10 bludgeoning damage, +1d10 per extra ki point, is pushed 20 feet, and falls prone. Half damage only on a success."
+        },
+        {
+         "index": "drum-of-thunder",
+         "name": "Drum of Thunder",
+         "desc": "2 ki: cast thunderwave."
+        },
+        {
+         "index": "sculpt-the-stream",
+         "name": "Sculpt the Stream",
+         "desc": "1 ki, action: freeze, thaw, or reshape water or ice in a 30-foot area within 120 feet. You cannot trap or hurt creatures with it."
+        },
+        {
+         "index": "wind-at-the-back",
+         "name": "Wind at the Back",
+         "desc": "2 ki: cast gust of wind."
+        },
+        {
+         "index": "grip-of-frost",
+         "name": "Grip of Frost",
+         "desc": "3 ki: cast hold person.",
+         "level": 6
+        },
+        {
+         "index": "bell-of-the-peak",
+         "name": "Bell of the Peak",
+         "desc": "3 ki: cast shatter.",
+         "level": 6
+        },
+        {
+         "index": "phoenix-heart",
+         "name": "Phoenix Heart",
+         "desc": "4 ki: cast fireball.",
+         "level": 11
+        },
+        {
+         "index": "body-of-mist",
+         "name": "Body of Mist",
+         "desc": "4 ki: cast gaseous form on yourself.",
+         "level": 11
+        },
+        {
+         "index": "walk-the-wind",
+         "name": "Walk the Wind",
+         "desc": "4 ki: cast fly on yourself.",
+         "level": 11
+        },
+        {
+         "index": "bones-of-the-mountain",
+         "name": "Bones of the Mountain",
+         "desc": "5 ki: cast stoneskin on yourself.",
+         "level": 17
+        },
+        {
+         "index": "breath-of-winter",
+         "name": "Breath of Winter",
+         "desc": "6 ki: cast cone of cold.",
+         "level": 17
+        },
+        {
+         "index": "river-of-fire",
+         "name": "River of Fire",
+         "desc": "5 ki: cast wall of fire.",
+         "level": 17
+        }
+       ],
+       "choose_at": {
+        "6": 2,
+        "11": 3,
+        "17": 4
+       }
+      }
+     ]
+    },
+    {
+     "level": 6,
+     "name": "Deeper Breath",
+     "desc": "You learn another discipline. You can spend extra ki to raise the level of a discipline spell. The most ki you can spend on one casting is 3, rising to 4 at 9th level, 5 at 13th, and 6 at 17th."
+    },
+    {
+     "level": 11,
+     "name": "Elemental Harmony",
+     "desc": "You learn another discipline, and you can replace one you already know."
+    },
+    {
+     "level": 17,
+     "name": "One with the Elements",
+     "desc": "You learn another discipline, and you can replace one you already know."
+    }
+   ],
+   "source": "original"
+  }
+ ]
+}

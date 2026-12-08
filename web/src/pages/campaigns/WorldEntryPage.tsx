@@ -116,12 +116,11 @@ function Entry({ e }: { e: WorldEntry }) {
 function MasterBox({ e }: { e: WorldEntry }) {
   const { campaign } = useCampaignCtx()
   const m = e.master!
-  // mapas: a API lista os da campanha ativa (ADR 0028)
   const maps = useMaps()
   const actions = useMapActions()
   const { remove } = useWorldActions(campaign.id)
   const nav = useNavigate()
-  const map = campaign.active ? maps.data?.find((x) => x.id === m.mapId) : undefined
+  const map = maps.data?.find((x) => x.id === m.mapId)
   return (
     <section className="card master-box">
       <h3 className="inline"><VenetianMask size={18} aria-hidden />Só o mestre</h3>
@@ -132,7 +131,6 @@ function MasterBox({ e }: { e: WorldEntry }) {
             : <button type="button" className="small" onClick={() => actions.setActive.mutate(map.id)}><MonitorUp size={15} aria-hidden />Mostrar na mesa</button>}
         </p>
       )}
-      {m.mapId && !campaign.active && <p className="muted">Tem um mapa ligado. Torne a campanha ativa para mostrá-lo na mesa.</p>}
       {m.monsterSlug && (
         <p className="inline"><Swords size={16} aria-hidden />Ficha de combate: <EntryPeek kind="monsters" slug={m.monsterSlug} label={m.monsterSlug} /></p>
       )}

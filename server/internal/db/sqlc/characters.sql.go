@@ -17,12 +17,12 @@ INSERT INTO characters (
     owner_id, name, race, subrace, background, classes, alignment, xp,
     ability_method, abilities, ability_adjust, skills, inventory, spells, currency,
     hp_current, hp_temp, hp_max_override, ac_bonus,
-    story, appearance, personality, notes, choices
+    story, appearance, personality, notes, choices, campaign_id
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7, $8,
     $9, $10, $11, $12, $13, $14, $15,
     $16, $17, $18, $19,
-    $20, $21, $22, $23, $24
+    $20, $21, $22, $23, $24, $25
 )
 RETURNING id
 `
@@ -52,6 +52,7 @@ type CreateCharacterParams struct {
 	Personality   string          `json:"personality"`
 	Notes         string          `json:"notes"`
 	Choices       json.RawMessage `json:"choices"`
+	CampaignID    pgtype.UUID     `json:"campaignId"`
 }
 
 func (q *Queries) CreateCharacter(ctx context.Context, arg CreateCharacterParams) (pgtype.UUID, error) {
@@ -80,6 +81,7 @@ func (q *Queries) CreateCharacter(ctx context.Context, arg CreateCharacterParams
 		arg.Personality,
 		arg.Notes,
 		arg.Choices,
+		arg.CampaignID,
 	)
 	var id pgtype.UUID
 	err := row.Scan(&id)
@@ -188,8 +190,14 @@ SELECT c.id, c.owner_id, u.username AS owner_name, c.name, c.photo,
 FROM characters c
 JOIN users u ON u.id = c.owner_id
 LEFT JOIN campaigns k ON k.id = c.campaign_id
+WHERE c.owner_id = $1::uuid OR c.campaign_id = $2::uuid
 ORDER BY lower(c.name)
 `
+
+type ListCharactersParams struct {
+	UserID     pgtype.UUID `json:"userId"`
+	CampaignID pgtype.UUID `json:"campaignId"`
+}
 
 type ListCharactersRow struct {
 	ID           pgtype.UUID        `json:"id"`
@@ -207,9 +215,9 @@ type ListCharactersRow struct {
 }
 
 // Fichas (ADR 0013).
-// Lista com o resumo PÚBLICO (todos podem ver).
-func (q *Queries) ListCharacters(ctx context.Context) ([]ListCharactersRow, error) {
-	rows, err := q.db.Query(ctx, listCharacters)
+// Resumo PÚBLICO: as fichas da pessoa (em qualquer campanha) e as da campanha em que ela está.
+func (q *Queries) ListCharacters(ctx context.Context, arg ListCharactersParams) ([]ListCharactersRow, error) {
+	rows, err := q.db.Query(ctx, listCharacters, arg.UserID, arg.CampaignID)
 	if err != nil {
 		return nil, err
 	}
@@ -242,20 +250,21 @@ func (q *Queries) ListCharacters(ctx context.Context) ([]ListCharactersRow, erro
 }
 
 const listRuleEntries = `-- name: ListRuleEntries :many
-SELECT kind, slug, data
+SELECT kind, slug, data, campaign_id
 FROM compendium_entries
 WHERE kind = ANY($1::text[])
-ORDER BY CASE source WHEN 'mesa' THEN 2 WHEN 'srd-5.1' THEN 1 ELSE 0 END, kind, slug
+ORDER BY source = 'srd-5.1', source, kind, slug
 `
 
 type ListRuleEntriesRow struct {
-	Kind string          `json:"kind"`
-	Slug string          `json:"slug"`
-	Data json.RawMessage `json:"data"`
+	Kind       string          `json:"kind"`
+	Slug       string          `json:"slug"`
+	Data       json.RawMessage `json:"data"`
+	CampaignID pgtype.UUID     `json:"campaignId"`
 }
 
-// Carrega no cache do motor só os tipos que ele usa. Ordem: outros livros,
-// depois SRD, depois mesa — no cache, o último a entrar vence.
+// Carrega no cache do motor só os tipos que ele usa. Ordem: outros livros, depois SRD
+// (o último a entrar vence); com campaign_id, é conteúdo da mesa e vai para a camada dela.
 func (q *Queries) ListRuleEntries(ctx context.Context, kinds []string) ([]ListRuleEntriesRow, error) {
 	rows, err := q.db.Query(ctx, listRuleEntries, kinds)
 	if err != nil {
@@ -265,7 +274,12 @@ func (q *Queries) ListRuleEntries(ctx context.Context, kinds []string) ([]ListRu
 	items := []ListRuleEntriesRow{}
 	for rows.Next() {
 		var i ListRuleEntriesRow
-		if err := rows.Scan(&i.Kind, &i.Slug, &i.Data); err != nil {
+		if err := rows.Scan(
+			&i.Kind,
+			&i.Slug,
+			&i.Data,
+			&i.CampaignID,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

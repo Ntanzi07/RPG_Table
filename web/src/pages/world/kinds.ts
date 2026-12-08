@@ -71,3 +71,6 @@ export const TEMPLATES: Record<WorldKind, string> = {
 ## O que o povo comum acredita
 `,
 }
+
+// A tela da mesa leva a campanha no endereço: a TV abre sempre a mesa certa.
+export const tablePath = (cid: string) => `/mesa?campanha=${cid}`

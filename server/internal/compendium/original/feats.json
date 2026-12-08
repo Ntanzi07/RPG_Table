@@ -1,0 +1,1108 @@
+{
+ "kind": "feats",
+ "entries": [
+  {
+   "index": "agile-defender",
+   "name": "Agile Defender",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: Dexterity 13.",
+    "Your blade is always in the way.",
+    "- When you hold a finesse weapon you are proficient with and a melee attack hits you, use your reaction to add your proficiency bonus to your AC against it."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/agile-defender"
+  },
+  {
+   "index": "battlefield-caster",
+   "name": "Battlefield Caster",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: can cast a spell.",
+    "You cast with steel ringing in your ears.",
+    "- Advantage on Constitution saves to keep concentration.",
+    "- You can perform somatic components with your hands full of weapons or a shield.",
+    "- You can cast a one-action, one-target spell instead of making an opportunity attack."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/battlefield-caster"
+  },
+  {
+   "index": "born-athlete",
+   "name": "Born Athlete",
+   "prerequisites": [],
+   "desc": [
+    "Your body does what you ask the first time.",
+    "- Standing up from prone costs 5 feet of movement.",
+    "- Climbing costs no extra movement.",
+    "- You make running jumps after moving only 5 feet.",
+    "- +1 (maximum 20) to Strength or Dexterity."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/born-athlete",
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Born Athlete: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "str",
+       "name": "Strength"
+      },
+      {
+       "index": "dex",
+       "name": "Dexterity"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "brutal-striker",
+   "name": "Brutal Striker",
+   "prerequisites": [],
+   "desc": [
+    "You hit where it counts.",
+    "- Once per turn, roll your melee weapon damage dice twice and use either total."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/brutal-striker"
+  },
+  {
+   "index": "crossbow-adept",
+   "name": "Crossbow Adept",
+   "prerequisites": [],
+   "desc": [
+    "You reload without thinking.",
+    "- You ignore the loading property of crossbows you are proficient with.",
+    "- An enemy within 5 feet does not hinder your ranged attacks.",
+    "- When you Attack with a one-handed weapon, you can fire a loaded hand crossbow you hold as a bonus action."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/crossbow-adept"
+  },
+  {
+   "index": "deadeye",
+   "name": "Deadeye",
+   "prerequisites": [],
+   "desc": [
+    "Distance is a detail.",
+    "- Long range gives you no disadvantage.",
+    "- Your ranged weapon attacks ignore half and three-quarters cover.",
+    "- With a ranged weapon, you can take -5 to hit for +10 damage."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/deadeye"
+  },
+  {
+   "index": "elemental-focus",
+   "name": "Elemental Focus",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: can cast a spell.",
+    "One element answers you more than the others.",
+    "- Your spells ignore resistance to the chosen type.",
+    "- Treat a 1 as a 2 on damage dice of that type."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/elemental-focus",
+   "choices": [
+    {
+     "key": "element",
+     "type": "feature",
+     "choose": 1,
+     "options": [
+      {
+       "index": "acid",
+       "name": "Acid",
+       "desc": ""
+      },
+      {
+       "index": "cold",
+       "name": "Cold",
+       "desc": ""
+      },
+      {
+       "index": "fire",
+       "name": "Fire",
+       "desc": ""
+      },
+      {
+       "index": "lightning",
+       "name": "Lightning",
+       "desc": ""
+      },
+      {
+       "index": "thunder",
+       "name": "Thunder",
+       "desc": ""
+      }
+     ],
+     "name": "Elemental Focus: damage type"
+    }
+   ]
+  },
+  {
+   "index": "ever-watchful",
+   "name": "Ever Watchful",
+   "prerequisites": [],
+   "desc": [
+    "Nothing sneaks up on you twice.",
+    "- +5 to initiative.",
+    "- You cannot be surprised while conscious.",
+    "- Attackers you cannot see gain no advantage from being unseen."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/ever-watchful",
+   "effects": {
+    "initiative": 5
+   }
+  },
+  {
+   "index": "field-medic",
+   "name": "Field Medic",
+   "prerequisites": [],
+   "desc": [
+    "People live because you were there.",
+    "- Stabilizing a creature with a healer's kit also gives it 1 hit point.",
+    "- As an action, spend one use of the kit to heal 1d6 + 4 + the creature's number of Hit Dice. Once per creature per rest."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/field-medic"
+  },
+  {
+   "index": "fortunes-friend",
+   "name": "Fortune's Friend",
+   "prerequisites": [],
+   "desc": [
+    "Things tend to work out.",
+    "- You have 3 luck points per long rest.",
+    "- Spend one to roll another d20 for your attack, check, or save, or when you are attacked, and choose which die counts."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/fortunes-friend"
+  },
+  {
+   "index": "great-weapon-expert",
+   "name": "Great Weapon Expert",
+   "prerequisites": [],
+   "desc": [
+    "You let the weight do the work.",
+    "- After a critical hit or dropping a creature with a melee weapon, make one melee weapon attack as a bonus action.",
+    "- With a heavy melee weapon, you can take -5 to hit for +10 damage."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/great-weapon-expert"
+  },
+  {
+   "index": "hardy-soul",
+   "name": "Hardy Soul",
+   "prerequisites": [],
+   "desc": [
+    "You mend fast.",
+    "- When you roll a Hit Die to heal, the least you regain is twice your Constitution modifier (minimum 2).",
+    "- Constitution +1 (maximum 20)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/hardy-soul",
+   "ability_bonuses": [
+    {
+     "ability_score": {
+      "index": "con",
+      "name": "CON",
+      "url": "/api/2014/ability-scores/con"
+     },
+     "bonus": 1
+    }
+   ]
+  },
+  {
+   "index": "heavy-armor-expert",
+   "name": "Heavy Armor Expert",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: proficiency with heavy armor.",
+    "Blows slide off you.",
+    "- In heavy armor, reduce bludgeoning, piercing, and slashing damage from nonmagical weapons by 3.",
+    "- Strength +1 (maximum 20)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/heavy-armor-expert",
+   "ability_bonuses": [
+    {
+     "ability_score": {
+      "index": "str",
+      "name": "STR",
+      "url": "/api/2014/ability-scores/str"
+     },
+     "bonus": 1
+    }
+   ]
+  },
+  {
+   "index": "heavy-armor-training",
+   "name": "Heavy Armor Training",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: proficiency with medium armor.",
+    "You are at home in steel.",
+    "- Proficiency with heavy armor.",
+    "- Strength +1 (maximum 20)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/heavy-armor-training",
+   "ability_bonuses": [
+    {
+     "ability_score": {
+      "index": "str",
+      "name": "STR",
+      "url": "/api/2014/ability-scores/str"
+     },
+     "bonus": 1
+    }
+   ],
+   "proficiencies": [
+    {
+     "index": "heavy-armor",
+     "name": "Heavy Armor",
+     "url": "/api/2014/proficiencies/heavy-armor"
+    }
+   ]
+  },
+  {
+   "index": "iron-sentinel",
+   "name": "Iron Sentinel",
+   "prerequisites": [],
+   "desc": [
+    "Nobody walks past you.",
+    "- A creature you hit with an opportunity attack has speed 0 for the rest of the turn.",
+    "- Disengaging does not protect creatures from your opportunity attacks.",
+    "- When a creature within 5 feet attacks someone else, use your reaction to attack it."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/iron-sentinel"
+  },
+  {
+   "index": "keen-observer",
+   "name": "Keen Observer",
+   "prerequisites": [],
+   "desc": [
+    "You notice the thing that is missing.",
+    "- +5 to passive Perception and passive Investigation.",
+    "- You read lips in languages you understand.",
+    "- +1 (maximum 20) to Intelligence or Wisdom."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/keen-observer",
+   "effects": {
+    "passive": 5
+   },
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Keen Observer: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "int",
+       "name": "Intelligence"
+      },
+      {
+       "index": "wis",
+       "name": "Wisdom"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "keeper-of-rituals",
+   "name": "Keeper of Rituals",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: Intelligence or Wisdom 13.",
+    "You own a book of slow, patient magic.",
+    "- Choose a class list. Your book holds two 1st-level ritual spells from it, which you can cast as rituals.",
+    "- You can copy more rituals you find, up to half your level rounded up."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/keeper-of-rituals",
+   "choices": [
+    {
+     "key": "rituals",
+     "type": "spell",
+     "choose": 2,
+     "spells": {
+      "class": "",
+      "min": 1,
+      "max": 1
+     },
+     "name": "Keeper of Rituals: ritual spells"
+    }
+   ]
+  },
+  {
+   "index": "light-armor-training",
+   "name": "Light Armor Training",
+   "prerequisites": [],
+   "desc": [
+    "You learned to wear it and forget it.",
+    "- Proficiency with light armor.",
+    "- +1 (maximum 20) to Strength or Dexterity."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/light-armor-training",
+   "proficiencies": [
+    {
+     "index": "light-armor",
+     "name": "Light Armor",
+     "url": "/api/2014/proficiencies/light-armor"
+    }
+   ],
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Light Armor Training: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "str",
+       "name": "Strength"
+      },
+      {
+       "index": "dex",
+       "name": "Dexterity"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "light-footed",
+   "name": "Light Footed",
+   "prerequisites": [],
+   "desc": [
+    "You are already somewhere else.",
+    "- +10 feet of speed.",
+    "- Difficult terrain does not slow your Dash.",
+    "- A creature you attack in melee cannot make opportunity attacks against you that turn."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/light-footed",
+   "effects": {
+    "speed": 10
+   }
+  },
+  {
+   "index": "long-range-caster",
+   "name": "Long-Range Caster",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: can cast a spell.",
+    "Your spells go where you look.",
+    "- Spells with an attack roll have double range and ignore half and three-quarters cover.",
+    "- You learn one cantrip that requires an attack roll."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/long-range-caster",
+   "choices": [
+    {
+     "key": "cantrip",
+     "type": "spell",
+     "choose": 1,
+     "spells": {
+      "class": "",
+      "min": 0,
+      "max": 0
+     },
+     "name": "Long-Range Caster: cantrip"
+    }
+   ]
+  },
+  {
+   "index": "mage-hunter",
+   "name": "Mage Hunter",
+   "prerequisites": [],
+   "desc": [
+    "You know exactly when a wizard is most fragile.",
+    "- When a creature within 5 feet casts a spell, use your reaction to make a melee attack against it.",
+    "- Creatures you damage have disadvantage on concentration saves.",
+    "- Advantage on saves against spells cast within 5 feet of you."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/mage-hunter"
+  },
+  {
+   "index": "many-talents",
+   "name": "Many Talents",
+   "prerequisites": [],
+   "desc": [
+    "You picked things up along the way.",
+    "- You gain proficiency in three skills."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/many-talents",
+   "choices": [
+    {
+     "key": "skills",
+     "type": "skill",
+     "choose": 3
+    }
+   ]
+  },
+  {
+   "index": "medium-armor-expert",
+   "name": "Medium Armor Expert",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: proficiency with medium armor.",
+    "You move as if it weighed nothing.",
+    "- Medium armor gives you no disadvantage on Stealth.",
+    "- With Dexterity 16 or more, medium armor allows +3 from Dexterity (add the extra 1 in the sheet's AC bonus)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/medium-armor-expert"
+  },
+  {
+   "index": "medium-armor-training",
+   "name": "Medium Armor Training",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: proficiency with light armor.",
+    "You train in heavier gear.",
+    "- Proficiency with medium armor and shields.",
+    "- +1 (maximum 20) to Strength or Dexterity."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/medium-armor-training",
+   "proficiencies": [
+    {
+     "index": "medium-armor",
+     "name": "Medium Armor",
+     "url": "/api/2014/proficiencies/medium-armor"
+    },
+    {
+     "index": "shields",
+     "name": "Shields",
+     "url": "/api/2014/proficiencies/shields"
+    }
+   ],
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Medium Armor Training: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "str",
+       "name": "Strength"
+      },
+      {
+       "index": "dex",
+       "name": "Dexterity"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "mounted-fighter",
+   "name": "Mounted Fighter",
+   "prerequisites": [],
+   "desc": [
+    "You and your mount move as one.",
+    "- Advantage on melee attacks against unmounted creatures smaller than your mount.",
+    "- You can make an attack on your mount target you.",
+    "- Your mount takes no damage on a successful Dexterity save for half, and half on a failure."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/mounted-fighter"
+  },
+  {
+   "index": "natural-linguist",
+   "name": "Natural Linguist",
+   "prerequisites": [],
+   "desc": [
+    "Words come to you easily.",
+    "- You learn three languages.",
+    "- You can write ciphers. Others need an Intelligence check (DC your Intelligence score + your proficiency bonus) to break them.",
+    "- Intelligence +1 (maximum 20)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/natural-linguist",
+   "ability_bonuses": [
+    {
+     "ability_score": {
+      "index": "int",
+      "name": "INT",
+      "url": "/api/2014/ability-scores/int"
+     },
+     "bonus": 1
+    }
+   ],
+   "choices": [
+    {
+     "key": "languages",
+     "type": "language",
+     "name": "Natural Linguist: languages",
+     "choose": 3
+    }
+   ]
+  },
+  {
+   "index": "polearm-expert",
+   "name": "Polearm Expert",
+   "prerequisites": [],
+   "desc": [
+    "Every inch of the pole is a weapon.",
+    "- When you Attack with a glaive, halberd, or quarterstaff, strike with the other end as a bonus action for 1d4 bludgeoning.",
+    "- Creatures entering your reach with a polearm provoke opportunity attacks."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/polearm-expert"
+  },
+  {
+   "index": "ruin-explorer",
+   "name": "Ruin Explorer",
+   "prerequisites": [],
+   "desc": [
+    "You have survived a great many bad floors.",
+    "- Advantage on Perception and Investigation checks to find secret doors.",
+    "- Advantage on saves against traps, and resistance to their damage.",
+    "- You search for traps at a normal pace."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/ruin-explorer"
+  },
+  {
+   "index": "running-charge",
+   "name": "Running Charge",
+   "prerequisites": [],
+   "desc": [
+    "You arrive hitting.",
+    "- After you use your action to Dash, you can make one melee attack or shove as a bonus action.",
+    "- If you moved at least 10 feet straight first, add 5 damage or push 10 feet."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/running-charge"
+  },
+  {
+   "index": "shadow-walker",
+   "name": "Shadow Walker",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: Dexterity 13.",
+    "The edge of the light is enough for you.",
+    "- You can hide when only lightly obscured.",
+    "- Missing with a ranged attack does not reveal you.",
+    "- Dim light does not hinder your Perception checks that rely on sight."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/shadow-walker"
+  },
+  {
+   "index": "sharp-mind",
+   "name": "Sharp Mind",
+   "prerequisites": [],
+   "desc": [
+    "You do not forget.",
+    "- You always know which way is north and how long until sunrise or sunset.",
+    "- You recall anything you saw or heard in the past month.",
+    "- Intelligence +1 (maximum 20)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/sharp-mind",
+   "ability_bonuses": [
+    {
+     "ability_score": {
+      "index": "int",
+      "name": "INT",
+      "url": "/api/2014/ability-scores/int"
+     },
+     "bonus": 1
+    }
+   ]
+  },
+  {
+   "index": "shield-expert",
+   "name": "Shield Expert",
+   "prerequisites": [],
+   "desc": [
+    "Your shield is half your arsenal.",
+    "- When you Attack, you can shove with your shield as a bonus action.",
+    "- Add your shield's AC bonus to Dexterity saves against effects that target only you.",
+    "- If you succeed on a Dexterity save for half damage, use your reaction to take none."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/shield-expert"
+  },
+  {
+   "index": "stage-actor",
+   "name": "Stage Actor",
+   "prerequisites": [],
+   "desc": [
+    "You can be anyone for as long as the scene lasts.",
+    "- Advantage on Deception and Performance checks to pass as someone else.",
+    "- You can copy any voice or creature sound you have heard for 1 minute.",
+    "- Charisma +1 (maximum 20)."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/stage-actor",
+   "ability_bonuses": [
+    {
+     "ability_score": {
+      "index": "cha",
+      "name": "CHA",
+      "url": "/api/2014/ability-scores/cha"
+     },
+     "bonus": 1
+    }
+   ]
+  },
+  {
+   "index": "stirring-speaker",
+   "name": "Stirring Speaker",
+   "prerequisites": [],
+   "desc": [
+    "Prerequisite: Charisma 13.",
+    "You say the thing people needed to hear.",
+    "- After a 10-minute speech, up to six friendly creatures within 30 feet gain temporary hit points equal to your level + your Charisma modifier. Once per creature per rest."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/stirring-speaker"
+  },
+  {
+   "index": "tactical-student",
+   "name": "Tactical Student",
+   "prerequisites": [],
+   "desc": [
+    "You studied how fights are won.",
+    "- You learn two tactics of the Tactician and have one d6 tactic die for them, back after a short or long rest."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/tactical-student",
+   "choices": [
+    {
+     "key": "tactics",
+     "type": "feature",
+     "choose": 2,
+     "options": [
+      {
+       "index": "sweeping-cut",
+       "name": "Sweeping Cut",
+       "desc": "When a melee hit lands, pick a second creature within 5 feet of the target and in your reach. If your attack roll would hit it too, it takes the die in damage."
+      },
+      {
+       "index": "knock-loose",
+       "name": "Knock Loose",
+       "desc": "On a hit, add the die to the damage. The target makes a Strength save or drops one held object of your choice."
+      },
+      {
+       "index": "opening-feint",
+       "name": "Opening Feint",
+       "desc": "As a bonus action, feint at a creature within 5 feet. You have advantage on your next attack against it this turn, and add the die to the damage if it hits."
+      },
+      {
+       "index": "footwork",
+       "name": "Footwork",
+       "desc": "When you move, roll the die and add it to your AC until you stop moving."
+      },
+      {
+       "index": "taunting-blow",
+       "name": "Taunting Blow",
+       "desc": "On a hit, add the die to the damage. The target makes a Wisdom save or has disadvantage on attacks against anyone but you until the end of your next turn."
+      },
+      {
+       "index": "long-thrust",
+       "name": "Long Thrust",
+       "desc": "Your reach grows by 5 feet for one melee attack. Add the die to the damage if it hits."
+      },
+      {
+       "index": "fearsome-blow",
+       "name": "Fearsome Blow",
+       "desc": "On a hit, add the die to the damage. The target makes a Wisdom save or is frightened of you until the end of your next turn."
+      },
+      {
+       "index": "make-an-opening",
+       "name": "Make an Opening",
+       "desc": "On a hit, add the die to the damage. The next attack against the target by someone else before your next turn has advantage."
+      },
+      {
+       "index": "reposition-ally",
+       "name": "Reposition Ally",
+       "desc": "On a hit, add the die to the damage. An ally who can see or hear you can use its reaction to move half its speed without provoking an opportunity attack from the target."
+      },
+      {
+       "index": "turn-the-blade",
+       "name": "Turn the Blade",
+       "desc": "When a melee attack damages you, use your reaction to reduce the damage by the die + your Dexterity modifier."
+      },
+      {
+       "index": "steady-aim",
+       "name": "Steady Aim",
+       "desc": "Add the die to an attack roll, before or after rolling but before you know the result."
+      },
+      {
+       "index": "shield-rush",
+       "name": "Shield Rush",
+       "desc": "On a hit, add the die to the damage. A Large or smaller target makes a Strength save or is pushed up to 15 feet."
+      },
+      {
+       "index": "heartening-shout",
+       "name": "Heartening Shout",
+       "desc": "As a bonus action, an ally who can see or hear you gains temporary hit points equal to the die + your Charisma modifier."
+      },
+      {
+       "index": "counterstrike",
+       "name": "Counterstrike",
+       "desc": "When a creature misses you with a melee attack, use your reaction to attack it back. Add the die to the damage if you hit."
+      },
+      {
+       "index": "give-the-order",
+       "name": "Give the Order",
+       "desc": "Give up one attack and your bonus action. An ally who can see or hear you can use its reaction to make one weapon attack, adding the die to the damage."
+      },
+      {
+       "index": "sweep-the-legs",
+       "name": "Sweep the Legs",
+       "desc": "On a hit, add the die to the damage. A Large or smaller target makes a Strength save or falls prone."
+      }
+     ],
+     "name": "Tactical Student: tactics"
+    }
+   ]
+  },
+  {
+   "index": "tavern-fighter",
+   "name": "Tavern Fighter",
+   "prerequisites": [],
+   "desc": [
+    "You learned to fight between tables.",
+    "- You are proficient with improvised weapons, and your unarmed strike deals 1d4.",
+    "- After hitting with either, you can grapple as a bonus action.",
+    "- +1 (maximum 20) to Strength or Constitution."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/tavern-fighter",
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Tavern Fighter: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "str",
+       "name": "Strength"
+      },
+      {
+       "index": "con",
+       "name": "Constitution"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "touch-of-magic",
+   "name": "Touch of Magic",
+   "prerequisites": [],
+   "desc": [
+    "You picked up a little of the art.",
+    "- Choose one class list. You learn two cantrips and one 1st-level spell from it.",
+    "- You cast the 1st-level spell once per long rest without a slot, with that class's spellcasting ability."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/touch-of-magic",
+   "choices": [
+    {
+     "key": "cantrips",
+     "type": "spell",
+     "choose": 2,
+     "spells": {
+      "class": "",
+      "min": 0,
+      "max": 0
+     },
+     "name": "Touch of Magic: cantrips"
+    },
+    {
+     "key": "spell",
+     "type": "spell",
+     "choose": 1,
+     "spells": {
+      "class": "",
+      "min": 1,
+      "max": 1
+     },
+     "name": "Touch of Magic: 1st-level spell"
+    }
+   ]
+  },
+  {
+   "index": "tough-as-nails",
+   "name": "Tough as Nails",
+   "prerequisites": [],
+   "desc": [
+    "There is simply more of you to get through.",
+    "- +2 hit points per level."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/tough-as-nails",
+   "effects": {
+    "hp_per_level": 2
+   }
+  },
+  {
+   "index": "two-blade-fighter",
+   "name": "Two-Blade Fighter",
+   "prerequisites": [],
+   "desc": [
+    "A weapon in each hand feels more natural than one.",
+    "- +1 AC while holding a melee weapon in each hand (add it in the sheet's AC bonus).",
+    "- Your two weapons need not be light.",
+    "- You draw or stow both at once."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/two-blade-fighter"
+  },
+  {
+   "index": "unbroken-will",
+   "name": "Unbroken Will",
+   "prerequisites": [],
+   "desc": [
+    "You trained your weakest point.",
+    "- You gain proficiency in saves with the chosen ability.",
+    "- +1 (maximum 20) to one ability of your choice."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/unbroken-will",
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Unbroken Will: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "str",
+       "name": "Strength"
+      },
+      {
+       "index": "dex",
+       "name": "Dexterity"
+      },
+      {
+       "index": "con",
+       "name": "Constitution"
+      },
+      {
+       "index": "int",
+       "name": "Intelligence"
+      },
+      {
+       "index": "wis",
+       "name": "Wisdom"
+      },
+      {
+       "index": "cha",
+       "name": "Charisma"
+      }
+     ],
+     "save": true
+    }
+   ]
+  },
+  {
+   "index": "weapon-training",
+   "name": "Weapon Training",
+   "prerequisites": [],
+   "desc": [
+    "You put in the hours.",
+    "- You gain proficiency with four weapons.",
+    "- +1 (maximum 20) to Strength or Dexterity."
+   ],
+   "source": "original",
+   "url": "/api/2014/feats/weapon-training",
+   "choices": [
+    {
+     "key": "ability",
+     "type": "increase",
+     "name": "Weapon Training: +1",
+     "choose": 1,
+     "options": [
+      {
+       "index": "str",
+       "name": "Strength"
+      },
+      {
+       "index": "dex",
+       "name": "Dexterity"
+      }
+     ]
+    },
+    {
+     "key": "weapons",
+     "type": "proficiency",
+     "name": "Weapon Training: weapons",
+     "choose": 4,
+     "options": [
+      {
+       "index": "clubs",
+       "name": "Clubs"
+      },
+      {
+       "index": "daggers",
+       "name": "Daggers"
+      },
+      {
+       "index": "greatclubs",
+       "name": "Greatclubs"
+      },
+      {
+       "index": "handaxes",
+       "name": "Handaxes"
+      },
+      {
+       "index": "javelins",
+       "name": "Javelins"
+      },
+      {
+       "index": "light-hammers",
+       "name": "Light hammers"
+      },
+      {
+       "index": "maces",
+       "name": "Maces"
+      },
+      {
+       "index": "quarterstaffs",
+       "name": "Quarterstaffs"
+      },
+      {
+       "index": "sickles",
+       "name": "Sickles"
+      },
+      {
+       "index": "spears",
+       "name": "Spears"
+      },
+      {
+       "index": "crossbows-light",
+       "name": "Crossbows, light"
+      },
+      {
+       "index": "darts",
+       "name": "Darts"
+      },
+      {
+       "index": "shortbows",
+       "name": "Shortbows"
+      },
+      {
+       "index": "slings",
+       "name": "Slings"
+      },
+      {
+       "index": "battleaxes",
+       "name": "Battleaxes"
+      },
+      {
+       "index": "flails",
+       "name": "Flails"
+      },
+      {
+       "index": "glaives",
+       "name": "Glaives"
+      },
+      {
+       "index": "greataxes",
+       "name": "Greataxes"
+      },
+      {
+       "index": "greatswords",
+       "name": "Greatswords"
+      },
+      {
+       "index": "halberds",
+       "name": "Halberds"
+      },
+      {
+       "index": "lances",
+       "name": "Lances"
+      },
+      {
+       "index": "longswords",
+       "name": "Longswords"
+      },
+      {
+       "index": "mauls",
+       "name": "Mauls"
+      },
+      {
+       "index": "morningstars",
+       "name": "Morningstars"
+      },
+      {
+       "index": "pikes",
+       "name": "Pikes"
+      },
+      {
+       "index": "rapiers",
+       "name": "Rapiers"
+      },
+      {
+       "index": "scimitars",
+       "name": "Scimitars"
+      },
+      {
+       "index": "shortswords",
+       "name": "Shortswords"
+      },
+      {
+       "index": "tridents",
+       "name": "Tridents"
+      },
+      {
+       "index": "war-picks",
+       "name": "War picks"
+      },
+      {
+       "index": "warhammers",
+       "name": "Warhammers"
+      },
+      {
+       "index": "whips",
+       "name": "Whips"
+      },
+      {
+       "index": "blowguns",
+       "name": "Blowguns"
+      },
+      {
+       "index": "hand-crossbows",
+       "name": "Hand crossbows"
+      },
+      {
+       "index": "crossbows-heavy",
+       "name": "Crossbows, heavy"
+      },
+      {
+       "index": "longbows",
+       "name": "Longbows"
+      },
+      {
+       "index": "nets",
+       "name": "Nets"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

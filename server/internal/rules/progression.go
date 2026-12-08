@@ -13,7 +13,7 @@ import (
 // no passo Classe; depois serve também para a tela de subir de nível.
 //
 // Fontes: no SRD os recursos ficam em "levels" (fighter-3, champion-3); nas
-// subclasses da mesa/pacotes (Nysara) ficam dentro da própria subclasse,
+// subclasses da mesa/pacotes próprios ficam dentro da própria subclasse,
 // com a descrição junto.
 
 type Progression struct {

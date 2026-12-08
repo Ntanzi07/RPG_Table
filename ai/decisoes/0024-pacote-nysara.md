@@ -1,6 +1,6 @@
 # 0024 — Pacote Nysara (sub-raças e subclasses originais)
 
-- **Status:** Aceita
+- **Status:** Aceita (desde a ADR 0041 o pacote se chama **Common Pack**, fonte `common`)
 - **Data:** 2026-11-30
 
 ## Contexto

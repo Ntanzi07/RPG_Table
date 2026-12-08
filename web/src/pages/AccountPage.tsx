@@ -1,24 +1,147 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
-import { useChangeEmail, useChangePassword, useGoogleLink, useGoogleUnlink, useHealth, useMe } from '../api/hooks'
+import { Crown, ImagePlus, Plus, ShieldUser, Trash2, UserRound } from 'lucide-react'
+import { useId, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import {
+  useCampaigns, useChangeEmail, useChangePassword, useCharacters, useEnterCampaign, useGoogleLink, useGoogleUnlink, useHealth, useMe, useProfile,
+} from '../api/hooks'
 import type { User } from '../api/types'
-import { ErrorBox, Field, Page } from '../components/common'
+import { Avatar } from '../components/Avatar'
+import { ErrorBox, Field, Loading, Page } from '../components/common'
 import { GoogleButton, GoogleFlow } from '../components/GoogleFlow'
 import { PasswordField } from '../components/PasswordField'
+import { IMAGE_ACCEPT, imageProblem } from '../lib/image'
+import { CharacterCard } from './characters/CharacterCard'
 
-// /conta — dados da conta, e-mail, senha e Google.
+// /conta — quem é a pessoa, as fichas e campanhas dela, e os dados de acesso (ADR 0042).
 export function AccountPage() {
   const { data: me } = useMe()
-  const roles = [me?.isAdmin && 'admin', me?.isMaster && 'mestre'].filter(Boolean).join(' e ') || 'jogador'
+  if (!me) return null
   return (
     <Page title="Minha conta">
-      <p>Usuário: <strong>{me?.username}</strong> — papel: <strong>{roles}</strong></p>
-      <div className="account-cards">
-        {me && <EmailCard me={me} />}
-        {me && <PasswordCard me={me} />}
-        {me && <GoogleCard me={me} />}
-      </div>
+      <ProfileHeader me={me} />
+      <MyCharacters me={me} />
+      <MyCampaigns />
+      <section>
+        <h2>Dados de acesso</h2>
+        <div className="account-cards">
+          <NameCard me={me} />
+          <EmailCard me={me} />
+          <PasswordCard me={me} />
+          <GoogleCard me={me} />
+        </div>
+      </section>
     </Page>
+  )
+}
+
+const countCampaigns = (n: number) => `${n} campanha${n > 1 ? 's' : ''}`
+
+function ProfileHeader({ me }: { me: User }) {
+  const { setPhoto, removePhoto } = useProfile()
+  const { data: campaigns } = useCampaigns()
+  const inputId = useId()
+  const [problem, setProblem] = useState<string | null>(null)
+  const masters = campaigns?.filter((c) => c.master).length ?? 0
+  const plays = (campaigns?.length ?? 0) - masters
+  const busy = setPhoto.isPending || removePhoto.isPending
+
+  function pick(f?: File) {
+    if (!f) return
+    const p = imageProblem(f)
+    setProblem(p)
+    removePhoto.reset()
+    if (!p) setPhoto.mutate(f)
+  }
+
+  return (
+    <section className="profile">
+      <Avatar name={me.username} photo={me.photo} large />
+      <div className="profile-id">
+        <strong className="profile-name">{me.username}</strong>
+        <span className="muted">{me.email || 'sem e-mail'}</span>
+        <span className="profile-roles">
+          {me.isAdmin && <span className="badge"><ShieldUser size={12} aria-hidden />admin do site</span>}
+          {masters > 0 && <span className="badge"><Crown size={12} aria-hidden />mestre de {countCampaigns(masters)}</span>}
+          {plays > 0 && <span className="badge"><UserRound size={12} aria-hidden />jogador em {countCampaigns(plays)}</span>}
+        </span>
+        <div className="actions">
+          <input id={inputId} className="sr-only" type="file" accept={IMAGE_ACCEPT} disabled={busy}
+            onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
+          <label htmlFor={inputId} className="button"><ImagePlus size={16} aria-hidden />{setPhoto.isPending ? 'Enviando…' : me.photo ? 'Trocar foto' : 'Pôr foto'}</label>
+          {me.photo && (
+            <button type="button" className="ghost" disabled={busy} onClick={() => { setProblem(null); setPhoto.reset(); removePhoto.mutate() }}>
+              <Trash2 size={16} aria-hidden />Tirar foto
+            </button>
+          )}
+        </div>
+        {problem ? <p className="error" role="alert">{problem}</p> : <ErrorBox error={setPhoto.error ?? removePhoto.error} />}
+      </div>
+    </section>
+  )
+}
+
+function MyCharacters({ me }: { me: User }) {
+  const { data, isLoading, error } = useCharacters()
+  const mine = data?.filter((c) => c.ownerId === me.id)
+  return (
+    <section>
+      <div className="section-head">
+        <h2>Minhas fichas</h2>
+        <Link to="/fichas/nova" className="button"><Plus size={16} aria-hidden />Nova ficha</Link>
+      </div>
+      {isLoading && <Loading />}
+      <ErrorBox error={error} />
+      {mine?.length === 0 && <p className="muted">Você ainda não tem fichas.</p>}
+      <div className="grid">{mine?.map((c) => <CharacterCard key={c.id} c={c} />)}</div>
+    </section>
+  )
+}
+
+function MyCampaigns() {
+  const { data, isLoading, error } = useCampaigns()
+  const enter = useEnterCampaign()
+  const nav = useNavigate()
+  return (
+    <section>
+      <div className="section-head">
+        <h2>Minhas campanhas</h2>
+        <Link to="/campanhas" className="button">Ver campanhas</Link>
+      </div>
+      {isLoading && <Loading />}
+      <ErrorBox error={error} />
+      {data?.length === 0 && <p className="muted">Nenhuma ainda. Crie a sua ou peça ao mestre para adicionar você.</p>}
+      <ul className="plain member-list">
+        {data?.map((c) => (
+          <li key={c.id}>
+            {c.master ? <Crown size={18} aria-hidden /> : <UserRound size={18} aria-hidden />}
+            <span>
+              <strong>{c.name}</strong>
+              <small className="muted">{c.master ? 'Você é o mestre' : `Você joga · mestre: ${c.masterName || 'ninguém'}`}</small>
+            </span>
+            <button type="button" aria-label={`Entrar em ${c.name}`} onClick={() => { enter(c.id); nav('/') }}>Entrar</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function NameCard({ me }: { me: User }) {
+  const { rename } = useProfile()
+  const [name, setName] = useState(me.username)
+  return (
+    <form className="card narrow" onSubmit={(e) => { e.preventDefault(); rename.mutate(name, { onSuccess: (u) => setName(u.username) }) }}>
+      <h2>Nome</h2>
+      <p className="muted">É como a mesa vê você{me.hasPassword && ', e também o nome para entrar no site'}.</p>
+      <Field label="Nome de usuário">
+        <input value={name} minLength={2} maxLength={32} required autoComplete="username" autoCapitalize="none" spellCheck={false}
+          onChange={(e) => { setName(e.target.value); rename.reset() }} />
+      </Field>
+      <ErrorBox error={rename.error} />
+      {rename.isSuccess && <p className="ok" role="status">Nome salvo.</p>}
+      <button disabled={rename.isPending || name.trim() === me.username}>Salvar nome</button>
+    </form>
   )
 }
 

@@ -29,6 +29,9 @@ import (
 
 const SourceSRD = "srd-5.1"
 
+// SourceMesa: o que o mestre cadastrou; sempre de uma campanha (ADR 0040).
+const SourceMesa = "mesa"
+
 // importerVersion entra no hash da importação. Mudou a forma de extrair o
 // meta (ou qualquer transformação)? Incremente: os ARQUIVOS não mudaram, então
 // sem isto o hash seria o mesmo e o banco ficaria com o meta antigo.
@@ -261,7 +264,7 @@ func loadPortuguese() (map[string]translation, error) {
 	return out, nil
 }
 
-// EachEmbedded percorre as entradas do SRD e do Pacote Nysara embutidos (usado nos testes do motor
+// EachEmbedded percorre as entradas do SRD e dos pacotes próprios embutidos (usado nos testes do motor
 // de regras, que assim não precisam de banco).
 func EachEmbedded(fn func(kind, slug string, data json.RawMessage)) error {
 	files, err := fs.Glob(srdFS, "srd/en/*.json")
@@ -283,10 +286,10 @@ func EachEmbedded(fn func(kind, slug string, data json.RawMessage)) error {
 			fn(kind, head.Index, it)
 		}
 	}
-	// Pacote Nysara também (os testes do motor usam as sub-raças e subclasses dele).
-	packs, _ := fs.Glob(nysaraFS, "nysara/*.json")
-	for _, f := range packs {
-		raw, _ := nysaraFS.ReadFile(f)
+	// Os pacotes próprios também (os testes do motor usam o conteúdo deles).
+	files, _ = fs.Glob(packsFS, "*/*.json")
+	for _, f := range files {
+		raw, _ := packsFS.ReadFile(f)
 		var file struct {
 			Kind    string            `json:"kind"`
 			Entries []json.RawMessage `json:"entries"`

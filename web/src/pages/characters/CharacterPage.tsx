@@ -1,11 +1,12 @@
 import { ImagePlus, LoaderCircle, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useCampaigns, useCharacter, useDeleteCharacter, useSetCharacterCampaign, useUploadPhoto } from '../../api/hooks'
+import { useCampaigns, useCharacter, useDeleteCharacter, useMe, useSetCharacterCampaign, useUploadPhoto } from '../../api/hooks'
 import { isFull, type CharacterFull, type CharacterPublic } from '../../api/types'
 import { errorMessage } from '../../api/client'
 import { ClassIcon } from '../../components/ClassIcon'
 import { ErrorBox, Loading } from '../../components/common'
+import { ContentCampaign } from '../../lib/campaign'
 import { IMAGE_ACCEPT, imageProblem } from '../../lib/image'
 import { Combat, ComputedWarnings, CoreStats, FeaturesAndProfs, SavesAndSkills } from './ComputedView'
 import { InventoryTab, NotesTab, StoryTab } from './SheetNotebook'
@@ -26,10 +27,12 @@ export function CharacterPage() {
   if (error || !data) return <ErrorBox error={error} />
 
   return (
-    <div className="page char-page">
-      <Banner c={data} />
-      {isFull(data) ? <FullSheet c={data} /> : <PublicSheet c={data} />}
-    </div>
+    <ContentCampaign value={data.campaignId ?? 'none'}>
+      <div className="page char-page">
+        <Banner c={data} />
+        {isFull(data) ? <FullSheet c={data} /> : <PublicSheet c={data} />}
+      </div>
+    </ContentCampaign>
   )
 }
 
@@ -74,15 +77,25 @@ function Banner({ c }: { c: CharacterPublic }) {
   )
 }
 
-// Em que campanha o herói está jogando (dono ou mestre trocam; "fora" = guardado).
+// Em que campanha o herói está jogando ("fora" = guardado). O dono escolhe entre as
+// campanhas dele; o mestre só tira o herói da campanha, e aí deixa de ver a ficha.
 function CampaignSelect({ c }: { c: CharacterPublic }) {
+  const { data: me } = useMe()
   const { data } = useCampaigns()
   const set = useSetCharacterCampaign(c.id)
+  const nav = useNavigate()
+  const owner = c.ownerId === me?.id
+  function change(id: string) {
+    if (owner) return set.mutate(id || null)
+    if (confirm(`Tirar ${c.name} de ${c.campaignName}? Só ${c.ownerName} pode trazer a ficha de volta.`)) {
+      set.mutate(null, { onSuccess: () => nav('/fichas') })
+    }
+  }
   return (
     <select className="campaign-select" aria-label="Campanha do herói" value={c.campaignId ?? ''} disabled={set.isPending}
-      onChange={(e) => set.mutate(e.target.value || null)}>
+      onChange={(e) => change(e.target.value)}>
       <option value="">fora de campanha</option>
-      {data?.map((k) => <option key={k.id} value={k.id}>{k.name}{k.active ? ' (ativa)' : ''}</option>)}
+      {data?.filter((k) => owner || k.id === c.campaignId).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
     </select>
   )
 }
@@ -129,7 +142,7 @@ function FullSheet({ c }: { c: CharacterFull }) {
       </div>
       <LevelUpNotice c={c} />
       <SessionPanel c={c} />
-      <ComputedWarnings c={c.computed} />
+      <ComputedWarnings c={c.computed} editTo={c.session.levelUp ? undefined : `/fichas/${c.id}/editar?passo=escolhas`} />
       <div className="tabs" role="tablist">
         {TABS.filter((t) => t !== 'Magias' || casts).map((t) => (
           <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? 'active' : ''} onClick={() => setTab(t)}>{t}</button>

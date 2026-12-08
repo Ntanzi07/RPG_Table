@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 
 import { useTable } from '../../api/hooks'
 import { useTableSocket } from '../../api/socket'
-import type { MapData } from '../../api/types'
+import type { MapData, Token } from '../../api/types'
 import { InviteCard } from '../../components/invite'
 import { MapStage } from '../../components/map/MapStage'
 import { FogLayer } from '../../components/map/FogLayer'
 import { TokenLayer } from '../../components/map/TokenLayer'
+import { turnOrder } from '../../components/map/turns'
 
 // /mesa — tela do monitor da mesa. Sem menu, fundo preto, tela cheia.
 // Só exibe: quem controla é o mestre. Fica atualizada pelo WebSocket
@@ -38,9 +39,10 @@ export function TablePage() {
           view={map.view.zoom ? (map.view as { cx: number; cy: number; zoom: number }) : null}>
           {map.fogEnabled && <FogLayer fog={map.fog} grid={grid(map)} width={map.width} height={map.height} mode="table" />}
           <TokenLayer tokens={data?.tokens ?? []} grid={grid(map)} feetPerCell={map.feetPerCell}
-            diagonal={map.diagonal} ghosts={ghosts} />
+            diagonal={map.diagonal} ghosts={ghosts} turnId={map.turnTokenId} />
         </MapStage>
       ) : <Idle />}
+      {map && map.kind === 'battle' && map.combatRound > 0 && <TurnStrip map={map} tokens={data?.tokens ?? []} />}
       {(map || data?.scene) && qr && <div className="qr-overlay"><InviteCard size={220} dark /></div>}
       {status !== 'online' && (
         <div className="conn-badge" role="status">
@@ -52,6 +54,20 @@ export function TablePage() {
 }
 
 const grid = (m: MapData) => ({ size: m.gridSize, offsetX: m.gridOffsetX, offsetY: m.gridOffsetY, show: m.showGrid })
+
+// Ordem do combate para todos verem. Só quem a mesa enxerga: oculto e na névoa nem chegam aqui.
+function TurnStrip({ map, tokens }: { map: MapData; tokens: Token[] }) {
+  return (
+    <div className="turn-strip">
+      <span className="label">Rodada {map.combatRound}</span>
+      <ol>
+        {turnOrder(tokens).map((t) => (
+          <li key={t.id} className={`${t.id === map.turnTokenId ? 'now' : ''} ${t.down ? 'down' : ''}`} aria-current={t.id === map.turnTokenId ? 'step' : undefined}>{t.label}</li>
+        ))}
+      </ol>
+    </div>
+  )
+}
 
 function Idle() {
   return (

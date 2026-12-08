@@ -1,0 +1,113 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "rift-blood",
+      "class": {
+        "index": "sorcerer",
+        "name": "Sorcerer",
+        "url": "/api/2014/classes/sorcerer"
+      },
+      "name": "Rift Blood",
+      "subclass_flavor": "Sorcerous Origin",
+      "desc": [
+        "Someone in your family was too close when the Rift opened. The magic running in your blood doesn't stay still — and neither do you."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Unstable Body",
+          "desc": "When you roll initiative, you can teleport up to 10 feet to an unoccupied space you can see. You instinctively know the direction of portals and rifts within 60 feet."
+        },
+        {
+          "level": 6,
+          "name": "Personal Rift",
+          "desc": "When you cast a spell of 1st level or higher, you can spend 1 sorcery point to teleport up to 30 feet, before or after casting it."
+        },
+        {
+          "level": 14,
+          "name": "Unfold",
+          "desc": "As a bonus action, spend 3 sorcery points: for 1 minute, an echo of you occupies a space within 30 feet. You can cast spells as if you were in the echo's space, and swap places with it as a bonus action."
+        },
+        {
+          "level": 18,
+          "name": "Tear",
+          "desc": "Once per long rest, as an action, you tear space apart: each creature of your choice in a 30-foot-radius sphere centered on you must make a Charisma saving throw against your spell save DC, taking 6d10 force damage and being teleported up to 30 feet in a direction you choose on a failure, or taking half as much damage on a success."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "ember-soul",
+      "class": {
+        "index": "sorcerer",
+        "name": "Sorcerer",
+        "url": "/api/2014/classes/sorcerer"
+      },
+      "name": "Ember Soul",
+      "subclass_flavor": "Sorcerous Origin",
+      "desc": [
+        "An ember of Nysara fell into your soul and never went out. It asks to be fed — and the more you burn, the stronger it gets."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Inner Ember",
+          "desc": "You have resistance to fire damage and you know the fire bolt cantrip (it doesn't count against your number of cantrips known)."
+        },
+        {
+          "level": 6,
+          "name": "Feed the Flame",
+          "desc": "When you reduce a creature to 0 hit points with a spell that deals fire damage, you regain 1 sorcery point (once per turn)."
+        },
+        {
+          "level": 14,
+          "name": "Charcoal Skin",
+          "desc": "As a bonus action, spend 2 sorcery points: for 1 minute, you shed bright light in a 10-foot radius, and a creature that hits you with a melee attack takes 1d10 fire damage."
+        },
+        {
+          "level": 18,
+          "name": "Ashes and Rebirth",
+          "desc": "Once per long rest, when you drop to 0 hit points and don't die outright, you burst into fire: each creature of your choice within 20 feet takes 8d6 fire damage (Dexterity saving throw for half), and you are left with half your hit point maximum."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "star-heart",
+      "class": {
+        "index": "sorcerer",
+        "name": "Sorcerer",
+        "url": "/api/2014/classes/sorcerer"
+      },
+      "name": "Star Heart",
+      "subclass_flavor": "Sorcerous Origin",
+      "desc": [
+        "You were born under the light of a star that has already died. Its heart beats in your chest: heavy, bright, and pulling everything close."
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Star Pulse",
+          "desc": "You know the light cantrip. Once per short or long rest, when you cast a spell of 1st level or higher, you or an ally within 30 feet regains 1d8 + your sorcerer level hit points."
+        },
+        {
+          "level": 6,
+          "name": "Gravity",
+          "desc": "When a creature fails a saving throw against one of your spells, you can spend 1 sorcery point to knock it prone or halve its speed until the end of its next turn."
+        },
+        {
+          "level": 14,
+          "name": "Orbit",
+          "desc": "As a bonus action, spend 2 sorcery points: for 1 minute, the ground within 10 feet of you is difficult terrain for hostile creatures."
+        },
+        {
+          "level": 18,
+          "name": "Stellar Collapse",
+          "desc": "Once per long rest, as an action, you choose a point within 150 feet: each creature in a 30-foot-radius sphere must make a Constitution saving throw against your spell save DC, taking 10d10 force damage and being pulled to the center on a failure, or half as much damage on a success."
+        }
+      ],
+      "source": "common"
+    }
+  ]
+}

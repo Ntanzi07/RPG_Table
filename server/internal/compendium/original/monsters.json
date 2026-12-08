@@ -1,0 +1,4821 @@
+{
+ "kind": "monsters",
+ "entries": [
+  {
+   "index": "banshee",
+   "name": "Banshee",
+   "source": "original",
+   "size": "Medium",
+   "type": "undead",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 13
+    }
+   ],
+   "hit_points": 54,
+   "hit_dice": "12d8",
+   "hit_points_roll": "12d8",
+   "speed": {
+    "walk": "0 ft.",
+    "fly": "40 ft.",
+    "hover": true
+   },
+   "strength": 3,
+   "dexterity": 16,
+   "constitution": 10,
+   "intelligence": 12,
+   "wisdom": 12,
+   "charisma": 18,
+   "proficiencies": [
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "acid",
+    "fire",
+    "lightning",
+    "thunder",
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "cold",
+    "necrotic",
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    },
+    {
+     "index": "grappled",
+     "name": "Grappled"
+    },
+    {
+     "index": "prone",
+     "name": "Prone"
+    },
+    {
+     "index": "restrained",
+     "name": "Restrained"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 11
+   },
+   "languages": "the languages it knew in life",
+   "challenge_rating": 4,
+   "proficiency_bonus": 2,
+   "xp": 1100,
+   "special_abilities": [
+    {
+     "name": "Mourner in the Walls",
+     "desc": "The banshee can pass through creatures and objects. It takes 5 (1d10) force damage if it ends its turn inside an object."
+    },
+    {
+     "name": "Grief Sense",
+     "desc": "The banshee always knows the direction of the nearest living humanoid within 3 miles."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Chill Grasp",
+     "desc": "Melee Spell Attack: +6 to hit, reach 5 ft., one target. Hit: 14 (3d6 + 4) necrotic damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "necrotic",
+        "name": "Necrotic"
+       },
+       "damage_dice": "3d6+4"
+      }
+     ]
+    },
+    {
+     "name": "Dirge",
+     "desc": "Not usable in sunlight. Every living creature within 30 feet that can hear the banshee makes a DC 14 Constitution save. On a failure it takes 21 (6d6) psychic damage and falls prone; if that drops it to 0 hit points, it already has one failed death save. On a success it takes half damage.",
+     "usage": {
+      "type": "per day",
+      "times": 1
+     }
+    },
+    {
+     "name": "Hollow Visage",
+     "desc": "One creature within 60 feet that can see the banshee must succeed on a DC 14 Wisdom save or be frightened for 1 minute, repeating the save at the end of each of its turns."
+    }
+   ]
+  },
+  {
+   "index": "bone-scribe",
+   "name": "Bone Scribe",
+   "source": "original",
+   "size": "Medium",
+   "type": "undead",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 71,
+   "hit_dice": "11d8",
+   "hit_points_roll": "11d8+22",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 8,
+   "dexterity": 16,
+   "constitution": 14,
+   "intelligence": 19,
+   "wisdom": 14,
+   "charisma": 12,
+   "proficiencies": [
+    {
+     "value": 7,
+     "proficiency": {
+      "index": "saving-throw-int",
+      "name": "Saving Throw: INT"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 10,
+     "proficiency": {
+      "index": "skill-arcana",
+      "name": "Skill: Arcana"
+     }
+    },
+    {
+     "value": 10,
+     "proficiency": {
+      "index": "skill-history",
+      "name": "Skill: History"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "cold",
+    "necrotic"
+   ],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 12
+   },
+   "languages": "any six languages",
+   "challenge_rating": 6,
+   "proficiency_bonus": 3,
+   "xp": 2300,
+   "special_abilities": [
+    {
+     "name": "Skin Ledger",
+     "desc": "The bone scribe remembers every word ever written on its bones and cannot be surprised by a creature whose true name it has written."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The bone scribe makes two Ink Lash attacks."
+    },
+    {
+     "name": "Ink Lash",
+     "desc": "Ranged Spell Attack: +7 to hit, range 60 ft., one target. Hit: 17 (3d8 + 4) necrotic damage.",
+     "attack_bonus": 7,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "necrotic",
+        "name": "Necrotic"
+       },
+       "damage_dice": "3d8+4"
+      }
+     ]
+    },
+    {
+     "name": "Write the Wound",
+     "desc": "The bone scribe carves one creature it can see within 60 feet into its ledger. The target makes a DC 15 Constitution save, taking 31 (7d8) necrotic damage on a failure, or half on a success. On a failure it also cannot regain hit points until the end of its next turn.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 5
+     }
+    }
+   ]
+  },
+  {
+   "index": "brain-hound",
+   "name": "Brain Hound",
+   "source": "original",
+   "size": "Medium",
+   "type": "aberration",
+   "alignment": "lawful evil",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 12
+    }
+   ],
+   "hit_points": 27,
+   "hit_dice": "5d8",
+   "hit_points_roll": "5d8+5",
+   "speed": {
+    "walk": "40 ft."
+   },
+   "strength": 14,
+   "dexterity": 14,
+   "constitution": 12,
+   "intelligence": 12,
+   "wisdom": 11,
+   "charisma": 10,
+   "proficiencies": [
+    {
+     "value": 2,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [],
+   "condition_immunities": [
+    {
+     "index": "blinded",
+     "name": "Blinded"
+    }
+   ],
+   "senses": {
+    "blindsight": "60 ft.",
+    "passive_perception": 12
+   },
+   "languages": "understands Deep Speech, telepathy 60 ft.",
+   "challenge_rating": 2,
+   "proficiency_bonus": 2,
+   "xp": 450,
+   "special_abilities": [
+    {
+     "name": "Mind Scent",
+     "desc": "The brain hound tracks thinking creatures by thought alone. A creature hidden from divination cannot be tracked this way."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The brain hound makes two Claws attacks."
+    },
+    {
+     "name": "Claws",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d4+2"
+      }
+     ]
+    },
+    {
+     "name": "Gnaw Thought",
+     "desc": "One creature within 10 feet that can think makes a DC 11 Intelligence save, taking 11 (2d10) psychic damage on a failure. If the damage exceeds its Intelligence score, it is also stunned until the end of its next turn."
+    }
+   ]
+  },
+  {
+   "index": "briar-blight",
+   "name": "Briar Blight",
+   "source": "original",
+   "size": "Small",
+   "type": "plant",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 13,
+   "hit_dice": "3d6",
+   "hit_points_roll": "3d6+3",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 8,
+   "dexterity": 14,
+   "constitution": 12,
+   "intelligence": 4,
+   "wisdom": 9,
+   "charisma": 3,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [
+    "fire"
+   ],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [
+    {
+     "index": "blinded",
+     "name": "Blinded"
+    },
+    {
+     "index": "deafened",
+     "name": "Deafened"
+    }
+   ],
+   "senses": {
+    "blindsight": "60 ft.",
+    "passive_perception": 9
+   },
+   "languages": "understands Common",
+   "challenge_rating": 0.25,
+   "proficiency_bonus": 2,
+   "xp": 50,
+   "special_abilities": [
+    {
+     "name": "Undergrowth",
+     "desc": "While still, the briar blight looks like a dead bramble."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Thorn Swipe",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+2"
+      }
+     ]
+    },
+    {
+     "name": "Thorn Dart",
+     "desc": "Ranged Weapon Attack: +4 to hit, range 30/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d4+2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "burning-skull",
+   "name": "Burning Skull",
+   "source": "original",
+   "size": "Tiny",
+   "type": "undead",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 13
+    }
+   ],
+   "hit_points": 63,
+   "hit_dice": "14d4",
+   "hit_points_roll": "14d4+28",
+   "speed": {
+    "walk": "0 ft.",
+    "fly": "40 ft.",
+    "hover": true
+   },
+   "strength": 1,
+   "dexterity": 17,
+   "constitution": 14,
+   "intelligence": 16,
+   "wisdom": 10,
+   "charisma": 11,
+   "proficiencies": [
+    {
+     "value": 2,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-arcana",
+      "name": "Skill: Arcana"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "lightning",
+    "necrotic"
+   ],
+   "damage_immunities": [
+    "cold",
+    "fire",
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    },
+    {
+     "index": "prone",
+     "name": "Prone"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 12
+   },
+   "languages": "Common",
+   "challenge_rating": 4,
+   "proficiency_bonus": 2,
+   "xp": 1100,
+   "special_abilities": [
+    {
+     "name": "Magic Resistance",
+     "desc": "The burning skull has advantage on saving throws against spells and other magical effects."
+    },
+    {
+     "name": "Lantern",
+     "desc": "The burning skull sheds bright light for 15 feet and dim light for 15 more."
+    },
+    {
+     "name": "Kindle Again",
+     "desc": "One hour after being destroyed the burning skull re-forms with all its hit points, unless its ashes were sprinkled with holy water."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The burning skull uses Fire Glare twice."
+    },
+    {
+     "name": "Fire Glare",
+     "desc": "Ranged Weapon Attack: +5 to hit, range 40 ft., one target. Hit: 13 (3d6 + 3) fire damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "fire",
+        "name": "Fire"
+       },
+       "damage_dice": "3d6+3"
+      }
+     ]
+    },
+    {
+     "name": "Bursting Ember",
+     "desc": "A 20-foot-radius blast fills a point within 150 feet. Each creature there makes a DC 13 Dexterity save, taking 24 (7d6) fire damage, or half on a success.",
+     "usage": {
+      "type": "per day",
+      "times": 1
+     }
+    }
+   ]
+  },
+  {
+   "index": "carrion-worm",
+   "name": "Carrion Worm",
+   "source": "original",
+   "size": "Large",
+   "type": "monstrosity",
+   "alignment": "unaligned",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 59,
+   "hit_dice": "7d10",
+   "hit_points_roll": "7d10+21",
+   "speed": {
+    "walk": "30 ft.",
+    "climb": "30 ft."
+   },
+   "strength": 14,
+   "dexterity": 13,
+   "constitution": 16,
+   "intelligence": 1,
+   "wisdom": 12,
+   "charisma": 5,
+   "proficiencies": [
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 13
+   },
+   "languages": "—",
+   "challenge_rating": 2,
+   "proficiency_bonus": 2,
+   "xp": 450,
+   "special_abilities": [
+    {
+     "name": "Rot Scent",
+     "desc": "The carrion worm smells dead flesh up to 1 mile away."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The carrion worm makes one Feelers attack and one Maw attack."
+    },
+    {
+     "name": "Feelers",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 10 ft., one target. Hit: 3 (1d4 + 1) poison damage. The target must succeed on a DC 13 Constitution save or be paralyzed for 1 minute, repeating the save at the end of each of its turns.",
+     "attack_bonus": 3,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "poison",
+        "name": "Poison"
+       },
+       "damage_dice": "1d4+1"
+      }
+     ]
+    },
+    {
+     "name": "Maw",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d4+2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "cave-bear-matriarch",
+   "name": "Cave Bear Matriarch",
+   "source": "original",
+   "size": "Huge",
+   "type": "beast",
+   "alignment": "unaligned",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 115,
+   "hit_dice": "10d12",
+   "hit_points_roll": "10d12+50",
+   "speed": {
+    "walk": "40 ft.",
+    "climb": "30 ft."
+   },
+   "strength": 22,
+   "dexterity": 10,
+   "constitution": 20,
+   "intelligence": 3,
+   "wisdom": 14,
+   "charisma": 8,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 15
+   },
+   "languages": "—",
+   "challenge_rating": 5,
+   "proficiency_bonus": 3,
+   "xp": 1800,
+   "special_abilities": [
+    {
+     "name": "Den Fury",
+     "desc": "While one of her cubs is within 60 feet, the cave bear matriarch has advantage on attack rolls."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The cave bear matriarch makes one Bite attack and one Claws attack."
+    },
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 17 (2d10 + 6) piercing damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d10+6"
+      }
+     ]
+    },
+    {
+     "name": "Claws",
+     "desc": "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 15 (2d8 + 6) slashing damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d8+6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "cave-lurker",
+   "name": "Cave Lurker",
+   "source": "original",
+   "size": "Small",
+   "type": "monstrosity",
+   "alignment": "unaligned",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 16
+    }
+   ],
+   "hit_points": 22,
+   "hit_dice": "5d6",
+   "hit_points_roll": "5d6+5",
+   "speed": {
+    "walk": "5 ft.",
+    "climb": "5 ft."
+   },
+   "strength": 16,
+   "dexterity": 12,
+   "constitution": 13,
+   "intelligence": 1,
+   "wisdom": 10,
+   "charisma": 3,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "blindsight": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "—",
+   "challenge_rating": 0.5,
+   "proficiency_bonus": 2,
+   "xp": 100,
+   "special_abilities": [
+    {
+     "name": "Stone Shape",
+     "desc": "While still, the cave lurker looks like a stalactite."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Drop",
+     "desc": "The cave lurker falls on a creature directly below it, which makes a DC 12 Dexterity save or takes 10 (3d6) piercing damage. The cave lurker takes half the fall's damage."
+    },
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "clan-warlord",
+   "name": "Clan Warlord",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "any alignment",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 18
+    }
+   ],
+   "hit_points": 170,
+   "hit_dice": "20d8",
+   "hit_points_roll": "20d8+80",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 20,
+   "dexterity": 15,
+   "constitution": 18,
+   "intelligence": 12,
+   "wisdom": 12,
+   "charisma": 18,
+   "proficiencies": [
+    {
+     "value": 9,
+     "proficiency": {
+      "index": "saving-throw-str",
+      "name": "Saving Throw: STR"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-dex",
+      "name": "Saving Throw: DEX"
+     }
+    },
+    {
+     "value": 8,
+     "proficiency": {
+      "index": "saving-throw-con",
+      "name": "Saving Throw: CON"
+     }
+    },
+    {
+     "value": 9,
+     "proficiency": {
+      "index": "skill-athletics",
+      "name": "Skill: Athletics"
+     }
+    },
+    {
+     "value": 8,
+     "proficiency": {
+      "index": "skill-intimidation",
+      "name": "Skill: Intimidation"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 15
+   },
+   "languages": "Common",
+   "challenge_rating": 11,
+   "proficiency_bonus": 4,
+   "xp": 7200,
+   "special_abilities": [
+    {
+     "name": "Second Breath",
+     "desc": "As a bonus action the clan warlord regains 27 (6d8) hit points.",
+     "usage": {
+      "type": "per day",
+      "times": 1
+     }
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The clan warlord makes three Greataxe attacks."
+    },
+    {
+     "name": "Greataxe",
+     "desc": "Melee Weapon Attack: +9 to hit, reach 5 ft., one target. Hit: 18 (2d12 + 5) slashing damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d12+5"
+      }
+     ]
+    },
+    {
+     "name": "Throwing Axe",
+     "desc": "Ranged Weapon Attack: +9 to hit, range 20/60 ft., one target. Hit: 15 (3d6 + 5) slashing damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "3d6+5"
+      }
+     ]
+    }
+   ],
+   "legendary_actions": [
+    {
+     "name": "Strike",
+     "desc": "The clan warlord makes one Greataxe attack."
+    },
+    {
+     "name": "Order",
+     "desc": "One ally within 30 feet uses its reaction to make one attack."
+    }
+   ]
+  },
+  {
+   "index": "clockwork-soldier",
+   "name": "Clockwork Soldier",
+   "source": "original",
+   "size": "Medium",
+   "type": "construct",
+   "alignment": "lawful neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 17
+    }
+   ],
+   "hit_points": 32,
+   "hit_dice": "5d8",
+   "hit_points_roll": "5d8+10",
+   "speed": {
+    "walk": "25 ft."
+   },
+   "strength": 16,
+   "dexterity": 10,
+   "constitution": 14,
+   "intelligence": 5,
+   "wisdom": 10,
+   "charisma": 1,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "poison",
+    "psychic"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "understands its maker",
+   "challenge_rating": 1,
+   "proficiency_bonus": 2,
+   "xp": 200,
+   "special_abilities": [
+    {
+     "name": "Wound Spring",
+     "desc": "Once per day the clockwork soldier can take an extra action on its turn. At the end of that turn it is stunned until its next turn ends."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Halberd",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 8 (1d10 + 3) slashing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "1d10+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "contract-devil",
+   "name": "Contract Devil",
+   "source": "original",
+   "size": "Medium",
+   "type": "fiend",
+   "alignment": "lawful evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 15
+    }
+   ],
+   "hit_points": 78,
+   "hit_dice": "12d8",
+   "hit_points_roll": "12d8+24",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 10,
+   "dexterity": 16,
+   "constitution": 14,
+   "intelligence": 18,
+   "wisdom": 15,
+   "charisma": 19,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 7,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    },
+    {
+     "value": 10,
+     "proficiency": {
+      "index": "skill-deception",
+      "name": "Skill: Deception"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-insight",
+      "name": "Skill: Insight"
+     }
+    },
+    {
+     "value": 10,
+     "proficiency": {
+      "index": "skill-persuasion",
+      "name": "Skill: Persuasion"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "cold",
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "fire",
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 12
+   },
+   "languages": "Infernal, Common, telepathy 120 ft.",
+   "challenge_rating": 6,
+   "proficiency_bonus": 3,
+   "xp": 2300,
+   "special_abilities": [
+    {
+     "name": "Magic Resistance",
+     "desc": "The contract devil has advantage on saving throws against spells and other magical effects."
+    },
+    {
+     "name": "Fine Print",
+     "desc": "The contract devil always knows when a creature breaks an agreement made with it, and where that creature is for the next 24 hours."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The contract devil makes two Quill attacks."
+    },
+    {
+     "name": "Quill",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage plus 13 (3d8) fire damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+3"
+      },
+      {
+       "damage_type": {
+        "index": "fire",
+        "name": "Fire"
+       },
+       "damage_dice": "3d8"
+      }
+     ]
+    },
+    {
+     "name": "Call in the Debt",
+     "desc": "One creature within 60 feet makes a DC 15 Charisma save, taking 36 (8d8) psychic damage on a failure, or half on a success. A creature that owes the contract devil anything fails automatically.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 5
+     }
+    }
+   ]
+  },
+  {
+   "index": "crawling-hand",
+   "name": "Crawling Hand",
+   "source": "original",
+   "size": "Tiny",
+   "type": "undead",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 5,
+   "hit_dice": "2d4",
+   "hit_points_roll": "2d4",
+   "speed": {
+    "walk": "20 ft.",
+    "climb": "20 ft."
+   },
+   "strength": 13,
+   "dexterity": 14,
+   "constitution": 11,
+   "intelligence": 4,
+   "wisdom": 10,
+   "charisma": 4,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "blindsight": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "understands Common",
+   "challenge_rating": 0.125,
+   "proficiency_bonus": 2,
+   "xp": 25,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Pinch",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage. The crawling hand clings to the target and moves with it until knocked away as an action.",
+     "attack_bonus": 3,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d4+1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "crowfolk-mimic",
+   "name": "Crowfolk Mimic",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "chaotic neutral",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 13
+    }
+   ],
+   "hit_points": 13,
+   "hit_dice": "3d8",
+   "hit_points_roll": "3d8",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 10,
+   "dexterity": 16,
+   "constitution": 10,
+   "intelligence": 11,
+   "wisdom": 10,
+   "charisma": 10,
+   "proficiencies": [
+    {
+     "value": 2,
+     "proficiency": {
+      "index": "skill-deception",
+      "name": "Skill: Deception"
+     }
+    },
+    {
+     "value": 2,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 12
+   },
+   "languages": "Auran, Common (only by mimicry)",
+   "challenge_rating": 0.25,
+   "proficiency_bonus": 2,
+   "xp": 50,
+   "special_abilities": [
+    {
+     "name": "Borrowed Voices",
+     "desc": "The crowfolk mimic repeats any sound it has heard. A DC 10 Wisdom (Insight) check tells it is an imitation."
+    },
+    {
+     "name": "First Blow",
+     "desc": "The crowfolk mimic has advantage on attack rolls against a creature it has surprised."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Shortsword",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+3"
+      }
+     ]
+    },
+    {
+     "name": "Shortbow",
+     "desc": "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "cyclops",
+   "name": "Cyclops",
+   "source": "original",
+   "size": "Huge",
+   "type": "giant",
+   "alignment": "chaotic neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 138,
+   "hit_dice": "12d12",
+   "hit_points_roll": "12d12+60",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 22,
+   "dexterity": 11,
+   "constitution": 20,
+   "intelligence": 8,
+   "wisdom": 6,
+   "charisma": 10,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 8
+   },
+   "languages": "Giant",
+   "challenge_rating": 6,
+   "proficiency_bonus": 3,
+   "xp": 2300,
+   "special_abilities": [
+    {
+     "name": "One Eye",
+     "desc": "The cyclops has disadvantage on attack rolls against targets more than 30 feet away."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The cyclops makes two Uprooted Trunk attacks."
+    },
+    {
+     "name": "Uprooted Trunk",
+     "desc": "Melee Weapon Attack: +9 to hit, reach 10 ft., one target. Hit: 19 (3d8 + 6) bludgeoning damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "3d8+6"
+      }
+     ]
+    },
+    {
+     "name": "Hurled Boulder",
+     "desc": "Ranged Weapon Attack: +9 to hit, range 30/120 ft., one target. Hit: 28 (4d10 + 6) bludgeoning damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "4d10+6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "drowned-sailor",
+   "name": "Drowned Sailor",
+   "source": "original",
+   "size": "Medium",
+   "type": "undead",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 11
+    }
+   ],
+   "hit_points": 37,
+   "hit_dice": "5d8",
+   "hit_points_roll": "5d8+15",
+   "speed": {
+    "walk": "20 ft.",
+    "swim": "40 ft."
+   },
+   "strength": 15,
+   "dexterity": 8,
+   "constitution": 16,
+   "intelligence": 5,
+   "wisdom": 10,
+   "charisma": 6,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "cold",
+    "fire"
+   ],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "understands Common",
+   "challenge_rating": 1,
+   "proficiency_bonus": 2,
+   "xp": 200,
+   "special_abilities": [
+    {
+     "name": "Brine Lungs",
+     "desc": "A creature that starts its turn grappled by the drowned sailor must succeed on a DC 13 Constitution save or take 4 (1d8) cold damage as seawater fills its throat."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Hook Hand",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (1d10 + 2) piercing damage. A Medium or smaller target is grappled (escape DC 12).",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d10+2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "ember-serpent",
+   "name": "Ember Serpent",
+   "source": "original",
+   "size": "Small",
+   "type": "elemental",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 17,
+   "hit_dice": "5d6",
+   "hit_points_roll": "5d6",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 12,
+   "dexterity": 14,
+   "constitution": 11,
+   "intelligence": 7,
+   "wisdom": 10,
+   "charisma": 8,
+   "proficiencies": [],
+   "damage_vulnerabilities": [
+    "cold"
+   ],
+   "damage_resistances": [
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "fire"
+   ],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "understands Ignan",
+   "challenge_rating": 1,
+   "proficiency_bonus": 2,
+   "xp": 200,
+   "special_abilities": [
+    {
+     "name": "Furnace Skin",
+     "desc": "A creature that touches the ember serpent or hits it with a melee attack while within 5 feet takes 3 (1d6) fire damage."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage plus 3 (1d6) fire damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d4+2"
+      },
+      {
+       "damage_type": {
+        "index": "fire",
+        "name": "Fire"
+       },
+       "damage_dice": "1d6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "fomor",
+   "name": "Fomor",
+   "source": "original",
+   "size": "Huge",
+   "type": "giant",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 149,
+   "hit_dice": "13d12",
+   "hit_points_roll": "13d12+65",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 23,
+   "dexterity": 10,
+   "constitution": 20,
+   "intelligence": 9,
+   "wisdom": 14,
+   "charisma": 6,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 15
+   },
+   "languages": "Giant, Undercommon",
+   "challenge_rating": 8,
+   "proficiency_bonus": 3,
+   "xp": 3900,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The fomor makes two Stone Maul attacks, or one attack and one use of Baleful Eye."
+    },
+    {
+     "name": "Stone Maul",
+     "desc": "Melee Weapon Attack: +9 to hit, reach 15 ft., one target. Hit: 19 (3d8 + 6) bludgeoning damage.",
+     "attack_bonus": 9,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "3d8+6"
+      }
+     ]
+    },
+    {
+     "name": "Baleful Eye",
+     "desc": "One creature within 60 feet makes a DC 13 Charisma save, taking 27 (6d8) psychic damage on a failure, or half on a success."
+    },
+    {
+     "name": "Twisting Curse",
+     "desc": "One creature within 60 feet that can see the fomor makes a DC 13 Charisma save. On a failure its limbs warp until a long rest: its speed is halved and it has disadvantage on Strength and Dexterity checks and saves.",
+     "usage": {
+      "type": "per day",
+      "times": 1
+     }
+    }
+   ]
+  },
+  {
+   "index": "fossil-dragon",
+   "name": "Fossil Dragon",
+   "source": "original",
+   "size": "Gargantuan",
+   "type": "undead",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 19
+    }
+   ],
+   "hit_points": 231,
+   "hit_dice": "14d20",
+   "hit_points_roll": "14d20+84",
+   "speed": {
+    "walk": "40 ft.",
+    "fly": "60 ft.",
+    "burrow": "30 ft."
+   },
+   "strength": 25,
+   "dexterity": 10,
+   "constitution": 23,
+   "intelligence": 14,
+   "wisdom": 13,
+   "charisma": 18,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "saving-throw-dex",
+      "name": "Saving Throw: DEX"
+     }
+    },
+    {
+     "value": 11,
+     "proficiency": {
+      "index": "saving-throw-con",
+      "name": "Saving Throw: CON"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 9,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    },
+    {
+     "value": 11,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "piercing"
+   ],
+   "damage_immunities": [
+    "cold",
+    "necrotic",
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "blindsight": "60 ft.",
+    "darkvision": "120 ft.",
+    "passive_perception": 21
+   },
+   "languages": "Draconic",
+   "challenge_rating": 16,
+   "proficiency_bonus": 5,
+   "xp": 15000,
+   "special_abilities": [
+    {
+     "name": "Legendary Resistance",
+     "desc": "When the fossil dragon fails a saving throw, it can succeed instead.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    },
+    {
+     "name": "Magic Resistance",
+     "desc": "The fossil dragon has advantage on saving throws against spells and other magical effects."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The fossil dragon makes one Bite attack and two Claw attacks."
+    },
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +12 to hit, reach 15 ft., one target. Hit: 20 (2d12 + 7) piercing damage plus 10 (3d6) necrotic damage.",
+     "attack_bonus": 12,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d12+7"
+      },
+      {
+       "damage_type": {
+        "index": "necrotic",
+        "name": "Necrotic"
+       },
+       "damage_dice": "3d6"
+      }
+     ]
+    },
+    {
+     "name": "Claw",
+     "desc": "Melee Weapon Attack: +12 to hit, reach 10 ft., one target. Hit: 16 (2d8 + 7) slashing damage.",
+     "attack_bonus": 12,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d8+7"
+      }
+     ]
+    },
+    {
+     "name": "Dust Breath",
+     "desc": "The fossil dragon exhales the dust of ages in a 60-foot cone. Each creature there makes a DC 19 Constitution save, taking 63 (14d8) necrotic damage, or half on a success. A creature that fails is also blinded until the end of its next turn.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 5
+     }
+    }
+   ],
+   "legendary_actions": [
+    {
+     "name": "Claw",
+     "desc": "The fossil dragon makes one Claw attack."
+    },
+    {
+     "name": "Sink",
+     "desc": "The fossil dragon burrows up to half its speed."
+    }
+   ]
+  },
+  {
+   "index": "gazing-horror",
+   "name": "Gazing Horror",
+   "source": "original",
+   "size": "Large",
+   "type": "aberration",
+   "alignment": "lawful evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 17
+    }
+   ],
+   "hit_points": 171,
+   "hit_dice": "18d10",
+   "hit_points_roll": "18d10+72",
+   "speed": {
+    "walk": "0 ft.",
+    "fly": "25 ft.",
+    "hover": true
+   },
+   "strength": 12,
+   "dexterity": 14,
+   "constitution": 18,
+   "intelligence": 17,
+   "wisdom": 15,
+   "charisma": 18,
+   "proficiencies": [
+    {
+     "value": 8,
+     "proficiency": {
+      "index": "saving-throw-int",
+      "name": "Saving Throw: INT"
+     }
+    },
+    {
+     "value": 7,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 9,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    },
+    {
+     "value": 12,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [
+    {
+     "index": "prone",
+     "name": "Prone"
+    }
+   ],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 22
+   },
+   "languages": "Deep Speech, Undercommon",
+   "challenge_rating": 13,
+   "proficiency_bonus": 5,
+   "xp": 10000,
+   "special_abilities": [
+    {
+     "name": "Legendary Resistance",
+     "desc": "When the gazing horror fails a saving throw, it can succeed instead.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    },
+    {
+     "name": "Lids",
+     "desc": "The gazing horror has six lidded eyes set in a ring of stone. It can open each eye only once per round."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Crushing Ring",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 15 (4d6 + 1) bludgeoning damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "4d6+1"
+      }
+     ]
+    },
+    {
+     "name": "Open Eyes",
+     "desc": "The gazing horror opens three random eyes (roll 1d6, rerolling repeats), each at a creature it can see within 90 feet. 1) Red: DC 17 Dexterity save or 36 (8d8) fire damage. 2) Grey: DC 17 Constitution save or restrained by creeping stone for 1 minute, saving again each turn. 3) Violet: DC 17 Wisdom save or frightened for 1 minute, saving again each turn. 4) White: DC 17 Constitution save or blinded for 1 minute, saving again each turn. 5) Black: DC 17 Constitution save or 36 (8d8) necrotic damage. 6) Gold: DC 17 Strength save or pulled up to 60 feet toward the gazing horror."
+    }
+   ],
+   "legendary_actions": [
+    {
+     "name": "Open One Eye",
+     "desc": "The gazing horror opens one random eye."
+    },
+    {
+     "name": "Drift",
+     "desc": "The gazing horror flies up to half its speed without provoking opportunity attacks."
+    }
+   ]
+  },
+  {
+   "index": "glass-ooze",
+   "name": "Glass Ooze",
+   "source": "original",
+   "size": "Large",
+   "type": "ooze",
+   "alignment": "unaligned",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 8
+    }
+   ],
+   "hit_points": 66,
+   "hit_dice": "7d10",
+   "hit_points_roll": "7d10+28",
+   "speed": {
+    "walk": "20 ft.",
+    "climb": "20 ft."
+   },
+   "strength": 15,
+   "dexterity": 6,
+   "constitution": 18,
+   "intelligence": 1,
+   "wisdom": 6,
+   "charisma": 1,
+   "proficiencies": [],
+   "damage_vulnerabilities": [
+    "thunder"
+   ],
+   "damage_resistances": [
+    "acid"
+   ],
+   "damage_immunities": [
+    "psychic"
+   ],
+   "condition_immunities": [
+    {
+     "index": "blinded",
+     "name": "Blinded"
+    },
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "deafened",
+     "name": "Deafened"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "prone",
+     "name": "Prone"
+    }
+   ],
+   "senses": {
+    "blindsight": "60 ft.",
+    "passive_perception": 8
+   },
+   "languages": "—",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [
+    {
+     "name": "Clear as Water",
+     "desc": "A creature must succeed on a DC 15 Wisdom (Perception) check to notice the glass ooze while it is still."
+    },
+    {
+     "name": "Shatter",
+     "desc": "When the glass ooze takes thunder damage, each creature within 5 feet takes 7 (2d6) piercing damage."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The glass ooze makes two Shard Limb attacks."
+    },
+    {
+     "name": "Shard Limb",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 9 (2d6 + 2) piercing damage plus 4 (1d8) acid damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d6+2"
+      },
+      {
+       "damage_type": {
+        "index": "acid",
+        "name": "Acid"
+       },
+       "damage_dice": "1d8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "goat-skull-demon",
+   "name": "Goat-Skull Demon",
+   "source": "original",
+   "size": "Large",
+   "type": "fiend",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 15
+    }
+   ],
+   "hit_points": 115,
+   "hit_dice": "11d10",
+   "hit_points_roll": "11d10+55",
+   "speed": {
+    "walk": "40 ft."
+   },
+   "strength": 19,
+   "dexterity": 12,
+   "constitution": 20,
+   "intelligence": 6,
+   "wisdom": 12,
+   "charisma": 10,
+   "proficiencies": [
+    {
+     "value": 8,
+     "proficiency": {
+      "index": "saving-throw-con",
+      "name": "Saving Throw: CON"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "cold",
+    "fire",
+    "lightning",
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 11
+   },
+   "languages": "Abyssal",
+   "challenge_rating": 6,
+   "proficiency_bonus": 3,
+   "xp": 2300,
+   "special_abilities": [
+    {
+     "name": "Trample",
+     "desc": "If the goat-skull demon moves at least 20 feet straight at a target and hits it with Horns, the target makes a DC 15 Strength save or falls prone and takes an extra 9 (2d8) bludgeoning damage."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The goat-skull demon makes one Horns attack and one Cleaver attack."
+    },
+    {
+     "name": "Horns",
+     "desc": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 15 (2d10 + 4) bludgeoning damage.",
+     "attack_bonus": 7,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "2d10+4"
+      }
+     ]
+    },
+    {
+     "name": "Cleaver",
+     "desc": "Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 13 (2d8 + 4) slashing damage.",
+     "attack_bonus": 7,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d8+4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "grave-revenant",
+   "name": "Grave Revenant",
+   "source": "original",
+   "size": "Medium",
+   "type": "undead",
+   "alignment": "neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 127,
+   "hit_dice": "15d8",
+   "hit_points_roll": "15d8+60",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 18,
+   "dexterity": 12,
+   "constitution": 18,
+   "intelligence": 12,
+   "wisdom": 16,
+   "charisma": 17,
+   "proficiencies": [
+    {
+     "value": 7,
+     "proficiency": {
+      "index": "saving-throw-str",
+      "name": "Saving Throw: STR"
+     }
+    },
+    {
+     "value": 7,
+     "proficiency": {
+      "index": "saving-throw-con",
+      "name": "Saving Throw: CON"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "necrotic",
+    "psychic"
+   ],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    },
+    {
+     "index": "stunned",
+     "name": "Stunned"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 13
+   },
+   "languages": "the languages it knew in life",
+   "challenge_rating": 5,
+   "proficiency_bonus": 3,
+   "xp": 1800,
+   "special_abilities": [
+    {
+     "name": "Sworn Quarry",
+     "desc": "The grave revenant knows the direction and distance to the one creature it rose to punish, as long as both are on the same plane."
+    },
+    {
+     "name": "Not Yet",
+     "desc": "At the start of its turn the grave revenant regains 10 hit points, unless it took fire or radiant damage since its last turn. If destroyed, it rises in another corpse after 24 hours while its quarry lives."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The grave revenant makes two Throttle attacks."
+    },
+    {
+     "name": "Throttle",
+     "desc": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage. If the target is the sworn quarry it takes an extra 10 (3d6) necrotic damage and is grappled (escape DC 15).",
+     "attack_bonus": 7,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "2d8+4"
+      }
+     ]
+    },
+    {
+     "name": "Accusing Stare",
+     "desc": "The sworn quarry, if within 30 feet and able to see the grave revenant, must succeed on a DC 14 Wisdom save or be paralyzed until the end of its next turn."
+    }
+   ]
+  },
+  {
+   "index": "hedge-witch",
+   "name": "Hedge Witch",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "any alignment",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 12
+    }
+   ],
+   "hit_points": 33,
+   "hit_dice": "6d8",
+   "hit_points_roll": "6d8+6",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 9,
+   "dexterity": 14,
+   "constitution": 12,
+   "intelligence": 13,
+   "wisdom": 16,
+   "charisma": 12,
+   "proficiencies": [
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-nature",
+      "name": "Skill: Nature"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-survival",
+      "name": "Skill: Survival"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 13
+   },
+   "languages": "Common, Sylvan",
+   "challenge_rating": 1,
+   "proficiency_bonus": 2,
+   "xp": 200,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Hex Bolt",
+     "desc": "Ranged Spell Attack: +5 to hit, range 60 ft., one target. Hit: 8 (1d10 + 3) necrotic damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "necrotic",
+        "name": "Necrotic"
+       },
+       "damage_dice": "1d10+3"
+      }
+     ]
+    },
+    {
+     "name": "Ill Luck",
+     "desc": "One creature within 60 feet makes a DC 13 Wisdom save or has disadvantage on attack rolls and ability checks for 1 minute, repeating the save at the end of each of its turns.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    }
+   ]
+  },
+  {
+   "index": "hookbeak",
+   "name": "Hookbeak",
+   "source": "original",
+   "size": "Large",
+   "type": "monstrosity",
+   "alignment": "neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 15
+    }
+   ],
+   "hit_points": 52,
+   "hit_dice": "7d10",
+   "hit_points_roll": "7d10+14",
+   "speed": {
+    "walk": "30 ft.",
+    "climb": "30 ft."
+   },
+   "strength": 17,
+   "dexterity": 10,
+   "constitution": 15,
+   "intelligence": 6,
+   "wisdom": 12,
+   "charisma": 7,
+   "proficiencies": [
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "blindsight": "60 ft.",
+    "darkvision": "10 ft.",
+    "passive_perception": 13
+   },
+   "languages": "Hookbeak clicks",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [
+    {
+     "name": "Clicking",
+     "desc": "The hookbeak cannot use its blindsight while deafened."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The hookbeak makes two Hook attacks."
+    },
+    {
+     "name": "Hook",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 10 (2d6 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d6+3"
+      }
+     ]
+    },
+    {
+     "name": "Beak",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d8+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "hunger-demon",
+   "name": "Hunger Demon",
+   "source": "original",
+   "size": "Medium",
+   "type": "fiend",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 12
+    }
+   ],
+   "hit_points": 67,
+   "hit_dice": "9d8",
+   "hit_points_roll": "9d8+27",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 17,
+   "dexterity": 13,
+   "constitution": 16,
+   "intelligence": 7,
+   "wisdom": 11,
+   "charisma": 7,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "cold",
+    "fire",
+    "lightning",
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 10
+   },
+   "languages": "Abyssal",
+   "challenge_rating": 4,
+   "proficiency_bonus": 2,
+   "xp": 1100,
+   "special_abilities": [
+    {
+     "name": "Never Full",
+     "desc": "When the hunger demon reduces a creature to 0 hit points it regains 9 (2d8) hit points and can make one Bite attack as a bonus action."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The hunger demon makes one Bite attack and two Claw attacks."
+    },
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 13 (3d6 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "3d6+3"
+      }
+     ]
+    },
+    {
+     "name": "Claw",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "1d8+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "ice-wraith-hart",
+   "name": "Ice Wraith Hart",
+   "source": "original",
+   "size": "Large",
+   "type": "elemental",
+   "alignment": "neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 76,
+   "hit_dice": "9d10",
+   "hit_points_roll": "9d10+27",
+   "speed": {
+    "walk": "60 ft."
+   },
+   "strength": 18,
+   "dexterity": 14,
+   "constitution": 16,
+   "intelligence": 6,
+   "wisdom": 14,
+   "charisma": 8,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [
+    "fire"
+   ],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "cold"
+   ],
+   "condition_immunities": [
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 14
+   },
+   "languages": "understands Aquan",
+   "challenge_rating": 4,
+   "proficiency_bonus": 2,
+   "xp": 1100,
+   "special_abilities": [
+    {
+     "name": "Hoarfrost Trail",
+     "desc": "The ground the ice wraith hart leaves behind is difficult terrain until the start of its next turn."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Ice Antlers",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 17 (3d8 + 4) piercing damage plus 7 (2d6) cold damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "3d8+4"
+      },
+      {
+       "damage_type": {
+        "index": "cold",
+        "name": "Cold"
+       },
+       "damage_dice": "2d6"
+      }
+     ]
+    },
+    {
+     "name": "Breath of Winter",
+     "desc": "Each creature in a 15-foot cone makes a DC 13 Constitution save, taking 27 (6d8) cold damage, or half on a success.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 6
+     }
+    }
+   ]
+  },
+  {
+   "index": "illusionist",
+   "name": "Illusionist",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "any alignment",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 13
+    }
+   ],
+   "hit_points": 49,
+   "hit_dice": "9d8",
+   "hit_points_roll": "9d8+9",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 9,
+   "dexterity": 16,
+   "constitution": 12,
+   "intelligence": 17,
+   "wisdom": 12,
+   "charisma": 14,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "saving-throw-int",
+      "name": "Saving Throw: INT"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-arcana",
+      "name": "Skill: Arcana"
+     }
+    },
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-deception",
+      "name": "Skill: Deception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 11
+   },
+   "languages": "Common, two others",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The illusionist makes two Phantom Dagger attacks."
+    },
+    {
+     "name": "Phantom Dagger",
+     "desc": "Ranged Spell Attack: +5 to hit, range 60 ft., one target. Hit: 10 (2d6 + 3) psychic damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "psychic",
+        "name": "Psychic"
+       },
+       "damage_dice": "2d6+3"
+      }
+     ]
+    },
+    {
+     "name": "House of Mirrors",
+     "desc": "For 1 minute three false copies surround the illusionist. Each time it is hit, roll 1d4: on 2 or higher a copy is struck and vanishes instead. The last copy ends the effect.",
+     "usage": {
+      "type": "per day",
+      "times": 1
+     }
+    }
+   ]
+  },
+  {
+   "index": "lantern-spirit",
+   "name": "Lantern Spirit",
+   "source": "original",
+   "size": "Small",
+   "type": "celestial",
+   "alignment": "lawful good",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 13
+    }
+   ],
+   "hit_points": 18,
+   "hit_dice": "4d6",
+   "hit_points_roll": "4d6+4",
+   "speed": {
+    "walk": "0 ft.",
+    "fly": "40 ft.",
+    "hover": true
+   },
+   "strength": 4,
+   "dexterity": 16,
+   "constitution": 12,
+   "intelligence": 11,
+   "wisdom": 14,
+   "charisma": 14,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-insight",
+      "name": "Skill: Insight"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "radiant"
+   ],
+   "damage_immunities": [],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "prone",
+     "name": "Prone"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 12
+   },
+   "languages": "all, telepathy 30 ft.",
+   "challenge_rating": 0.5,
+   "proficiency_bonus": 2,
+   "xp": 100,
+   "special_abilities": [
+    {
+     "name": "Guiding Light",
+     "desc": "The lantern spirit sheds bright light for 20 feet. Undead in that light have disadvantage on Stealth checks."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Ray",
+     "desc": "Ranged Spell Attack: +4 to hit, range 60 ft., one target. Hit: 6 (1d8 + 2) radiant damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "radiant",
+        "name": "Radiant"
+       },
+       "damage_dice": "1d8+2"
+      }
+     ]
+    },
+    {
+     "name": "Mend",
+     "desc": "One creature the lantern spirit touches regains 9 (2d8) hit points.",
+     "usage": {
+      "type": "per day",
+      "times": 1
+     }
+    }
+   ]
+  },
+  {
+   "index": "marsh-drake",
+   "name": "Marsh Drake",
+   "source": "original",
+   "size": "Medium",
+   "type": "dragon",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 39,
+   "hit_dice": "6d8",
+   "hit_points_roll": "6d8+12",
+   "speed": {
+    "walk": "30 ft.",
+    "swim": "40 ft."
+   },
+   "strength": 16,
+   "dexterity": 14,
+   "constitution": 15,
+   "intelligence": 5,
+   "wisdom": 12,
+   "charisma": 6,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 11
+   },
+   "languages": "understands Draconic",
+   "challenge_rating": 2,
+   "proficiency_bonus": 2,
+   "xp": 450,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The marsh drake makes one Bite attack and one Tail attack."
+    },
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d10+3"
+      }
+     ]
+    },
+    {
+     "name": "Tail",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d8+3"
+      }
+     ]
+    },
+    {
+     "name": "Gas Breath",
+     "desc": "Each creature in a 15-foot cone makes a DC 12 Constitution save, taking 14 (4d6) poison damage, or half on a success.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 6
+     }
+    }
+   ]
+  },
+  {
+   "index": "master-archer",
+   "name": "Master Archer",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "any alignment",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 16
+    }
+   ],
+   "hit_points": 65,
+   "hit_dice": "10d8",
+   "hit_points_roll": "10d8+20",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 11,
+   "dexterity": 18,
+   "constitution": 14,
+   "intelligence": 11,
+   "wisdom": 14,
+   "charisma": 10,
+   "proficiencies": [
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "skill-acrobatics",
+      "name": "Skill: Acrobatics"
+     }
+    },
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 14
+   },
+   "languages": "Common",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The master archer makes two Longbow attacks."
+    },
+    {
+     "name": "Longbow",
+     "desc": "Ranged Weapon Attack: +6 to hit, range 150/600 ft., one target. Hit: 13 (2d8 + 4) piercing damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d8+4"
+      }
+     ]
+    },
+    {
+     "name": "Shortsword",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) piercing damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "mirage-panther",
+   "name": "Mirage Panther",
+   "source": "original",
+   "size": "Large",
+   "type": "monstrosity",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 14
+    }
+   ],
+   "hit_points": 75,
+   "hit_dice": "10d10",
+   "hit_points_roll": "10d10+20",
+   "speed": {
+    "walk": "45 ft."
+   },
+   "strength": 17,
+   "dexterity": 16,
+   "constitution": 15,
+   "intelligence": 6,
+   "wisdom": 12,
+   "charisma": 8,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 11
+   },
+   "languages": "—",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [
+    {
+     "name": "Heat Haze",
+     "desc": "The air around the mirage panther bends, so attackers have disadvantage on attack rolls against it. The haze drops until the start of its next turn whenever it is hit, and while it cannot move."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The mirage panther makes one Rake attack and one Barbed Tail attack."
+    },
+    {
+     "name": "Rake",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) slashing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "1d10+3"
+      }
+     ]
+    },
+    {
+     "name": "Barbed Tail",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 10 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "oathless-knight",
+   "name": "Oathless Knight",
+   "source": "original",
+   "size": "Medium",
+   "type": "undead",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 20
+    }
+   ],
+   "hit_points": 180,
+   "hit_dice": "19d8",
+   "hit_points_roll": "19d8+95",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 20,
+   "dexterity": 11,
+   "constitution": 20,
+   "intelligence": 12,
+   "wisdom": 16,
+   "charisma": 19,
+   "proficiencies": [
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-dex",
+      "name": "Saving Throw: DEX"
+     }
+    },
+    {
+     "value": 9,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 10,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    },
+    {
+     "value": 10,
+     "proficiency": {
+      "index": "skill-intimidation",
+      "name": "Skill: Intimidation"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "necrotic",
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 13
+   },
+   "languages": "Common, Infernal",
+   "challenge_rating": 17,
+   "proficiency_bonus": 6,
+   "xp": 18000,
+   "special_abilities": [
+    {
+     "name": "Magic Resistance",
+     "desc": "The oathless knight has advantage on saving throws against spells and other magical effects."
+    },
+    {
+     "name": "Legendary Resistance",
+     "desc": "When the oathless knight fails a saving throw, it can succeed instead.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    },
+    {
+     "name": "Banner of the Fallen",
+     "desc": "Undead allies within 60 feet of the oathless knight add 4 to their saving throws."
+    },
+    {
+     "name": "Broken Vow",
+     "desc": "The oathless knight cannot be turned, and celestials have disadvantage on saves against its abilities."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The oathless knight makes three Black Iron Sword attacks."
+    },
+    {
+     "name": "Black Iron Sword",
+     "desc": "Melee Weapon Attack: +11 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) slashing damage plus 18 (4d8) necrotic damage.",
+     "attack_bonus": 11,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d8+5"
+      },
+      {
+       "damage_type": {
+        "index": "necrotic",
+        "name": "Necrotic"
+       },
+       "damage_dice": "4d8"
+      }
+     ]
+    },
+    {
+     "name": "Pyre of the Oath",
+     "desc": "The oathless knight calls down a 20-foot-radius column of black fire at a point within 120 feet. Each creature there makes a DC 18 Dexterity save, taking 35 (10d6) fire and 35 (10d6) necrotic damage, or half as much on a success.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 6
+     }
+    }
+   ],
+   "reactions": [
+    {
+     "name": "Riposte of Iron",
+     "desc": "When hit by a melee attack it can see, the oathless knight adds 6 to its AC against that attack."
+    }
+   ]
+  },
+  {
+   "index": "peryton",
+   "name": "Peryton",
+   "source": "original",
+   "size": "Medium",
+   "type": "monstrosity",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 33,
+   "hit_dice": "6d8",
+   "hit_points_roll": "6d8+6",
+   "speed": {
+    "walk": "20 ft.",
+    "fly": "60 ft."
+   },
+   "strength": 16,
+   "dexterity": 13,
+   "constitution": 13,
+   "intelligence": 9,
+   "wisdom": 12,
+   "charisma": 10,
+   "proficiencies": [
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 13
+   },
+   "languages": "understands Common",
+   "challenge_rating": 2,
+   "proficiency_bonus": 2,
+   "xp": 450,
+   "special_abilities": [
+    {
+     "name": "Shadow of a Man",
+     "desc": "The peryton casts a humanoid shadow."
+    },
+    {
+     "name": "Stoop",
+     "desc": "If the peryton flies at least 30 feet straight at a target and hits it with Antlers, the target takes an extra 9 (2d8) piercing damage."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The peryton makes one Antlers attack and one Talons attack."
+    },
+    {
+     "name": "Antlers",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) piercing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d8+3"
+      }
+     ]
+    },
+    {
+     "name": "Talons",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) slashing damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d4+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "pixie",
+   "name": "Pixie",
+   "source": "original",
+   "size": "Tiny",
+   "type": "fey",
+   "alignment": "neutral good",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 15
+    }
+   ],
+   "hit_points": 2,
+   "hit_dice": "1d4",
+   "hit_points_roll": "1d4",
+   "speed": {
+    "walk": "10 ft.",
+    "fly": "30 ft."
+   },
+   "strength": 2,
+   "dexterity": 20,
+   "constitution": 10,
+   "intelligence": 10,
+   "wisdom": 14,
+   "charisma": 15,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 7,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 14
+   },
+   "languages": "Sylvan",
+   "challenge_rating": 0.25,
+   "proficiency_bonus": 2,
+   "xp": 50,
+   "special_abilities": [
+    {
+     "name": "Magic Resistance",
+     "desc": "The pixie has advantage on saving throws against spells and other magical effects."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Vanish",
+     "desc": "The pixie turns invisible until it attacks, uses Glitter Trick, or chooses to appear."
+    },
+    {
+     "name": "Glitter Trick",
+     "desc": "One creature within 30 feet makes a DC 12 Wisdom save or suffers one effect of the pixie's choice for 1 minute: it falls asleep until harmed or shaken, it cannot tell a lie, or it floats 5 feet off the ground.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    }
+   ]
+  },
+  {
+   "index": "redcap-cutter",
+   "name": "Redcap Cutter",
+   "source": "original",
+   "size": "Small",
+   "type": "fey",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 52,
+   "hit_dice": "7d6",
+   "hit_points_roll": "7d6+28",
+   "speed": {
+    "walk": "25 ft."
+   },
+   "strength": 18,
+   "dexterity": 13,
+   "constitution": 18,
+   "intelligence": 10,
+   "wisdom": 12,
+   "charisma": 9,
+   "proficiencies": [
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "skill-athletics",
+      "name": "Skill: Athletics"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 13
+   },
+   "languages": "Common, Sylvan",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [
+    {
+     "name": "Wet Cap",
+     "desc": "While its cap is wet with blood shed in the last day, the redcap cutter has advantage on saves and cannot be slowed. If the cap dries, it dies."
+    },
+    {
+     "name": "Iron Boots",
+     "desc": "The redcap cutter has disadvantage on Dexterity (Stealth) checks."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The redcap cutter makes two Long Sickle attacks."
+    },
+    {
+     "name": "Long Sickle",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 9 (2d4 + 4) slashing damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d4+4"
+      }
+     ]
+    },
+    {
+     "name": "Stomp Rush",
+     "desc": "The redcap cutter moves up to its speed. One creature it passes makes a DC 14 Dexterity save or takes 13 (3d8) bludgeoning damage and falls prone."
+    }
+   ]
+  },
+  {
+   "index": "rootbound-blight",
+   "name": "Rootbound Blight",
+   "source": "original",
+   "size": "Medium",
+   "type": "plant",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 12
+    }
+   ],
+   "hit_points": 32,
+   "hit_dice": "5d8",
+   "hit_points_roll": "5d8+10",
+   "speed": {
+    "walk": "20 ft."
+   },
+   "strength": 15,
+   "dexterity": 8,
+   "constitution": 14,
+   "intelligence": 5,
+   "wisdom": 10,
+   "charisma": 3,
+   "proficiencies": [],
+   "damage_vulnerabilities": [
+    "fire"
+   ],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [
+    {
+     "index": "blinded",
+     "name": "Blinded"
+    },
+    {
+     "index": "deafened",
+     "name": "Deafened"
+    }
+   ],
+   "senses": {
+    "blindsight": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "understands Common",
+   "challenge_rating": 0.5,
+   "proficiency_bonus": 2,
+   "xp": 100,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Root Lash",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 10 ft., one target. Hit: 6 (1d8 + 2) bludgeoning damage. A Large or smaller target is restrained (escape DC 12). The rootbound blight can hold one target at a time.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d8+2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "scarecrow",
+   "name": "Scarecrow",
+   "source": "original",
+   "size": "Medium",
+   "type": "construct",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 11
+    }
+   ],
+   "hit_points": 36,
+   "hit_dice": "8d8",
+   "hit_points_roll": "8d8",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 11,
+   "dexterity": 13,
+   "constitution": 11,
+   "intelligence": 10,
+   "wisdom": 10,
+   "charisma": 13,
+   "proficiencies": [],
+   "damage_vulnerabilities": [
+    "fire"
+   ],
+   "damage_resistances": [
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    },
+    {
+     "index": "unconscious",
+     "name": "Unconscious"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "the languages of its maker",
+   "challenge_rating": 1,
+   "proficiency_bonus": 2,
+   "xp": 200,
+   "special_abilities": [
+    {
+     "name": "Field Post",
+     "desc": "While still, the scarecrow looks like an ordinary scarecrow."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The scarecrow makes two Straw Claw attacks."
+    },
+    {
+     "name": "Straw Claw",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) slashing damage. The target must succeed on a DC 11 Wisdom save or be frightened until the end of the scarecrow's next turn.",
+     "attack_bonus": 3,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d4+1"
+      }
+     ]
+    },
+    {
+     "name": "Button Stare",
+     "desc": "One creature within 30 feet makes a DC 11 Wisdom save or is frightened and cannot move until the end of the scarecrow's next turn."
+    }
+   ]
+  },
+  {
+   "index": "serpentfolk-adept",
+   "name": "Serpentfolk Adept",
+   "source": "original",
+   "size": "Medium",
+   "type": "monstrosity",
+   "alignment": "neutral evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 12
+    }
+   ],
+   "hit_points": 38,
+   "hit_dice": "7d8",
+   "hit_points_roll": "7d8+7",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 14,
+   "dexterity": 13,
+   "constitution": 12,
+   "intelligence": 15,
+   "wisdom": 12,
+   "charisma": 17,
+   "proficiencies": [
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-deception",
+      "name": "Skill: Deception"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-persuasion",
+      "name": "Skill: Persuasion"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 11
+   },
+   "languages": "Abyssal, Common, Draconic",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [
+    {
+     "name": "Magic Resistance",
+     "desc": "The serpentfolk adept has advantage on saving throws against spells and other magical effects."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The serpentfolk adept makes one Scimitar attack and one Fangs attack."
+    },
+    {
+     "name": "Scimitar",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "1d6+2"
+      }
+     ]
+    },
+    {
+     "name": "Fangs",
+     "desc": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage plus 7 (2d6) poison damage.",
+     "attack_bonus": 4,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d4+2"
+      },
+      {
+       "damage_type": {
+        "index": "poison",
+        "name": "Poison"
+       },
+       "damage_dice": "2d6"
+      }
+     ]
+    },
+    {
+     "name": "Coiling Words",
+     "desc": "One humanoid within 30 feet that can hear the serpentfolk adept must succeed on a DC 13 Wisdom save or be charmed for 1 minute or until harmed.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    }
+   ]
+  },
+  {
+   "index": "sporefolk-elder",
+   "name": "Sporefolk Elder",
+   "source": "original",
+   "size": "Large",
+   "type": "plant",
+   "alignment": "lawful neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 59,
+   "hit_dice": "7d10",
+   "hit_points_roll": "7d10+21",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 13,
+   "dexterity": 10,
+   "constitution": 16,
+   "intelligence": 13,
+   "wisdom": 15,
+   "charisma": 11,
+   "proficiencies": [
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-insight",
+      "name": "Skill: Insight"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-nature",
+      "name": "Skill: Nature"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "poison"
+   ],
+   "condition_immunities": [
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 12
+   },
+   "languages": "—",
+   "challenge_rating": 2,
+   "proficiency_bonus": 2,
+   "xp": 450,
+   "special_abilities": [
+    {
+     "name": "Shared Dream",
+     "desc": "Creatures breathing the elder's spores within 30 feet can speak with each other by thought."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The sporefolk elder makes two Spore Fist attacks."
+    },
+    {
+     "name": "Spore Fist",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) bludgeoning damage plus 3 (1d6) poison damage.",
+     "attack_bonus": 3,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "2d4+1"
+      },
+      {
+       "damage_type": {
+        "index": "poison",
+        "name": "Poison"
+       },
+       "damage_dice": "1d6"
+      }
+     ]
+    },
+    {
+     "name": "Drowsy Spores",
+     "desc": "One creature within 10 feet must succeed on a DC 13 Constitution save or be stunned for 1 minute, repeating the save at the end of each of its turns.",
+     "usage": {
+      "type": "per day",
+      "times": 3
+     }
+    }
+   ]
+  },
+  {
+   "index": "sporefolk-sprout",
+   "name": "Sporefolk Sprout",
+   "source": "original",
+   "size": "Small",
+   "type": "plant",
+   "alignment": "lawful neutral",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 10
+    }
+   ],
+   "hit_points": 9,
+   "hit_dice": "2d6",
+   "hit_points_roll": "2d6+2",
+   "speed": {
+    "walk": "20 ft."
+   },
+   "strength": 8,
+   "dexterity": 10,
+   "constitution": 12,
+   "intelligence": 8,
+   "wisdom": 11,
+   "charisma": 5,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 10
+   },
+   "languages": "—",
+   "challenge_rating": 0,
+   "proficiency_bonus": 2,
+   "xp": 10,
+   "special_abilities": [
+    {
+     "name": "Sun-Shy",
+     "desc": "The sporefolk sprout takes 5 radiant damage at the start of each turn it spends in sunlight."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Cap Bump",
+     "desc": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) bludgeoning damage.",
+     "attack_bonus": 1,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d4-1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "storm-wisp",
+   "name": "Storm Wisp",
+   "source": "original",
+   "size": "Small",
+   "type": "elemental",
+   "alignment": "chaotic neutral",
+   "armor_class": [
+    {
+     "type": "dex",
+     "value": 15
+    }
+   ],
+   "hit_points": 31,
+   "hit_dice": "7d6",
+   "hit_points_roll": "7d6+7",
+   "speed": {
+    "walk": "0 ft.",
+    "fly": "60 ft.",
+    "hover": true
+   },
+   "strength": 6,
+   "dexterity": 20,
+   "constitution": 12,
+   "intelligence": 6,
+   "wisdom": 11,
+   "charisma": 9,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "acid",
+    "bludgeoning, piercing, and slashing from nonmagical weapons"
+   ],
+   "damage_immunities": [
+    "lightning",
+    "thunder"
+   ],
+   "condition_immunities": [
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "grappled",
+     "name": "Grappled"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    },
+    {
+     "index": "prone",
+     "name": "Prone"
+    },
+    {
+     "index": "restrained",
+     "name": "Restrained"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "Auran",
+   "challenge_rating": 2,
+   "proficiency_bonus": 2,
+   "xp": 450,
+   "special_abilities": [
+    {
+     "name": "Grounding",
+     "desc": "If the storm wisp touches the ground it has disadvantage on attack rolls until the end of its next turn."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Arc",
+     "desc": "Ranged Weapon Attack: +7 to hit, range 60 ft., one target. Hit: 12 (2d6 + 5) lightning damage.",
+     "attack_bonus": 7,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "lightning",
+        "name": "Lightning"
+       },
+       "damage_dice": "2d6+5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "thoughteater",
+   "name": "Thoughteater",
+   "source": "original",
+   "size": "Medium",
+   "type": "aberration",
+   "alignment": "lawful evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 15
+    }
+   ],
+   "hit_points": 91,
+   "hit_dice": "14d8",
+   "hit_points_roll": "14d8+28",
+   "speed": {
+    "walk": "30 ft.",
+    "fly": "20 ft.",
+    "hover": true
+   },
+   "strength": 11,
+   "dexterity": 16,
+   "constitution": 14,
+   "intelligence": 20,
+   "wisdom": 17,
+   "charisma": 17,
+   "proficiencies": [
+    {
+     "value": 8,
+     "proficiency": {
+      "index": "saving-throw-int",
+      "name": "Saving Throw: INT"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    },
+    {
+     "value": 8,
+     "proficiency": {
+      "index": "skill-arcana",
+      "name": "Skill: Arcana"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "skill-insight",
+      "name": "Skill: Insight"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [
+    "psychic"
+   ],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "120 ft.",
+    "passive_perception": 16
+   },
+   "languages": "Deep Speech, Undercommon, telepathy 120 ft.",
+   "challenge_rating": 7,
+   "proficiency_bonus": 3,
+   "xp": 2900,
+   "special_abilities": [
+    {
+     "name": "Magic Resistance",
+     "desc": "The thoughteater has advantage on saving throws against spells and other magical effects."
+    },
+    {
+     "name": "Taste of Memory",
+     "desc": "When the thoughteater kills a humanoid, it learns that creature's last day of memories."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The thoughteater makes two Needle Tongue attacks."
+    },
+    {
+     "name": "Needle Tongue",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 10 ft., one target. Hit: 10 (2d6 + 3) piercing damage plus 13 (3d8) psychic damage. If the target is stunned, its Intelligence drops by 1d4 until a long rest; at 0 it falls unconscious.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d6+3"
+      },
+      {
+       "damage_type": {
+        "index": "psychic",
+        "name": "Psychic"
+       },
+       "damage_dice": "3d8"
+      }
+     ]
+    },
+    {
+     "name": "White Noise",
+     "desc": "The thoughteater floods a 30-foot radius with stolen voices. Each creature of its choice there makes a DC 16 Intelligence save, taking 22 (5d8) psychic damage and being stunned until the end of its next turn on a failure, or half damage only on a success.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 5
+     }
+    }
+   ]
+  },
+  {
+   "index": "toadfolk-raider",
+   "name": "Toadfolk Raider",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 13
+    }
+   ],
+   "hit_points": 16,
+   "hit_dice": "3d8",
+   "hit_points_roll": "3d8+3",
+   "speed": {
+    "walk": "20 ft.",
+    "swim": "40 ft."
+   },
+   "strength": 12,
+   "dexterity": 13,
+   "constitution": 13,
+   "intelligence": 7,
+   "wisdom": 10,
+   "charisma": 7,
+   "proficiencies": [
+    {
+     "value": 2,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 12
+   },
+   "languages": "Toadfolk",
+   "challenge_rating": 0.25,
+   "proficiency_bonus": 2,
+   "xp": 50,
+   "special_abilities": [
+    {
+     "name": "Slick Skin",
+     "desc": "A creature that grapples the toadfolk raider or touches it must succeed on a DC 11 Constitution save or be poisoned for 1 minute."
+    },
+    {
+     "name": "Long Leap",
+     "desc": "The toadfolk raider jumps up to 20 feet without a run."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The toadfolk raider makes one Bite attack and one Spear attack."
+    },
+    {
+     "name": "Bite",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d4 + 1) bludgeoning damage.",
+     "attack_bonus": 3,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d4+1"
+      }
+     ]
+    },
+    {
+     "name": "Spear",
+     "desc": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage.",
+     "attack_bonus": 3,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "1d6+1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "treewalker-stag",
+   "name": "Treewalker Stag",
+   "source": "original",
+   "size": "Large",
+   "type": "fey",
+   "alignment": "neutral",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 15
+    }
+   ],
+   "hit_points": 67,
+   "hit_dice": "9d10",
+   "hit_points_roll": "9d10+18",
+   "speed": {
+    "walk": "60 ft."
+   },
+   "strength": 16,
+   "dexterity": 18,
+   "constitution": 14,
+   "intelligence": 11,
+   "wisdom": 16,
+   "charisma": 14,
+   "proficiencies": [
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-dex",
+      "name": "Saving Throw: DEX"
+     }
+    },
+    {
+     "value": 5,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 2,
+     "proficiency": {
+      "index": "skill-nature",
+      "name": "Skill: Nature"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 15
+   },
+   "languages": "Sylvan",
+   "challenge_rating": 4,
+   "proficiency_bonus": 2,
+   "xp": 1100,
+   "special_abilities": [
+    {
+     "name": "Between Trees",
+     "desc": "Once per turn the treewalker stag can step into one tree and out of another within 60 feet."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The treewalker stag attacks once with its antlers and once with its hooves."
+    },
+    {
+     "name": "Silver Antlers",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 12 (2d8 + 3) piercing damage plus 4 (1d8) radiant damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "2d8+3"
+      },
+      {
+       "damage_type": {
+        "index": "radiant",
+        "name": "Radiant"
+       },
+       "damage_dice": "1d8"
+      }
+     ]
+    },
+    {
+     "name": "Hooves",
+     "desc": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) bludgeoning damage.",
+     "attack_bonus": 5,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "2d6+3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "tunnel-render",
+   "name": "Tunnel Render",
+   "source": "original",
+   "size": "Large",
+   "type": "monstrosity",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 18
+    }
+   ],
+   "hit_points": 95,
+   "hit_dice": "10d10",
+   "hit_points_roll": "10d10+40",
+   "speed": {
+    "walk": "30 ft.",
+    "burrow": "20 ft."
+   },
+   "strength": 20,
+   "dexterity": 12,
+   "constitution": 19,
+   "intelligence": 9,
+   "wisdom": 10,
+   "charisma": 10,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "120 ft.",
+    "tremorsense": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "its own clicks",
+   "challenge_rating": 5,
+   "proficiency_bonus": 3,
+   "xp": 1800,
+   "special_abilities": [
+    {
+     "name": "Four-Eyed Daze",
+     "desc": "A creature that starts its turn within 30 feet of the tunnel render and can see its eyes must succeed on a DC 15 Constitution save or be unable to take reactions and move at half speed until its next turn. A creature can look away."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The tunnel render makes two Digging Claw attacks and one Mandibles attack."
+    },
+    {
+     "name": "Digging Claw",
+     "desc": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.",
+     "attack_bonus": 8,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d6+5"
+      }
+     ]
+    },
+    {
+     "name": "Mandibles",
+     "desc": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 14 (2d8 + 5) slashing damage.",
+     "attack_bonus": 8,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "2d8+5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "index": "walking-siege-engine",
+   "name": "Walking Siege Engine",
+   "source": "original",
+   "size": "Huge",
+   "type": "construct",
+   "alignment": "unaligned",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 18
+    }
+   ],
+   "hit_points": 149,
+   "hit_dice": "13d12",
+   "hit_points_roll": "13d12+65",
+   "speed": {
+    "walk": "40 ft."
+   },
+   "strength": 24,
+   "dexterity": 8,
+   "constitution": 20,
+   "intelligence": 3,
+   "wisdom": 11,
+   "charisma": 1,
+   "proficiencies": [],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "poison",
+    "psychic"
+   ],
+   "condition_immunities": [
+    {
+     "index": "charmed",
+     "name": "Charmed"
+    },
+    {
+     "index": "exhaustion",
+     "name": "Exhaustion"
+    },
+    {
+     "index": "frightened",
+     "name": "Frightened"
+    },
+    {
+     "index": "paralyzed",
+     "name": "Paralyzed"
+    },
+    {
+     "index": "poisoned",
+     "name": "Poisoned"
+    }
+   ],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 10
+   },
+   "languages": "understands its maker",
+   "challenge_rating": 10,
+   "proficiency_bonus": 4,
+   "xp": 5900,
+   "special_abilities": [
+    {
+     "name": "Wall Breaker",
+     "desc": "The walking siege engine deals double damage to objects and structures."
+    },
+    {
+     "name": "Magic Resistance",
+     "desc": "The walking siege engine has advantage on saving throws against spells and other magical effects."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The walking siege engine makes two Ram Arm attacks, or one Ram Arm and one Ballista attack."
+    },
+    {
+     "name": "Ram Arm",
+     "desc": "Melee Weapon Attack: +11 to hit, reach 10 ft., one target. Hit: 23 (3d10 + 7) bludgeoning damage.",
+     "attack_bonus": 11,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "3d10+7"
+      }
+     ]
+    },
+    {
+     "name": "Ballista",
+     "desc": "Ranged Weapon Attack: +11 to hit, range 120/480 ft., one target. Hit: 29 (4d10 + 7) piercing damage.",
+     "attack_bonus": 11,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "piercing",
+        "name": "Piercing"
+       },
+       "damage_dice": "4d10+7"
+      }
+     ]
+    },
+    {
+     "name": "Boiler Vent",
+     "desc": "Steam fills a 30-foot cone. Each creature there makes a DC 17 Constitution save, taking 36 (8d8) fire damage, or half on a success.",
+     "usage": {
+      "type": "recharge on roll",
+      "dice": "1d6",
+      "min_value": 5
+     }
+    }
+   ]
+  },
+  {
+   "index": "war-chaplain",
+   "name": "War Chaplain",
+   "source": "original",
+   "size": "Medium",
+   "type": "humanoid",
+   "alignment": "any alignment",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 18
+    }
+   ],
+   "hit_points": 84,
+   "hit_dice": "13d8",
+   "hit_points_roll": "13d8+26",
+   "speed": {
+    "walk": "30 ft."
+   },
+   "strength": 16,
+   "dexterity": 10,
+   "constitution": 14,
+   "intelligence": 11,
+   "wisdom": 17,
+   "charisma": 13,
+   "proficiencies": [
+    {
+     "value": 6,
+     "proficiency": {
+      "index": "saving-throw-wis",
+      "name": "Saving Throw: WIS"
+     }
+    },
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "saving-throw-cha",
+      "name": "Saving Throw: CHA"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-religion",
+      "name": "Skill: Religion"
+     }
+    },
+    {
+     "value": 4,
+     "proficiency": {
+      "index": "skill-intimidation",
+      "name": "Skill: Intimidation"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [],
+   "damage_resistances": [],
+   "damage_immunities": [],
+   "condition_immunities": [],
+   "senses": {
+    "passive_perception": 13
+   },
+   "languages": "Common",
+   "challenge_rating": 5,
+   "proficiency_bonus": 3,
+   "xp": 1800,
+   "special_abilities": [],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The war chaplain makes two Warhammer attacks."
+    },
+    {
+     "name": "Warhammer",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage plus 9 (2d8) radiant damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "bludgeoning",
+        "name": "Bludgeoning"
+       },
+       "damage_dice": "1d8+3"
+      },
+      {
+       "damage_type": {
+        "index": "radiant",
+        "name": "Radiant"
+       },
+       "damage_dice": "2d8"
+      }
+     ]
+    },
+    {
+     "name": "Litany of War",
+     "desc": "Up to four allies within 30 feet that can hear the war chaplain each gain 10 (3d6) temporary hit points and advantage on their next attack roll.",
+     "usage": {
+      "type": "per day",
+      "times": 2
+     }
+    }
+   ]
+  },
+  {
+   "index": "yeti",
+   "name": "Yeti",
+   "source": "original",
+   "size": "Large",
+   "type": "monstrosity",
+   "alignment": "chaotic evil",
+   "armor_class": [
+    {
+     "type": "natural",
+     "value": 12
+    }
+   ],
+   "hit_points": 51,
+   "hit_dice": "6d10",
+   "hit_points_roll": "6d10+18",
+   "speed": {
+    "walk": "40 ft.",
+    "climb": "40 ft."
+   },
+   "strength": 18,
+   "dexterity": 13,
+   "constitution": 16,
+   "intelligence": 8,
+   "wisdom": 12,
+   "charisma": 7,
+   "proficiencies": [
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-perception",
+      "name": "Skill: Perception"
+     }
+    },
+    {
+     "value": 3,
+     "proficiency": {
+      "index": "skill-stealth",
+      "name": "Skill: Stealth"
+     }
+    }
+   ],
+   "damage_vulnerabilities": [
+    "fire"
+   ],
+   "damage_resistances": [],
+   "damage_immunities": [
+    "cold"
+   ],
+   "condition_immunities": [],
+   "senses": {
+    "darkvision": "60 ft.",
+    "passive_perception": 13
+   },
+   "languages": "Yeti",
+   "challenge_rating": 3,
+   "proficiency_bonus": 2,
+   "xp": 700,
+   "special_abilities": [
+    {
+     "name": "Snow Coat",
+     "desc": "The yeti has advantage on Dexterity (Stealth) checks in snow."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "desc": "The yeti uses Freezing Stare, then makes two Rime Claw attacks."
+    },
+    {
+     "name": "Rime Claw",
+     "desc": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) slashing damage plus 3 (1d6) cold damage.",
+     "attack_bonus": 6,
+     "damage": [
+      {
+       "damage_type": {
+        "index": "slashing",
+        "name": "Slashing"
+       },
+       "damage_dice": "1d6+4"
+      },
+      {
+       "damage_type": {
+        "index": "cold",
+        "name": "Cold"
+       },
+       "damage_dice": "1d6"
+      }
+     ]
+    },
+    {
+     "name": "Freezing Stare",
+     "desc": "One creature within 30 feet makes a DC 13 Constitution save. On a failure it takes 7 (2d6) cold damage and its speed is 0 until the end of its next turn."
+    }
+   ]
+  }
+ ]
+}

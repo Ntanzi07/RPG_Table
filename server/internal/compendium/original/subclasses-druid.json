@@ -1,0 +1,46 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "circle-of-the-changing-moon",
+   "class": {
+    "index": "druid",
+    "name": "Druid",
+    "url": "/api/2014/classes/druid"
+   },
+   "name": "Circle of the Changing Moon",
+   "subclass_flavor": "Druid Circle",
+   "desc": [
+    "The moon never keeps one shape, and neither do you. Your people send you out when something needs teeth."
+   ],
+   "features": [
+    {
+     "level": 2,
+     "name": "Battle Shape",
+     "desc": "You can use Wild Shape as a bonus action. While transformed, you can spend a spell slot as a bonus action to regain 1d8 hit points per slot level."
+    },
+    {
+     "level": 2,
+     "name": "Greater Shapes",
+     "desc": "Your Wild Shape can become a beast of challenge rating 1. From 6th level, the limit is your druid level divided by 3, rounded down. Swimming and flying limits still apply."
+    },
+    {
+     "level": 6,
+     "name": "Moon-Touched Claws",
+     "desc": "Your attacks in beast form count as magical."
+    },
+    {
+     "level": 10,
+     "name": "Shape of the Elements",
+     "desc": "You can spend two uses of Wild Shape at once to become an air, earth, fire, or water elemental."
+    },
+    {
+     "level": 14,
+     "name": "Many Faces",
+     "desc": "You can cast alter self at will."
+    }
+   ],
+   "source": "original"
+  }
+ ]
+}

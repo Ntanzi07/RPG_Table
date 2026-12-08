@@ -1,0 +1,186 @@
+{
+  "kind": "subraces",
+  "entries": [
+    {
+      "index": "stoneborn-dwarf",
+      "name": "Stoneborn Dwarf",
+      "race": {
+        "index": "dwarf",
+        "name": "Dwarf",
+        "url": "/api/2014/races/dwarf"
+      },
+      "desc": "Dwarves of the high peaks and deep fortresses, raised among forges and shield walls. Strong, stubborn, and used to fighting in armor.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "str",
+            "name": "STR",
+            "url": "/api/2014/ability-scores/str"
+          },
+          "bonus": 2
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "stoneborn-armor-training",
+          "name": "Stoneborn Armor Training",
+          "url": "/api/2014/traits/stoneborn-armor-training"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "common"
+    },
+    {
+      "index": "sylvan-elf",
+      "name": "Sylvan Elf",
+      "race": {
+        "index": "elf",
+        "name": "Elf",
+        "url": "/api/2014/races/elf"
+      },
+      "desc": "Elves of the old forests, quick on their feet and hard to see among the trees. They trust the bow more than walls.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "wis",
+            "name": "WIS",
+            "url": "/api/2014/ability-scores/wis"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "elf-weapon-training",
+          "name": "Elf Weapon Training",
+          "url": "/api/2014/traits/elf-weapon-training"
+        },
+        {
+          "index": "swift-stride",
+          "name": "Swift Stride",
+          "url": "/api/2014/traits/swift-stride"
+        },
+        {
+          "index": "wild-veil",
+          "name": "Wild Veil",
+          "url": "/api/2014/traits/wild-veil"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "common",
+      "speed": 35
+    },
+    {
+      "index": "shadow-elf",
+      "name": "Shadow Elf",
+      "race": {
+        "index": "elf",
+        "name": "Elf",
+        "url": "/api/2014/races/elf"
+      },
+      "desc": "Elves who made their home far below the surface, in caverns where sunlight never reaches. Their magic is born of darkness, and the sun burns their eyes.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "cha",
+            "name": "CHA",
+            "url": "/api/2014/ability-scores/cha"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "deep-darkvision",
+          "name": "Deep Darkvision",
+          "url": "/api/2014/traits/deep-darkvision"
+        },
+        {
+          "index": "light-sensitivity",
+          "name": "Light Sensitivity",
+          "url": "/api/2014/traits/light-sensitivity"
+        },
+        {
+          "index": "shadow-magic",
+          "name": "Shadow Magic",
+          "url": "/api/2014/traits/shadow-magic"
+        },
+        {
+          "index": "shadow-elf-weapon-training",
+          "name": "Shadow Elf Weapon Training",
+          "url": "/api/2014/traits/shadow-elf-weapon-training"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "common"
+    },
+    {
+      "index": "sturdyfoot-halfling",
+      "name": "Sturdyfoot Halfling",
+      "race": {
+        "index": "halfling",
+        "name": "Halfling",
+        "url": "/api/2014/races/halfling"
+      },
+      "desc": "Halflings with tougher stomachs and thicker skin than their cousins — some say there's a bit of dwarf blood in the family.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "con",
+            "name": "CON",
+            "url": "/api/2014/ability-scores/con"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "hardy-constitution",
+          "name": "Hardy Constitution",
+          "url": "/api/2014/traits/hardy-constitution"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "common"
+    },
+    {
+      "index": "woodland-gnome",
+      "name": "Woodland Gnome",
+      "race": {
+        "index": "gnome",
+        "name": "Gnome",
+        "url": "/api/2014/races/gnome"
+      },
+      "desc": "Shy gnomes of the hidden groves, who hide behind small illusions and talk with the squirrels and foxes that share their home.",
+      "ability_bonuses": [
+        {
+          "ability_score": {
+            "index": "dex",
+            "name": "DEX",
+            "url": "/api/2014/ability-scores/dex"
+          },
+          "bonus": 1
+        }
+      ],
+      "racial_traits": [
+        {
+          "index": "born-illusionist",
+          "name": "Born Illusionist",
+          "url": "/api/2014/traits/born-illusionist"
+        },
+        {
+          "index": "small-friends",
+          "name": "Small Friends",
+          "url": "/api/2014/traits/small-friends"
+        }
+      ],
+      "starting_proficiencies": [],
+      "languages": [],
+      "source": "common"
+    }
+  ]
+}

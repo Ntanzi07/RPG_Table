@@ -1,6 +1,6 @@
 import { BookMarked, Search } from 'lucide-react'
 import { createElement, useState } from 'react'
-import { useCompendiumSearch } from '../../api/hooks'
+import { useCompendiumSearch, useSourceTitle } from '../../api/hooks'
 import type { EntrySummary, SpellOut, SpellRef, Spellcasting } from '../../api/types'
 import { SpellDetails } from '../../components/SpellInfo'
 import { schoolIcon } from '../../lib/spellInfo'
@@ -23,20 +23,30 @@ export function SpellPicker({ sc, spells, resolved, onChange, scope = 'all' }: {
 }) {
   const [level, setLevel] = useState(scope === 'leveled' ? 1 : 0)
   const [q, setQ] = useState('')
-  const [allBooks, setAllBooks] = useState(false)
+  const sourceTitle = useSourceTitle()
   const res = useCompendiumSearch({
-    kind: 'spells', q, source: allBooks ? '' : 'srd-5.1',
-    filters: { class: sc.class, level: String(level) }, limit: 200,
+    kind: 'spells', q, // dos pacotes da campanha (ADR 0040)
+    filters: { class: sc.list, level: String(level) }, limit: 200,
   })
+
+  // Magias do patrono (bruxo) entram na lista dele; as que já são de bruxo não repetem.
+  const found = res.data?.items ?? []
+  const patron: EntrySummary[] = (sc.listSpells ?? [])
+    .filter((x) => x.level === level && x.name.toLowerCase().includes(q.trim().toLowerCase()) && !found.some((e) => e.slug === x.slug))
+    .map((x) => ({
+      id: x.slug, kind: 'spells', slug: x.slug, name: x.name, namePt: null, source: 'srd-5.1',
+      meta: { level: x.level, school: x.school, castingTime: x.castingTime, concentration: x.concentration, ritual: x.ritual, patron: true },
+    }))
+  const items = [...patron, ...found]
 
   const mine = new Map(spells.map((s) => [s.slug, s]))
   const subclass = new Set((sc.subclassSpells ?? []).map((s) => s.slug))
   // Círculo de cada escolhida: do motor; a recém-marcada (o motor ainda não respondeu)
   // vem da lista na tela; sem nenhum dos dois, conta como magia de círculo (não truque).
-  const shown = new Map((res.data?.items ?? []).map((e) => [e.slug, Number(e.meta.level ?? 0)]))
+  const shown = new Map(items.map((e) => [e.slug, Number(e.meta.level ?? 0)]))
   const fromEngine = new Map(resolved.map((r) => [r.slug, r.level]))
   const levelOf = (slug: string) => fromEngine.get(slug) ?? shown.get(slug)
-  const cantrips = spells.filter((s) => levelOf(s.slug) === 0).length
+  const cantrips = spells.filter((s) => levelOf(s.slug) === 0 && !subclass.has(s.slug)).length
   const leveled = spells.filter((s) => (levelOf(s.slug) ?? 1) > 0 && !subclass.has(s.slug))
   const prepared = leveled.filter((s) => s.prepared).length
   const levels = Array.from({ length: sc.maxLevel + 1 }, (_, i) => i)
@@ -82,18 +92,17 @@ export function SpellPicker({ sc, spells, resolved, onChange, scope = 'all' }: {
           <Search size={16} aria-hidden />
           <input type="search" className="search" placeholder="Buscar magia…" aria-label="Buscar magia" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <label className="inline small-note"><input type="checkbox" checked={allBooks} onChange={(e) => setAllBooks(e.target.checked)} /> incluir outros livros</label>
       </div>
 
       {res.isLoading && <Loading />}
-      {res.data && res.data.items.length === 0 && <p className="muted">Nenhuma magia de {sc.class} neste círculo{q && ' com esse nome'}.</p>}
+      {res.data && items.length === 0 && <p className="muted">Nenhuma magia de {sc.list} neste círculo{q && ' com esse nome'}.</p>}
       <ul className="spell-grid">
-        {res.data?.items.map((e) => {
+        {items.map((e) => {
           const pick = mine.get(e.slug)
           const fromSub = subclass.has(e.slug)
           const on = !!pick || fromSub
           const school = e.meta.school as string | undefined
-          const tags = [e.meta.castingTime, e.meta.concentration && 'concentração', e.meta.ritual && 'ritual', e.source !== 'srd-5.1' && 'outro livro'].filter(Boolean)
+          const tags = [e.meta.patron && 'do patrono', e.meta.castingTime, e.meta.concentration && 'concentração', e.meta.ritual && 'ritual', e.source !== 'srd-5.1' && sourceTitle(e.source)].filter(Boolean)
           return (
             <li key={e.source + e.slug} className={`spell-card ${on ? 'picked' : ''} ${!on && full ? 'locked' : ''}`}>
               <label className="spell-card-main">
@@ -105,7 +114,7 @@ export function SpellPicker({ sc, spells, resolved, onChange, scope = 'all' }: {
                 </span>
               </label>
               <div className="spell-card-side">
-                {fromSub && <span className="badge">subclasse</span>}
+                {fromSub && <span className="badge">já tem</span>}
                 {sc.mode === 'spellbook' && level > 0 && pick && (
                   <button type="button" className={`toggle small ${pick.prepared ? 'active' : ''}`} aria-pressed={pick.prepared}
                     disabled={!pick.prepared && prepared >= sc.preparedMax} onClick={() => togglePrepared(e.slug)}>

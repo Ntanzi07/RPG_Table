@@ -21,7 +21,7 @@ var (
 const upsertEntry = `-- name: UpsertEntry :batchexec
 INSERT INTO compendium_entries (kind, slug, name, name_pt, source, meta, data, data_pt, updated_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())
-ON CONFLICT (kind, source, slug) DO UPDATE
+ON CONFLICT (kind, source, slug, campaign_id) DO UPDATE
 SET name = EXCLUDED.name,
     name_pt = EXCLUDED.name_pt,
     meta = EXCLUDED.meta,

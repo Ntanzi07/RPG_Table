@@ -1,0 +1,361 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "the-fey-sovereign",
+   "class": {
+    "index": "warlock",
+    "name": "Warlock",
+    "url": "/api/2014/classes/warlock"
+   },
+   "name": "The Fey Sovereign",
+   "subclass_flavor": "Otherworldly Patron",
+   "desc": [
+    "Your patron rules a court where it is always dusk. It finds mortals charming, the way one finds kittens charming."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Royal Presence",
+     "desc": "As an action, each creature in a 10-foot cube around you makes a Wisdom save or is charmed or frightened by you (your choice) until the end of your next turn. Once per short or long rest."
+    },
+    {
+     "level": 6,
+     "name": "Vanishing Bow",
+     "desc": "When you take damage, you can use your reaction to become invisible and teleport up to 60 feet. The invisibility ends at the start of your next turn, or when you attack or cast a spell. Once per short or long rest."
+    },
+    {
+     "level": 10,
+     "name": "Unimpressed",
+     "desc": "You cannot be charmed. When a creature tries, you can use your reaction to turn the charm back on it: it makes a Wisdom save or is charmed by you for 1 minute or until it takes damage."
+    },
+    {
+     "level": 14,
+     "name": "Lost in the Dusk",
+     "desc": "As an action, choose a creature within 60 feet. It makes a Wisdom save or is charmed or frightened (your choice) for 1 minute while you concentrate, lost in an illusory twilight realm. It ends early if the creature takes damage. Once per short or long rest."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-1",
+       "type": "level",
+       "name": "Warlock 1"
+      }
+     ],
+     "spell": {
+      "index": "faerie-fire",
+      "name": "Faerie Fire",
+      "url": "/api/2014/spells/faerie-fire"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-1",
+       "type": "level",
+       "name": "Warlock 1"
+      }
+     ],
+     "spell": {
+      "index": "sleep",
+      "name": "Sleep",
+      "url": "/api/2014/spells/sleep"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-3",
+       "type": "level",
+       "name": "Warlock 3"
+      }
+     ],
+     "spell": {
+      "index": "calm-emotions",
+      "name": "Calm Emotions",
+      "url": "/api/2014/spells/calm-emotions"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-3",
+       "type": "level",
+       "name": "Warlock 3"
+      }
+     ],
+     "spell": {
+      "index": "misty-step",
+      "name": "Misty Step",
+      "url": "/api/2014/spells/misty-step"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-5",
+       "type": "level",
+       "name": "Warlock 5"
+      }
+     ],
+     "spell": {
+      "index": "blink",
+      "name": "Blink",
+      "url": "/api/2014/spells/blink"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-5",
+       "type": "level",
+       "name": "Warlock 5"
+      }
+     ],
+     "spell": {
+      "index": "plant-growth",
+      "name": "Plant Growth",
+      "url": "/api/2014/spells/plant-growth"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-7",
+       "type": "level",
+       "name": "Warlock 7"
+      }
+     ],
+     "spell": {
+      "index": "dominate-beast",
+      "name": "Dominate Beast",
+      "url": "/api/2014/spells/dominate-beast"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-7",
+       "type": "level",
+       "name": "Warlock 7"
+      }
+     ],
+     "spell": {
+      "index": "greater-invisibility",
+      "name": "Greater Invisibility",
+      "url": "/api/2014/spells/greater-invisibility"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-9",
+       "type": "level",
+       "name": "Warlock 9"
+      }
+     ],
+     "spell": {
+      "index": "dominate-person",
+      "name": "Dominate Person",
+      "url": "/api/2014/spells/dominate-person"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-9",
+       "type": "level",
+       "name": "Warlock 9"
+      }
+     ],
+     "spell": {
+      "index": "seeming",
+      "name": "Seeming",
+      "url": "/api/2014/spells/seeming"
+     }
+    }
+   ]
+  },
+  {
+   "index": "the-thing-beyond",
+   "class": {
+    "index": "warlock",
+    "name": "Warlock",
+    "url": "/api/2014/classes/warlock"
+   },
+   "name": "The Thing Beyond",
+   "subclass_flavor": "Otherworldly Patron",
+   "desc": [
+    "It is older than the stars and has not noticed you. You found a thread of its dreaming mind, and you pulled."
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Silent Voice",
+     "desc": "You can speak telepathically to any creature you can see within 30 feet, as long as it understands a language."
+    },
+    {
+     "level": 6,
+     "name": "Warped Odds",
+     "desc": "When a creature attacks you, you can use your reaction to give the roll disadvantage. If it misses, your next attack against it before the end of your next turn has advantage. Once per short or long rest."
+    },
+    {
+     "level": 10,
+     "name": "Walled Mind",
+     "desc": "Your thoughts cannot be read unless you allow it. You have resistance to psychic damage, and a creature that deals psychic damage to you takes the same amount."
+    },
+    {
+     "level": 14,
+     "name": "Hollow Servant",
+     "desc": "As an action, touch an incapacitated humanoid. It is charmed by you until remove curse ends it, or until you use this again. You can speak with it telepathically on the same plane."
+    }
+   ],
+   "source": "original",
+   "spells": [
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-1",
+       "type": "level",
+       "name": "Warlock 1"
+      }
+     ],
+     "spell": {
+      "index": "hideous-laughter",
+      "name": "Hideous Laughter",
+      "url": "/api/2014/spells/hideous-laughter"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-1",
+       "type": "level",
+       "name": "Warlock 1"
+      }
+     ],
+     "spell": {
+      "index": "bane",
+      "name": "Bane",
+      "url": "/api/2014/spells/bane"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-3",
+       "type": "level",
+       "name": "Warlock 3"
+      }
+     ],
+     "spell": {
+      "index": "detect-thoughts",
+      "name": "Detect Thoughts",
+      "url": "/api/2014/spells/detect-thoughts"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-3",
+       "type": "level",
+       "name": "Warlock 3"
+      }
+     ],
+     "spell": {
+      "index": "suggestion",
+      "name": "Suggestion",
+      "url": "/api/2014/spells/suggestion"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-5",
+       "type": "level",
+       "name": "Warlock 5"
+      }
+     ],
+     "spell": {
+      "index": "clairvoyance",
+      "name": "Clairvoyance",
+      "url": "/api/2014/spells/clairvoyance"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-5",
+       "type": "level",
+       "name": "Warlock 5"
+      }
+     ],
+     "spell": {
+      "index": "sending",
+      "name": "Sending",
+      "url": "/api/2014/spells/sending"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-7",
+       "type": "level",
+       "name": "Warlock 7"
+      }
+     ],
+     "spell": {
+      "index": "dominate-beast",
+      "name": "Dominate Beast",
+      "url": "/api/2014/spells/dominate-beast"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-7",
+       "type": "level",
+       "name": "Warlock 7"
+      }
+     ],
+     "spell": {
+      "index": "black-tentacles",
+      "name": "Black Tentacles",
+      "url": "/api/2014/spells/black-tentacles"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-9",
+       "type": "level",
+       "name": "Warlock 9"
+      }
+     ],
+     "spell": {
+      "index": "dominate-person",
+      "name": "Dominate Person",
+      "url": "/api/2014/spells/dominate-person"
+     }
+    },
+    {
+     "prerequisites": [
+      {
+       "index": "warlock-9",
+       "type": "level",
+       "name": "Warlock 9"
+      }
+     ],
+     "spell": {
+      "index": "telekinesis",
+      "name": "Telekinesis",
+      "url": "/api/2014/spells/telekinesis"
+     }
+    }
+   ]
+  }
+ ]
+}

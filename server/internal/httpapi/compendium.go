@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -14,9 +15,37 @@ import (
 	"rpgtable/internal/db/sqlc"
 )
 
-// GET /api/compendium/kinds → [{"kind":"spells","total":319}, ...]
+// contentScope: o que a pessoa vê no compêndio (ADR 0040). Numa campanha: o SRD, os pacotes
+// que o mestre ligou e o conteúdo da mesa dela. Fora de campanha: todos os pacotes.
+type contentScope struct {
+	campaign pgtype.UUID
+	packages []string    // nil = todos
+	source   pgtype.Text // ?source=: só este pacote ("mesa" = o da campanha)
+}
+
+func (s *Server) contentScope(w http.ResponseWriter, r *http.Request) (sc contentScope, ok bool) {
+	c, member, err := s.findCampaign(r)
+	if err != nil {
+		internalError(w, err)
+		return sc, false
+	}
+	if member {
+		sc.campaign = c.ID
+		sc.packages = append([]string{compendium.SourceSRD}, c.Packages...)
+	}
+	if src := strings.TrimSpace(r.URL.Query().Get("source")); src != "" {
+		sc.source = pgtype.Text{String: src, Valid: true}
+	}
+	return sc, true
+}
+
+// GET /api/compendium/kinds?source= → [{"kind":"spells","total":319}, ...]
 func (s *Server) handleCompendiumKinds(w http.ResponseWriter, r *http.Request) {
-	rows, err := s.queries.CountByKind(r.Context())
+	sc, ok := s.contentScope(w, r)
+	if !ok {
+		return
+	}
+	rows, err := s.queries.CountByKind(r.Context(), sqlc.CountByKindParams{Campaign: sc.campaign, Packages: sc.packages, Source: sc.source})
 	if err != nil {
 		internalError(w, err)
 		return
@@ -40,12 +69,16 @@ func (s *Server) handleCompendiumSearch(w http.ResponseWriter, r *http.Request) 
 	limit := clampInt(qs.Get("limit"), 50, 1, 200)
 	offset := clampInt(qs.Get("offset"), 0, 0, 1_000_000)
 
-	params := sqlc.SearchEntriesParams{Lim: int32(limit), Off: int32(offset)}
+	sc, ok := s.contentScope(w, r)
+	if !ok {
+		return
+	}
+	params := sqlc.SearchEntriesParams{
+		Campaign: sc.campaign, Packages: sc.packages, Source: sc.source,
+		Lim: int32(limit), Off: int32(offset),
+	}
 	if k := strings.TrimSpace(qs.Get("kind")); k != "" {
 		params.Kind = pgtype.Text{String: k, Valid: true}
-	}
-	if src := strings.TrimSpace(qs.Get("source")); src != "" {
-		params.Source = pgtype.Text{String: src, Valid: true}
 	}
 	// Filtros por tipo (compendium/filters.go): só valem com o tipo escolhido.
 	if params.Kind.Valid {
@@ -81,7 +114,13 @@ func (s *Server) handleCompendiumFacets(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
-	rows, err := s.queries.Facets(r.Context(), sqlc.FacetsParams{Kind: kind, Keys: keys})
+	sc, ok := s.contentScope(w, r)
+	if !ok {
+		return
+	}
+	rows, err := s.queries.Facets(r.Context(), sqlc.FacetsParams{
+		Kind: kind, Keys: keys, Campaign: sc.campaign, Packages: sc.packages, Source: sc.source,
+	})
 	if err != nil {
 		internalError(w, err)
 		return
@@ -108,8 +147,12 @@ func numeric(v *float64) pgtype.Numeric {
 
 // GET /api/compendium/{kind}/{slug} → entrada completa.
 func (s *Server) handleCompendiumGet(w http.ResponseWriter, r *http.Request) {
+	sc, ok := s.contentScope(w, r)
+	if !ok {
+		return
+	}
 	e, err := s.queries.GetEntry(r.Context(), sqlc.GetEntryParams{
-		Kind: r.PathValue("kind"), Slug: r.PathValue("slug"),
+		Kind: r.PathValue("kind"), Slug: r.PathValue("slug"), Campaign: sc.campaign, Packages: sc.packages,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "não encontrado no compêndio")
@@ -122,14 +165,48 @@ func (s *Server) handleCompendiumGet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, e)
 }
 
-// GET /api/compendium/sources → [{"source","title","entries"}] (filtro por livro)
+type packageOut struct {
+	Source  string                `json:"source"`
+	Title   string                `json:"title"`
+	Enabled bool                  `json:"enabled"` // vale na campanha da requisição
+	Entries int64                 `json:"entries"`
+	Kinds   []sqlc.CountByKindRow `json:"kinds"` // o que tem dentro, do tipo mais numeroso ao menor
+}
+
+// GET /api/compendium/sources → todos os pacotes, com os ligados marcados. Dentro de uma
+// campanha, o conteúdo da mesa vem por último, como um pacote (só se houver algum).
 func (s *Server) handleCompendiumSources(w http.ResponseWriter, r *http.Request) {
+	sc, ok := s.contentScope(w, r)
+	if !ok {
+		return
+	}
 	rows, err := s.queries.ListSources(r.Context())
 	if err != nil {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, rows)
+	counts, err := s.queries.CountBySourceKind(r.Context(), sc.campaign)
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	rows = append(rows, sqlc.ListSourcesRow{Source: compendium.SourceMesa, Title: "Conteúdo da mesa"})
+	out := make([]packageOut, 0, len(rows))
+	for _, src := range rows {
+		mesa := src.Source == compendium.SourceMesa
+		p := packageOut{Source: src.Source, Title: src.Title, Kinds: []sqlc.CountByKindRow{},
+			Enabled: mesa || sc.packages == nil || slices.Contains(sc.packages, src.Source)}
+		for _, c := range counts {
+			if c.Source == src.Source {
+				p.Kinds = append(p.Kinds, sqlc.CountByKindRow{Kind: c.Kind, Total: c.Total})
+				p.Entries += c.Total
+			}
+		}
+		if !mesa || p.Entries > 0 {
+			out = append(out, p)
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // GET /api/compendium/credits → texto de licença/atribuição (exigido pela CC-BY).

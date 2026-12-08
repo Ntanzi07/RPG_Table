@@ -3,10 +3,12 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../api/client'
 import { useCharacter, usePreview, useProgression, useSaveCharacter } from '../../api/hooks'
-import { isFull, type Ability, type CharacterFull, type Computed, type Sheet } from '../../api/types'
+import { isFull, type CharacterFull, type Computed, type Sheet } from '../../api/types'
 import { ErrorBox, Loading } from '../../components/common'
 import { FeatureDesc } from '../../components/ProgressionTable'
-import { ABILITIES, ABILITY_NAME_PT, signed } from '../../lib/format'
+import { ContentCampaign } from '../../lib/campaign'
+import { signed } from '../../lib/format'
+import { FeatureChoiceList } from './FeatureChoices'
 import { SpellPicker } from './SpellPicker'
 import { ChoiceCards } from './wizard/steps'
 
@@ -28,7 +30,7 @@ export function LevelUpPage() {
       </div>
     )
   }
-  return <LevelUp key={data.session.levelUp.to} c={data} />
+  return <ContentCampaign value={data.campaignId ?? 'none'}><LevelUp key={data.session.levelUp.to} c={data} /></ContentCampaign>
 }
 
 function LevelUp({ c }: { c: CharacterFull }) {
@@ -58,7 +60,10 @@ function LevelUp({ c }: { c: CharacterFull }) {
     .map((l) => ({ ...l, features: l.features.filter((f) => l.level > fromLevel || (needsSub && f.subclass)) }))
     .filter((l) => l.features.length > 0)
   const features = levels.flatMap((l) => l.features)
-  const asiCount = features.filter((f) => /ability score improvement/i.test(f.name)).length
+  // Só as escolhas novas, as que tinham ficado para trás, as que ganharam vaga (táticas) e as invocações (dá para trocar ao subir).
+  const settled = new Map(c.computed.choices.filter((x) => x.done).map((x) => [x.key, x.choose]))
+  const choices = (after.data?.choices ?? []).filter((x) =>
+    (settled.get(x.key) ?? -1) < x.choose ? !x.optional || x.level > fromLevel : x.class === cl.class && (x.level > fromLevel || x.type === 'invocation'))
   const sc = after.data?.spellcasting[0]
   const casts = !!sc?.mode && (sc.cantripsKnown > 0 || sc.maxLevel > 0)
 
@@ -103,7 +108,7 @@ function LevelUp({ c }: { c: CharacterFull }) {
         ) : prog.data && <p className="muted">Nenhum recurso novo de classe neste nível — só os números acima.</p>}
       </section>
 
-      {(needsSub || asiCount > 0 || casts) && <h2>Suas escolhas</h2>}
+      {(needsSub || choices.length > 0 || casts) && <h2>Suas escolhas</h2>}
 
       {needsSub && (
         <section className="levelup-choice">
@@ -115,10 +120,7 @@ function LevelUp({ c }: { c: CharacterFull }) {
         </section>
       )}
 
-      {asiCount > 0 && (
-        <AbilityIncrease count={asiCount} base={c.sheet.abilityAdjust} computed={after.data}
-          onChange={(adj) => set('abilityAdjust', adj)} />
-      )}
+      {choices.length > 0 && <FeatureChoiceList list={choices} s={s} set={set} computed={after.data} />}
 
       {casts && sc && after.data && (
         <section className="levelup-choice">
@@ -162,41 +164,5 @@ function Report({ before, after }: { before?: Computed; after?: Computed }) {
         <div key={k}><dt className="label">{k}</dt><dd><span className="muted">{x}</span><ArrowRight size={14} aria-hidden /><strong>{y}</strong></dd></div>
       ))}
     </dl>
-  )
-}
-
-// Aumento de valor de atributo: a cada ASI, +2 num atributo ou +1 em dois (máx. 20).
-// Guardado em abilityAdjust (o "ajuste" que já existe na ficha), por cima do que já havia.
-function AbilityIncrease({ count, base, computed, onChange }: {
-  count: number; base: Sheet['abilityAdjust']; computed?: Computed; onChange: (adj: Sheet['abilityAdjust']) => void
-}) {
-  const [picks, setPicks] = useState<(Ability | '')[]>(Array(count * 2).fill(''))
-  function pick(i: number, a: Ability | '') {
-    const next = picks.map((p, j) => (j === i ? a : p))
-    setPicks(next)
-    const adj = { ...base }
-    for (const p of next) if (p) adj[p] = (adj[p] ?? 0) + 1
-    onChange(adj)
-  }
-  const over = ABILITIES.filter((a) => (computed?.abilities[a]?.score ?? 0) > 20)
-  return (
-    <section className="levelup-choice">
-      <h3>Aumento de atributo{count > 1 && ` (×${count})`}</h3>
-      <p className="muted">Dois pontos: +1 em dois atributos, ou os dois no mesmo (+2). Nenhum passa de 20.</p>
-      <div className="asi-picks">
-        {picks.map((p, i) => (
-          <label key={i} className="field">
-            <span className="label">+1</span>
-            <select value={p} onChange={(e) => pick(i, e.target.value as Ability | '')}>
-              <option value="">— escolha —</option>
-              {ABILITIES.map((a) => (
-                <option key={a} value={a}>{ABILITY_NAME_PT[a]} ({computed?.abilities[a]?.score ?? '…'})</option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
-      {over.length > 0 && <p className="warn">Passou de 20: {over.map((a) => ABILITY_NAME_PT[a]).join(', ')}.</p>}
-    </section>
   )
 }

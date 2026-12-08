@@ -11,6 +11,33 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const changeTokenHP = `-- name: ChangeTokenHP :exec
+UPDATE map_tokens SET hp_current = greatest(0, least($1::int, coalesce(hp_current, $1::int) + $2::int)),
+    updated_at = now()
+WHERE id = $3
+`
+
+type ChangeTokenHPParams struct {
+	HpMax int32       `json:"hpMax"`
+	Delta int32       `json:"delta"`
+	ID    pgtype.UUID `json:"id"`
+}
+
+// Dano (delta negativo) ou cura numa instrução só: dois cliques rápidos somam.
+func (q *Queries) ChangeTokenHP(ctx context.Context, arg ChangeTokenHPParams) error {
+	_, err := q.db.Exec(ctx, changeTokenHP, arg.HpMax, arg.Delta, arg.ID)
+	return err
+}
+
+const clearInitiatives = `-- name: ClearInitiatives :exec
+UPDATE map_tokens SET initiative = NULL WHERE map_id = $1
+`
+
+func (q *Queries) ClearInitiatives(ctx context.Context, mapID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, clearInitiatives, mapID)
+	return err
+}
+
 const countMonsterTokens = `-- name: CountMonsterTokens :one
 SELECT count(*) FROM map_tokens WHERE map_id = $1 AND monster_slug = $2
 `
@@ -31,7 +58,7 @@ func (q *Queries) CountMonsterTokens(ctx context.Context, arg CountMonsterTokens
 const createToken = `-- name: CreateToken :one
 INSERT INTO map_tokens (map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-RETURNING id, map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden, created_at, updated_at
+RETURNING id, map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden, created_at, updated_at, hp_current, hp_max, initiative
 `
 
 type CreateTokenParams struct {
@@ -75,6 +102,9 @@ func (q *Queries) CreateToken(ctx context.Context, arg CreateTokenParams) (MapTo
 		&i.Hidden,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.HpCurrent,
+		&i.HpMax,
+		&i.Initiative,
 	)
 	return i, err
 }
@@ -94,11 +124,13 @@ const getMonsterForToken = `-- name: GetMonsterForToken :one
 SELECT name, coalesce(data->>'size', 'Medium')::text AS size
 FROM compendium_entries
 WHERE kind = 'monsters' AND slug = $1 AND source = $2
+  AND (campaign_id IS NULL OR campaign_id = $3::uuid)
 `
 
 type GetMonsterForTokenParams struct {
-	Slug   string `json:"slug"`
-	Source string `json:"source"`
+	Slug     string      `json:"slug"`
+	Source   string      `json:"source"`
+	Campaign pgtype.UUID `json:"campaign"`
 }
 
 type GetMonsterForTokenRow struct {
@@ -106,16 +138,16 @@ type GetMonsterForTokenRow struct {
 	Size string `json:"size"`
 }
 
-// Nome e tamanho do monstro, na fonte exata escolhida.
+// Nome e tamanho do monstro, na fonte exata escolhida (a mesa é a da campanha).
 func (q *Queries) GetMonsterForToken(ctx context.Context, arg GetMonsterForTokenParams) (GetMonsterForTokenRow, error) {
-	row := q.db.QueryRow(ctx, getMonsterForToken, arg.Slug, arg.Source)
+	row := q.db.QueryRow(ctx, getMonsterForToken, arg.Slug, arg.Source, arg.Campaign)
 	var i GetMonsterForTokenRow
 	err := row.Scan(&i.Name, &i.Size)
 	return i, err
 }
 
 const getToken = `-- name: GetToken :one
-SELECT id, map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden, created_at, updated_at FROM map_tokens WHERE id = $1
+SELECT id, map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden, created_at, updated_at, hp_current, hp_max, initiative FROM map_tokens WHERE id = $1
 `
 
 func (q *Queries) GetToken(ctx context.Context, id pgtype.UUID) (MapToken, error) {
@@ -135,6 +167,9 @@ func (q *Queries) GetToken(ctx context.Context, id pgtype.UUID) (MapToken, error
 		&i.Hidden,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.HpCurrent,
+		&i.HpMax,
+		&i.Initiative,
 	)
 	return i, err
 }
@@ -142,13 +177,17 @@ func (q *Queries) GetToken(ctx context.Context, id pgtype.UUID) (MapToken, error
 const listTokens = `-- name: ListTokens :many
 
 SELECT t.id, t.map_id, t.kind, t.character_id, t.monster_slug, t.monster_source,
-       t.label, t.size, t.col, t.row, t.hidden,
+       t.label, t.size, t.col, t.row, t.hidden, t.hp_current, t.hp_max, t.initiative,
        c.photo AS character_photo, c.name AS character_name,
-       coalesce(e.data->>'speed', '')::text AS monster_speed
+       coalesce(e.data->>'speed', '')::text AS monster_speed,
+       coalesce(e.data->>'hit_points', '')::text AS monster_hp,
+       coalesce(e.data->>'dexterity', '')::text AS monster_dex
 FROM map_tokens t
+JOIN maps m ON m.id = t.map_id
 LEFT JOIN characters c ON c.id = t.character_id
 LEFT JOIN compendium_entries e
        ON e.kind = 'monsters' AND e.slug = t.monster_slug AND e.source = t.monster_source
+      AND (e.campaign_id IS NULL OR e.campaign_id = m.campaign_id)
 WHERE t.map_id = $1
 ORDER BY t.created_at
 `
@@ -165,9 +204,14 @@ type ListTokensRow struct {
 	Col            int32       `json:"col"`
 	Row            int32       `json:"row"`
 	Hidden         bool        `json:"hidden"`
+	HpCurrent      pgtype.Int4 `json:"hpCurrent"`
+	HpMax          pgtype.Int4 `json:"hpMax"`
+	Initiative     pgtype.Int4 `json:"initiative"`
 	CharacterPhoto pgtype.Text `json:"characterPhoto"`
 	CharacterName  pgtype.Text `json:"characterName"`
 	MonsterSpeed   string      `json:"monsterSpeed"`
+	MonsterHp      string      `json:"monsterHp"`
+	MonsterDex     string      `json:"monsterDex"`
 }
 
 // Tokens no mapa (ADR 0020).
@@ -195,9 +239,14 @@ func (q *Queries) ListTokens(ctx context.Context, mapID pgtype.UUID) ([]ListToke
 			&i.Col,
 			&i.Row,
 			&i.Hidden,
+			&i.HpCurrent,
+			&i.HpMax,
+			&i.Initiative,
 			&i.CharacterPhoto,
 			&i.CharacterName,
 			&i.MonsterSpeed,
+			&i.MonsterHp,
+			&i.MonsterDex,
 		); err != nil {
 			return nil, err
 		}
@@ -209,10 +258,39 @@ func (q *Queries) ListTokens(ctx context.Context, mapID pgtype.UUID) ([]ListToke
 	return items, nil
 }
 
+const setTokenInitiative = `-- name: SetTokenInitiative :exec
+UPDATE map_tokens SET initiative = $2, updated_at = now() WHERE id = $1
+`
+
+type SetTokenInitiativeParams struct {
+	ID         pgtype.UUID `json:"id"`
+	Initiative pgtype.Int4 `json:"initiative"`
+}
+
+func (q *Queries) SetTokenInitiative(ctx context.Context, arg SetTokenInitiativeParams) error {
+	_, err := q.db.Exec(ctx, setTokenInitiative, arg.ID, arg.Initiative)
+	return err
+}
+
+const setTokenMaxHP = `-- name: SetTokenMaxHP :exec
+UPDATE map_tokens SET hp_max = $1::int, hp_current = NULL, updated_at = now() WHERE id = $2
+`
+
+type SetTokenMaxHPParams struct {
+	HpMax int32       `json:"hpMax"`
+	ID    pgtype.UUID `json:"id"`
+}
+
+// Muda o máximo e volta para cheio.
+func (q *Queries) SetTokenMaxHP(ctx context.Context, arg SetTokenMaxHPParams) error {
+	_, err := q.db.Exec(ctx, setTokenMaxHP, arg.HpMax, arg.ID)
+	return err
+}
+
 const updateToken = `-- name: UpdateToken :one
 UPDATE map_tokens SET label = $2, size = $3, col = $4, row = $5, hidden = $6, updated_at = now()
 WHERE id = $1
-RETURNING id, map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden, created_at, updated_at
+RETURNING id, map_id, kind, character_id, monster_slug, monster_source, label, size, col, row, hidden, created_at, updated_at, hp_current, hp_max, initiative
 `
 
 type UpdateTokenParams struct {
@@ -248,6 +326,9 @@ func (q *Queries) UpdateToken(ctx context.Context, arg UpdateTokenParams) (MapTo
 		&i.Hidden,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.HpCurrent,
+		&i.HpMax,
+		&i.Initiative,
 	)
 	return i, err
 }

@@ -1,0 +1,125 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "school-of-planar-cartography",
+      "class": {
+        "index": "wizard",
+        "name": "Wizard",
+        "url": "/api/2014/classes/wizard"
+      },
+      "name": "School of Planar Cartography",
+      "subclass_flavor": "Arcane Tradition",
+      "desc": [
+        "Wizards who draw maps of what has no ground: the paths between worlds that run through the Rift. To them, distance is just a miscalculation."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Living Map",
+          "desc": "You gain proficiency with cartographer's tools. The gold and time you must spend to copy a conjuration spell into your spellbook is halved."
+        },
+        {
+          "level": 2,
+          "name": "Calculated Step",
+          "desc": "As a bonus action, you teleport up to 10 feet to an unoccupied space you can see. Uses: your Intelligence modifier (minimum of 1) per long rest."
+        },
+        {
+          "level": 6,
+          "name": "Shortcut",
+          "desc": "When you cast a spell that teleports you, you can bring along one willing creature within 5 feet of you, even if the spell normally doesn't allow it."
+        },
+        {
+          "level": 10,
+          "name": "Controlled Rift",
+          "desc": "As an action, you open two 5-foot portals at points within 60 feet, linked to each other until the end of your next turn: whoever enters one comes out of the other. Once per short or long rest."
+        },
+        {
+          "level": 14,
+          "name": "Master of Paths",
+          "desc": "You always have teleportation circle prepared (it doesn't count against your prepared spells) and can cast it once per long rest without expending a spell slot. Your teleportation spells never miss their destination."
+        }
+      ],
+      "source": "common",
+      "proficiencies": [
+        {
+          "index": "cartographers-tools",
+          "name": "Cartographer's Tools",
+          "url": "/api/2014/proficiencies/cartographers-tools"
+        }
+      ]
+    },
+    {
+      "index": "school-of-binding",
+      "class": {
+        "index": "wizard",
+        "name": "Wizard",
+        "url": "/api/2014/classes/wizard"
+      },
+      "name": "School of Binding",
+      "subclass_flavor": "Arcane Tradition",
+      "desc": [
+        "In Nysara, whatever has a true name can be bound. These wizards study seals, circles, and contracts — and bind what crosses the Rift."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Protective Seal",
+          "desc": "The gold and time you must spend to copy an abjuration spell into your spellbook is halved. When you cast a spell of 1st level or higher, an ally within 30 feet gains temporary hit points equal to twice the spell's level."
+        },
+        {
+          "level": 6,
+          "name": "Firm Circle",
+          "desc": "Fiends, celestials, fey, elementals, and aberrations have disadvantage on saving throws against your abjuration spells."
+        },
+        {
+          "level": 10,
+          "name": "Double Seal",
+          "desc": "When you cast banishment, hold person, or hold monster, you can target one more creature than the spell allows. Once per long rest."
+        },
+        {
+          "level": 14,
+          "name": "True Name",
+          "desc": "Once per long rest, as an action, you speak the true name of a creature within 60 feet: it must succeed on a Charisma saving throw against your spell save DC or be charmed by you for 1 minute (concentration), and it can't attack you."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "school-of-riftglass",
+      "class": {
+        "index": "wizard",
+        "name": "Wizard",
+        "url": "/api/2014/classes/wizard"
+      },
+      "name": "School of Riftglass",
+      "subclass_flavor": "Arcane Tradition",
+      "desc": [
+        "Where the Rift touched the sand, a black glass was born that traps light and force. These wizards cut it into shields, lenses, and prisms that bend spells."
+      ],
+      "features": [
+        {
+          "level": 2,
+          "name": "Glass Shield",
+          "desc": "As a bonus action, you create a glass shield: +2 to your AC until the start of your next turn. Uses: your Intelligence modifier (minimum of 1) per long rest."
+        },
+        {
+          "level": 6,
+          "name": "Refraction",
+          "desc": "When you miss with a spell attack roll, you can use your reaction to repeat the attack against another creature within 10 feet of the original target. Once per short or long rest."
+        },
+        {
+          "level": 10,
+          "name": "Prism",
+          "desc": "When you cast a wizard spell that deals radiant or force damage, you add your Intelligence modifier to one of the damage rolls."
+        },
+        {
+          "level": 14,
+          "name": "Glass Cathedral",
+          "desc": "Once per long rest, as an action, you raise a 20-foot-radius glass dome centered on you for 1 minute (concentration): you and allies inside it have resistance to damage from spells."
+        }
+      ],
+      "source": "common"
+    }
+  ]
+}

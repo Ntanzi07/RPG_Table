@@ -9,18 +9,24 @@ import { displayName, KIND_PT } from '../../lib/format'
 import { ALL_FILTER_PARAMS, FILTER_PARAMS, formatCR } from '../../lib/compendiumFilters'
 import { CompendiumNav } from './CompendiumNav'
 import { KindFilters } from './KindFilters'
+import { PackageShelf } from './PackageShelf'
 
 const PAGE = 50
 
-// /compendio?kind=spells&q=fire&p=0
+// /compendio?source=common&kind=spells&q=fire&p=0
+// Sem nada escolhido, a entrada são os pacotes da campanha (ADR 0040).
 // Os filtros ficam na URL: dá para voltar, recarregar e mandar o link para alguém.
 export function CompendiumPage() {
   const [params, setParams] = useSearchParams()
   const kind = params.get('kind') ?? ''
   const q = params.get('q') ?? ''
   const page = Number(params.get('p') ?? 0)
-  const source = params.get('source') ?? ''
   const sources = useSources()
+  const packages = (sources.data ?? []).filter((p) => p.enabled)
+  // link antigo para um pacote que a campanha não usa: vale como "todos"
+  const wanted = params.get('source') ?? ''
+  const source = sources.data && !packages.some((p) => p.source === wanted) ? '' : wanted
+  const shelf = !kind && !q && !source
   const filters = Object.fromEntries((FILTER_PARAMS[kind] ?? []).map((f) => [f, params.get(f) ?? '']))
   const res = useCompendiumSearch({ kind, q, source, filters, limit: PAGE, offset: page * PAGE })
 
@@ -31,6 +37,10 @@ export function CompendiumPage() {
     if (k !== 'p') next.delete('p')
     // trocar o tipo descarta os filtros do tipo anterior (escola não faz sentido em monstro)
     if (k === 'kind') ALL_FILTER_PARAMS.forEach((f) => next.delete(f))
+    // e trocar de pacote larga o tipo que ele não tem, com os filtros junto
+    if (k === 'source' && v && kind && !packages.find((p) => p.source === v)?.kinds.some((x) => x.kind === kind)) {
+      for (const f of ['kind', ...ALL_FILTER_PARAMS]) next.delete(f)
+    }
     setParams(next, { replace: k === 'q' })
   }
   const clearFilters = () => {
@@ -49,7 +59,7 @@ export function CompendiumPage() {
   return (
     <Page title="Compêndio">
       <div className="compendium-hub">
-        <CompendiumNav kind={kind} sub={subParam ? params.get(subParam) ?? '' : ''} set={setParam} />
+        <CompendiumNav kind={kind} source={source} sub={subParam ? params.get(subParam) ?? '' : ''} set={setParam} />
         <div className="compendium-main">
           <div className="compendium-top">
             <div className="search-box">
@@ -64,45 +74,48 @@ export function CompendiumPage() {
               )}
             </div>
             <label className="field source-field">
-              <span>Livro</span>
+              <span>Pacote</span>
               <select value={source} onChange={(e) => setParam('source', e.target.value)}>
                 <option value="">Todos</option>
-                <option value="mesa">Da mesa</option>
-                {sources.data?.map((s) => <option key={s.source} value={s.source}>{s.title} ({s.entries})</option>)}
+                {packages.map((s) => <option key={s.source} value={s.source}>{s.title} ({s.entries})</option>)}
               </select>
             </label>
           </div>
 
-          <KindFilters kind={kind} values={filters} set={setParam} clear={clearFilters} />
+          <KindFilters kind={kind} source={source} values={filters} set={setParam} clear={clearFilters} />
 
-          <ErrorBox error={res.error} />
-          <p className="result-count label" aria-live="polite">
-            {res.isLoading ? 'buscando…' : `${total.toLocaleString('pt-BR')} ${total === 1 ? 'resultado' : 'resultados'}`}
-            {pages > 1 && ` · página ${page + 1} de ${pages}`}
-          </p>
-          {res.isLoading && <Loading />}
-          {res.data && res.data.items.length === 0 && (
-            <div className="empty">
-              <p>Nada encontrado{q ? <> para <strong>“{q}”</strong></> : ''}.</p>
-              <p className="muted">Tente outro nome (em inglês costuma achar mais), ou tire os filtros.</p>
-            </div>
-          )}
-          {res.data && res.data.items.length > 0 && (
-            <ul className="entry-list">
-              {res.data.items.map((e) => <EntryRow key={`${e.kind}/${e.source}/${e.slug}`} e={e} showKind={!kind} />)}
-            </ul>
-          )}
+          <ErrorBox error={sources.error ?? res.error} />
+          {shelf ? (sources.isLoading ? <Loading /> : <PackageShelf packages={packages} open={(src) => setParam('source', src)} />) : (
+            <>
+              <p className="result-count label" aria-live="polite">
+                {res.isLoading ? 'buscando…' : `${total.toLocaleString('pt-BR')} ${total === 1 ? 'resultado' : 'resultados'}`}
+                {pages > 1 && ` · página ${page + 1} de ${pages}`}
+              </p>
+              {res.isLoading && <Loading />}
+              {res.data && res.data.items.length === 0 && (
+                <div className="empty">
+                  <p>Nada encontrado{q ? <> para <strong>“{q}”</strong></> : ''}.</p>
+                  <p className="muted">Tente outro nome (em inglês costuma achar mais), ou tire os filtros.</p>
+                </div>
+              )}
+              {res.data && res.data.items.length > 0 && (
+                <ul className="entry-list">
+                  {res.data.items.map((e) => <EntryRow key={`${e.kind}/${e.source}/${e.slug}`} e={e} showKind={!kind} />)}
+                </ul>
+              )}
 
-          {pages > 1 && (
-            <nav className="pager" aria-label="Páginas">
-              <button type="button" disabled={page === 0} onClick={() => setParam('p', String(page - 1))}>
-                <ChevronLeft size={16} aria-hidden />Anterior
-              </button>
-              <span className="label">{page + 1} / {pages}</span>
-              <button type="button" disabled={page + 1 >= pages} onClick={() => setParam('p', String(page + 1))}>
-                Próxima<ChevronRight size={16} aria-hidden />
-              </button>
-            </nav>
+              {pages > 1 && (
+                <nav className="pager" aria-label="Páginas">
+                  <button type="button" disabled={page === 0} onClick={() => setParam('p', String(page - 1))}>
+                    <ChevronLeft size={16} aria-hidden />Anterior
+                  </button>
+                  <span className="label">{page + 1} / {pages}</span>
+                  <button type="button" disabled={page + 1 >= pages} onClick={() => setParam('p', String(page + 1))}>
+                    Próxima<ChevronRight size={16} aria-hidden />
+                  </button>
+                </nav>
+              )}
+            </>
           )}
         </div>
       </div>

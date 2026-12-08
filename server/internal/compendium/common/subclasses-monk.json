@@ -1,0 +1,120 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "way-of-the-empty-hand",
+      "class": {
+        "index": "monk",
+        "name": "Monk",
+        "url": "/api/2014/classes/monk"
+      },
+      "name": "Way of the Empty Hand",
+      "subclass_flavor": "Monastic Tradition",
+      "desc": [
+        "Monks who meditated on the edge of the Rift until they understood the void between worlds. One of their strikes pushes the enemy into a place that doesn't exist — for an instant."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Touch of the Void",
+          "desc": "Your unarmed strikes can deal force damage. When you hit a creature with an attack granted by Flurry of Blows, you can spend 1 ki point: it must succeed on a Strength saving throw against your ki save DC or be pushed 15 feet or pulled 10 feet (your choice)."
+        },
+        {
+          "level": 6,
+          "name": "Step Through the Void",
+          "desc": "As a bonus action, you spend 2 ki points to teleport up to 30 feet to an unoccupied space you can see."
+        },
+        {
+          "level": 11,
+          "name": "Nothing to Hit",
+          "desc": "When a creature you can see makes an attack roll against you, you can use your reaction and spend 2 ki points to impose disadvantage. If the attack misses, you teleport up to 10 feet."
+        },
+        {
+          "level": 17,
+          "name": "Embrace of the Void",
+          "desc": "As an action, you touch a creature and spend 4 ki points: it must make a Charisma saving throw against your ki save DC. On a failure, it vanishes into the void between worlds until the end of your next turn and returns taking 8d10 force damage; on a success, it takes half as much damage and doesn't vanish."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "way-of-the-dancing-ashes",
+      "class": {
+        "index": "monk",
+        "name": "Monk",
+        "url": "/api/2014/classes/monk"
+      },
+      "name": "Way of the Dancing Ashes",
+      "subclass_flavor": "Monastic Tradition",
+      "desc": [
+        "From a distance, the dance of the ash monks looks like a wildfire: embers swirl around them, and whoever gets close gets burned."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Ember Fists",
+          "desc": "When you hit with an attack granted by Flurry of Blows, the strike deals an extra 1d4 fire damage."
+        },
+        {
+          "level": 6,
+          "name": "Smoke Dance",
+          "desc": "When you use Step of the Wind, you are wreathed in ash until the start of your next turn: attack rolls against you made by creatures more than 5 feet away have disadvantage."
+        },
+        {
+          "level": 11,
+          "name": "Ember Whirlwind",
+          "desc": "As an action, you spend 3 ki points and spin: each creature of your choice within 10 feet must make a Dexterity saving throw against your ki save DC, taking 4d8 fire damage on a failed save, or half as much on a successful one."
+        },
+        {
+          "level": 17,
+          "name": "Body of Ash",
+          "desc": "You have immunity to fire damage. When a creature hits you with a melee attack, you can use your reaction and spend 1 ki point to deal 2d10 fire damage to it."
+        }
+      ],
+      "source": "common"
+    },
+    {
+      "index": "way-of-the-silence-between-worlds",
+      "class": {
+        "index": "monk",
+        "name": "Monk",
+        "url": "/api/2014/classes/monk"
+      },
+      "name": "Way of the Silence Between Worlds",
+      "subclass_flavor": "Monastic Tradition",
+      "desc": [
+        "Between one world and the next there is no sound. These monks carry that silence with them: they arrive without a sound, silence their enemies, and vanish mid-step."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Silent Hands",
+          "desc": "You gain proficiency in Stealth, and your footsteps make no sound. You can spend 2 ki points to cast silence without components."
+        },
+        {
+          "level": 6,
+          "name": "Mute Strike",
+          "desc": "When you hit a creature with an unarmed strike, you can spend 1 ki point: it must succeed on a Constitution saving throw against your ki save DC or be deafened and unable to speak (and therefore unable to cast spells with verbal components) until the end of your next turn."
+        },
+        {
+          "level": 11,
+          "name": "Absence",
+          "desc": "As a bonus action, you spend 2 ki points and become invisible until the start of your next turn or until you attack or cast a spell."
+        },
+        {
+          "level": 17,
+          "name": "The Space Between",
+          "desc": "Once per long rest, as a bonus action, you step halfway out of the world for 1 minute: you have resistance to all damage except force, and you can move through creatures and objects as if they were difficult terrain (you take 1d10 force damage if you end your turn inside one)."
+        }
+      ],
+      "source": "common",
+      "proficiencies": [
+        {
+          "index": "skill-stealth",
+          "name": "Skill: Stealth",
+          "url": "/api/2014/proficiencies/skill-stealth"
+        }
+      ]
+    }
+  ]
+}

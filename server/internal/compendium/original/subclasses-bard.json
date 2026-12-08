@@ -1,0 +1,58 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "college-of-courage",
+   "class": {
+    "index": "bard",
+    "name": "Bard",
+    "url": "/api/2014/classes/bard"
+   },
+   "name": "College of Courage",
+   "subclass_flavor": "Bard College",
+   "desc": [
+    "These bards sing from the front line. Half of the song is the shield they hold while singing it."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Field Training",
+     "desc": "You gain proficiency with medium armor, shields, and martial weapons."
+    },
+    {
+     "level": 3,
+     "name": "Rallying Verse",
+     "desc": "A creature holding one of your Bardic Inspiration dice can spend it to raise a weapon damage roll it just made, or use its reaction to raise its AC against one attack after seeing the roll."
+    },
+    {
+     "level": 6,
+     "name": "Extra Attack",
+     "desc": "When you take the Attack action on your turn, you can attack twice."
+    },
+    {
+     "level": 14,
+     "name": "Sword and Song",
+     "desc": "After you use your action to cast a bard spell, you can make one weapon attack as a bonus action."
+    }
+   ],
+   "source": "original",
+   "proficiencies": [
+    {
+     "index": "medium-armor",
+     "name": "Medium Armor",
+     "url": "/api/2014/proficiencies/medium-armor"
+    },
+    {
+     "index": "shields",
+     "name": "Shields",
+     "url": "/api/2014/proficiencies/shields"
+    },
+    {
+     "index": "martial-weapons",
+     "name": "Martial Weapons",
+     "url": "/api/2014/proficiencies/martial-weapons"
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { useCampaignId } from '../lib/campaign'
 import type { Cell, MapData, MapView, TableScene, TableState, Token } from './types'
 
 // Mesa em tempo real (ADR 0019). Uma conexão WebSocket por tela que precisa
@@ -30,6 +31,7 @@ const backoff = (attempt: number) => Math.min(8000, 500 * 2 ** attempt)
 
 export function useTableSocket(screen: Screen) {
   const qc = useQueryClient()
+  const campaign = useCampaignId() // trocou de campanha → conecta na mesa dela
   const ws = useRef<WebSocket | null>(null)
   const [status, setStatus] = useState<SocketStatus>('connecting')
   const [online, setOnline] = useState<OnlineUser[]>([])
@@ -37,13 +39,14 @@ export function useTableSocket(screen: Screen) {
   const [ghosts, setGhosts] = useState<Record<string, Cell>>({})
 
   useEffect(() => {
+    if (!campaign) return
     let attempt = 0
     let timer: number | undefined
     let stopped = false
 
     function connect() {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-      const sock = new WebSocket(`${proto}://${location.host}/api/ws?screen=${screen}`)
+      const sock = new WebSocket(`${proto}://${location.host}/api/ws?campaign=${campaign}&screen=${screen}`)
       ws.current = sock
       setStatus('connecting')
 
@@ -88,6 +91,8 @@ export function useTableSocket(screen: Screen) {
         if (ws.current === sock) ws.current = null
         if (stopped) return
         setStatus('offline')
+        // pode ter sido o servidor: a pessoa saiu da campanha ou mudou de papel
+        qc.invalidateQueries({ queryKey: ['campaigns'] })
         timer = window.setTimeout(connect, backoff(attempt++))
       }
     }
@@ -98,7 +103,7 @@ export function useTableSocket(screen: Screen) {
       window.clearTimeout(timer)
       ws.current?.close()
     }
-  }, [qc, screen])
+  }, [qc, screen, campaign])
 
   // Câmera ao vivo (só o mestre; o servidor ignora os outros).
   // Limita a ~20 mensagens/s: o arraste do mouse dispara muito mais que isso,

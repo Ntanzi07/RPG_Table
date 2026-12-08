@@ -56,6 +56,13 @@ func isUniqueViolation(err error) bool {
 	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }
 
+// isForeignKeyViolation: a linha ainda é usada por outra, ou aponta para uma que não existe.
+// (23001 é o código do ON DELETE RESTRICT a partir do Postgres 18.)
+func isForeignKeyViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && (pgErr.Code == "23503" || pgErr.Code == "23001")
+}
+
 func parseUUID(s string) (pgtype.UUID, bool) {
 	var id pgtype.UUID
 	return id, id.Scan(s) == nil

@@ -4,6 +4,7 @@
 // camadas extras (Partes 11 e 12) pelo "children".
 
 import type Konva from 'konva'
+import { Maximize, Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Image as KImage, Layer, Shape, Stage } from 'react-konva'
 
@@ -54,6 +55,9 @@ export function MapStage({ imageUrl, width, height, grid, view, interactive, onV
     onViewChange({ cx: (size.w / 2 - nx) / zoom, cy: (size.h / 2 - ny) / zoom, zoom })
   }
 
+  // Botões de zoom (toque não tem roda): mantém o centro.
+  const zoomBy = (f: number) => onViewChange?.({ cx: v.cx, cy: v.cy, zoom: clamp(v.zoom * f, MIN_ZOOM, MAX_ZOOM) })
+
   function onDrag(e: Konva.KonvaEventObject<DragEvent>) {
     if (e.target !== e.target.getStage() || !onViewChange) return
     const s = e.target
@@ -61,12 +65,12 @@ export function MapStage({ imageUrl, width, height, grid, view, interactive, onV
   }
 
   // posição do ponteiro em coordenadas da imagem
-  function toMap(e: Konva.KonvaEventObject<MouseEvent>): Pt {
+  function toMap(e: Konva.KonvaEventObject<Event>): Pt {
     const p = e.target.getStage()!.getPointerPosition()!
     return { x: (p.x - x) / v.zoom, y: (p.y - y) / v.zoom }
   }
 
-  function onClick(e: Konva.KonvaEventObject<MouseEvent>) {
+  function onClick(e: Konva.KonvaEventObject<Event>) {
     if (!onMapClick || tool) return
     onMapClick(toMap(e))
   }
@@ -75,10 +79,13 @@ export function MapStage({ imageUrl, width, height, grid, view, interactive, onV
     <div ref={box} className={className ?? 'map-box'}>
       {size.w > 0 && (
         <Stage width={size.w} height={size.h} x={x} y={y} scaleX={v.zoom} scaleY={v.zoom}
-          draggable={interactive && !tool} onDragMove={onDrag} onWheel={onWheel} onClick={onClick}
+          draggable={interactive && !tool} onDragMove={onDrag} onWheel={onWheel} onClick={onClick} onTap={onClick}
           onMouseDown={(e) => tool && e.evt.button === 0 && tool.onDown(toMap(e))}
           onMouseMove={(e) => tool?.onMove(toMap(e))}
           onMouseUp={(e) => tool?.onUp(toMap(e))}
+          onTouchStart={(e) => tool?.onDown(toMap(e))}
+          onTouchMove={(e) => tool?.onMove(toMap(e))}
+          onTouchEnd={(e) => tool?.onUp(toMap(e))}
           style={tool ? { cursor: 'crosshair' } : undefined}>
           <Layer listening={false}>
             {img && <KImage image={img} width={width} height={height} />}
@@ -86,6 +93,14 @@ export function MapStage({ imageUrl, width, height, grid, view, interactive, onV
           </Layer>
           {children}
         </Stage>
+      )}
+      {interactive && (
+        <div className="map-zoom" role="group" aria-label="Zoom do mapa">
+          <button type="button" className="icon" aria-label="Aproximar" title="Aproximar" onClick={() => zoomBy(1.4)}><Plus size={16} aria-hidden /></button>
+          <button type="button" className="icon" aria-label="Afastar" title="Afastar" onClick={() => zoomBy(1 / 1.4)}><Minus size={16} aria-hidden /></button>
+          <button type="button" className="icon" aria-label="Mapa inteiro" title="Mapa inteiro"
+            onClick={() => onViewChange?.({ cx: width / 2, cy: height / 2, zoom: 0 })}><Maximize size={16} aria-hidden /></button>
+        </div>
       )}
     </div>
   )

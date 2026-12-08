@@ -1,0 +1,554 @@
+{
+  "kind": "subclasses",
+  "entries": [
+    {
+      "index": "oath-of-the-cold-flame",
+      "class": {
+        "index": "paladin",
+        "name": "Paladin",
+        "url": "/api/2014/classes/paladin"
+      },
+      "name": "Oath of the Cold Flame",
+      "subclass_flavor": "Sacred Oath",
+      "desc": [
+        "Paladins who swore to keep a cool head before the heat of Nysara: neither rage, nor fear, nor the promises of the lords of the Rift turn them aside. Tenets: keep calm; don't bargain with evil; always keep watch."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Channel Divinity: Frozen Silence",
+          "desc": "As an action, each creature of your choice within 30 feet must succeed on a Constitution saving throw or have its speed reduced to 0 until the end of your next turn, covered in ice."
+        },
+        {
+          "level": 3,
+          "name": "Channel Divinity: Vigil",
+          "desc": "As an action, for 10 minutes, you and allies within 30 feet can't be surprised and have advantage on saving throws against being charmed."
+        },
+        {
+          "level": 7,
+          "name": "Aura of Coolness",
+          "desc": "You and allies within 10 feet of you have resistance to fire damage while you are conscious. At 18th level, the range increases to 30 feet."
+        },
+        {
+          "level": 15,
+          "name": "Impassive",
+          "desc": "You can't be charmed. When you succeed on a Wisdom saving throw against an effect from a creature you can see, you can use your reaction to make a weapon attack against it, if it is within reach."
+        },
+        {
+          "level": 20,
+          "name": "Sacred Winter",
+          "desc": "Once per long rest, as an action, you become a winter storm for 1 minute: you have resistance to all damage except psychic; your weapon attacks deal an extra 1d8 cold damage; and each hostile creature that starts its turn within 30 feet of you takes 10 cold damage and has its speed halved."
+        }
+      ],
+      "source": "common",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladin 3"
+            }
+          ],
+          "spell": {
+            "index": "protection-from-evil-and-good",
+            "name": "Protection from Evil and Good",
+            "url": "/api/2014/spells/protection-from-evil-and-good"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladin 3"
+            }
+          ],
+          "spell": {
+            "index": "sanctuary",
+            "name": "Sanctuary",
+            "url": "/api/2014/spells/sanctuary"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladin 5"
+            }
+          ],
+          "spell": {
+            "index": "lesser-restoration",
+            "name": "Lesser Restoration",
+            "url": "/api/2014/spells/lesser-restoration"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladin 5"
+            }
+          ],
+          "spell": {
+            "index": "see-invisibility",
+            "name": "See Invisibility",
+            "url": "/api/2014/spells/see-invisibility"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladin 9"
+            }
+          ],
+          "spell": {
+            "index": "sleet-storm",
+            "name": "Sleet Storm",
+            "url": "/api/2014/spells/sleet-storm"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladin 9"
+            }
+          ],
+          "spell": {
+            "index": "magic-circle",
+            "name": "Magic Circle",
+            "url": "/api/2014/spells/magic-circle"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladin 13"
+            }
+          ],
+          "spell": {
+            "index": "ice-storm",
+            "name": "Ice Storm",
+            "url": "/api/2014/spells/ice-storm"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladin 13"
+            }
+          ],
+          "spell": {
+            "index": "banishment",
+            "name": "Banishment",
+            "url": "/api/2014/spells/banishment"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladin 17"
+            }
+          ],
+          "spell": {
+            "index": "cone-of-cold",
+            "name": "Cone of Cold",
+            "url": "/api/2014/spells/cone-of-cold"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladin 17"
+            }
+          ],
+          "spell": {
+            "index": "dispel-evil-and-good",
+            "name": "Dispel Evil and Good",
+            "url": "/api/2014/spells/dispel-evil-and-good"
+          }
+        }
+      ]
+    },
+    {
+      "index": "oath-of-the-rift-sentinel",
+      "class": {
+        "index": "paladin",
+        "name": "Paladin",
+        "url": "/api/2014/classes/paladin"
+      },
+      "name": "Oath of the Rift Sentinel",
+      "subclass_flavor": "Sacred Oath",
+      "desc": [
+        "The first to arrive when the Rift opened swore this oath: nothing crosses without permission. Tenets: guard the way; protect those behind you; close what shouldn't be open."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Channel Divinity: Close the Way",
+          "desc": "As an action, for 1 minute, no creature within 30 feet of you can teleport, and summoned or conjured creatures in that area must succeed on a Charisma saving throw at the start of each of their turns or be unable to act."
+        },
+        {
+          "level": 3,
+          "name": "Channel Divinity: Guardian's Challenge",
+          "desc": "As a bonus action, choose a creature within 30 feet: it must succeed on a Wisdom saving throw or, for 1 minute, have disadvantage on attack rolls against targets other than you."
+        },
+        {
+          "level": 7,
+          "name": "Aura of Anchoring",
+          "desc": "You and allies within 10 feet of you can't be teleported, pushed, or pulled against your will while you are conscious. At 18th level, the range increases to 30 feet."
+        },
+        {
+          "level": 15,
+          "name": "Eternal Watch",
+          "desc": "You don't need to sleep: resting while awake and alert counts as a long rest. You can see invisible creatures and objects within 30 feet."
+        },
+        {
+          "level": 20,
+          "name": "Living Gate",
+          "desc": "Once per long rest, as an action, you become the gate itself for 1 minute: you have resistance to all damage; allies within 30 feet can, on their turn, spend 5 feet of movement to teleport to a space within 5 feet of you; and hostile creatures that start their turn within 10 feet of you must succeed on a Strength saving throw or have their speed reduced to 0 until the end of the turn."
+        }
+      ],
+      "source": "common",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladin 3"
+            }
+          ],
+          "spell": {
+            "index": "shield",
+            "name": "Shield",
+            "url": "/api/2014/spells/shield"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladin 3"
+            }
+          ],
+          "spell": {
+            "index": "alarm",
+            "name": "Alarm",
+            "url": "/api/2014/spells/alarm"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladin 5"
+            }
+          ],
+          "spell": {
+            "index": "misty-step",
+            "name": "Misty Step",
+            "url": "/api/2014/spells/misty-step"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladin 5"
+            }
+          ],
+          "spell": {
+            "index": "hold-person",
+            "name": "Hold Person",
+            "url": "/api/2014/spells/hold-person"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladin 9"
+            }
+          ],
+          "spell": {
+            "index": "counterspell",
+            "name": "Counterspell",
+            "url": "/api/2014/spells/counterspell"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladin 9"
+            }
+          ],
+          "spell": {
+            "index": "blink",
+            "name": "Blink",
+            "url": "/api/2014/spells/blink"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladin 13"
+            }
+          ],
+          "spell": {
+            "index": "dimension-door",
+            "name": "Dimension Door",
+            "url": "/api/2014/spells/dimension-door"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladin 13"
+            }
+          ],
+          "spell": {
+            "index": "guardian-of-faith",
+            "name": "Guardian of Faith",
+            "url": "/api/2014/spells/guardian-of-faith"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladin 17"
+            }
+          ],
+          "spell": {
+            "index": "hold-monster",
+            "name": "Hold Monster",
+            "url": "/api/2014/spells/hold-monster"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladin 17"
+            }
+          ],
+          "spell": {
+            "index": "wall-of-force",
+            "name": "Wall of Force",
+            "url": "/api/2014/spells/wall-of-force"
+          }
+        }
+      ]
+    },
+    {
+      "index": "oath-of-rescue",
+      "class": {
+        "index": "paladin",
+        "name": "Paladin",
+        "url": "/api/2014/classes/paladin"
+      },
+      "name": "Oath of Rescue",
+      "subclass_flavor": "Sacred Oath",
+      "desc": [
+        "Souls are trapped in Nysara. These paladins swore to bring them back — along with everyone else lost along the way. Tenets: no one is left behind; every soul can return; heal before you punish."
+      ],
+      "features": [
+        {
+          "level": 3,
+          "name": "Channel Divinity: Outstretched Hand",
+          "desc": "As an action, you touch a creature that has 0 hit points: it regains hit points equal to twice your paladin level and can stand up without spending movement."
+        },
+        {
+          "level": 3,
+          "name": "Channel Divinity: Call to the Souls",
+          "desc": "As an action, each undead and fiend within 30 feet that can hear you must succeed on a Wisdom saving throw or be frightened for 1 minute (or until it takes damage)."
+        },
+        {
+          "level": 7,
+          "name": "Aura of Ashen Hope",
+          "desc": "You and allies within 10 feet of you have advantage on death saving throws. When an ally in the aura drops to 0 hit points, you can use your reaction to give it hit points equal to your Charisma modifier (minimum of 1). At 18th level, the range increases to 30 feet."
+        },
+        {
+          "level": 15,
+          "name": "No One Left Behind",
+          "desc": "When you use Lay on Hands, you can split the amount among up to three creatures you can see within 30 feet, without touching them."
+        },
+        {
+          "level": 20,
+          "name": "Final Rescue",
+          "desc": "Once per long rest, as an action, up to six creatures of your choice within 30 feet regain all their hit points, and the blinded, deafened, frightened, charmed, paralyzed, and poisoned conditions end on them. A creature that died since the start of your last turn returns to life with 1 hit point."
+        }
+      ],
+      "source": "common",
+      "spells": [
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladin 3"
+            }
+          ],
+          "spell": {
+            "index": "sanctuary",
+            "name": "Sanctuary",
+            "url": "/api/2014/spells/sanctuary"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-3",
+              "type": "level",
+              "name": "Paladin 3"
+            }
+          ],
+          "spell": {
+            "index": "healing-word",
+            "name": "Healing Word",
+            "url": "/api/2014/spells/healing-word"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladin 5"
+            }
+          ],
+          "spell": {
+            "index": "aid",
+            "name": "Aid",
+            "url": "/api/2014/spells/aid"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-5",
+              "type": "level",
+              "name": "Paladin 5"
+            }
+          ],
+          "spell": {
+            "index": "calm-emotions",
+            "name": "Calm Emotions",
+            "url": "/api/2014/spells/calm-emotions"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladin 9"
+            }
+          ],
+          "spell": {
+            "index": "revivify",
+            "name": "Revivify",
+            "url": "/api/2014/spells/revivify"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-9",
+              "type": "level",
+              "name": "Paladin 9"
+            }
+          ],
+          "spell": {
+            "index": "beacon-of-hope",
+            "name": "Beacon of Hope",
+            "url": "/api/2014/spells/beacon-of-hope"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladin 13"
+            }
+          ],
+          "spell": {
+            "index": "death-ward",
+            "name": "Death Ward",
+            "url": "/api/2014/spells/death-ward"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-13",
+              "type": "level",
+              "name": "Paladin 13"
+            }
+          ],
+          "spell": {
+            "index": "freedom-of-movement",
+            "name": "Freedom of Movement",
+            "url": "/api/2014/spells/freedom-of-movement"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladin 17"
+            }
+          ],
+          "spell": {
+            "index": "greater-restoration",
+            "name": "Greater Restoration",
+            "url": "/api/2014/spells/greater-restoration"
+          }
+        },
+        {
+          "prerequisites": [
+            {
+              "index": "paladin-17",
+              "type": "level",
+              "name": "Paladin 17"
+            }
+          ],
+          "spell": {
+            "index": "raise-dead",
+            "name": "Raise Dead",
+            "url": "/api/2014/spells/raise-dead"
+          }
+        }
+      ]
+    }
+  ]
+}

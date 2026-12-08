@@ -54,12 +54,12 @@ export function OtherClasses({ s, set }: Props) {
   )
 }
 
-// abilityAdjust: aumentos de atributo dos níveis 4, 8… e o que o mestre der.
+// abilityAdjust: o que o mestre der (os aumentos dos níveis 4, 8… são escolhas da classe).
 export function AbilityAdjust({ s, set }: Props) {
   return (
     <section className="edit-extra">
       <h3>Ajustes</h3>
-      <p className="muted">Aumentos ganhos ao subir de nível, itens mágicos e o que mais o mestre der.</p>
+      <p className="muted">Itens mágicos e o que mais o mestre der. Os aumentos de nível ficam em “Escolhas”.</p>
       <div className="adjust-grid">
         {ABILITIES.map((a) => {
           const v = s.abilityAdjust[a] ?? 0

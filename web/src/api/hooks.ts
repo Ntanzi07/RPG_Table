@@ -2,16 +2,19 @@
 // O Query guarda as respostas em cache por "chave", evita requisições
 // repetidas e recarrega o que ficou velho depois de uma alteração.
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import { campaignId, setCampaignId, useCampaignId, useContentCampaign } from '../lib/campaign'
 import { api } from './client'
 import type {
+  CombatOp,
   ImageFocus,
   MapData,
   Progression,
   FogOp,
   FogRun,
   MapDetail,
-  MapListItem, SceneItem,
+  MapListItem, Member, SceneItem,
   NewToken,
   TableState,
   Token,
@@ -67,7 +70,10 @@ export function useLogout() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: () => api.post('/api/logout'),
-    onSuccess: () => qc.clear(), // esquece tudo que era do usuário anterior
+    onSuccess: () => {
+      setCampaignId(null)
+      qc.clear() // esquece tudo que era do usuário anterior
+    },
   })
 }
 
@@ -88,6 +94,27 @@ export function useChangeEmail() {
       qc.invalidateQueries({ queryKey: ['users'] })
     },
   })
+}
+
+// Nome e foto aparecem nas fichas, nos participantes e no admin.
+export function useProfile() {
+  const qc = useQueryClient()
+  const onSuccess = (user: User) => {
+    qc.setQueryData(['me'], user)
+    for (const key of ['users', 'members', 'campaigns', 'characters']) qc.invalidateQueries({ queryKey: [key] })
+  }
+  return {
+    rename: useMutation({ mutationFn: (username: string) => api.put<User>('/api/me/name', { username }), onSuccess }),
+    setPhoto: useMutation({
+      mutationFn: (file: File) => {
+        const fd = new FormData()
+        fd.append('photo', file)
+        return api.post<User>('/api/me/photo', fd)
+      },
+      onSuccess,
+    }),
+    removePhoto: useMutation({ mutationFn: () => api.del<User>('/api/me/photo'), onSuccess }),
+  }
 }
 
 // ---------- admin ----------
@@ -111,14 +138,22 @@ export function useLoginImage() {
 export const useTestMail = () => useMutation({ mutationFn: () => api.post('/api/mail/test') })
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => api.get<User[]>('/api/users') })
 
+export type AdminCampaign = { id: string; name: string; masterId: string | null; masterName: string }
+export const useAdminCampaigns = () =>
+  useQuery({ queryKey: ['admin-campaigns'], queryFn: () => api.get<AdminCampaign[]>('/api/admin/campaigns') })
+
 export function useAdminActions() {
   const qc = useQueryClient()
   const done = () => {
     qc.invalidateQueries({ queryKey: ['users'] })
-    qc.invalidateQueries({ queryKey: ['me'] })
+    qc.invalidateQueries({ queryKey: ['admin-campaigns'] })
+    qc.invalidateQueries({ queryKey: ['campaigns'] })
   }
   return {
-    setMaster: useMutation({ mutationFn: (userId: string | null) => api.put('/api/master', { userId }), onSuccess: done }),
+    setMaster: useMutation({
+      mutationFn: (v: { campaign: string; userId: string }) => api.put(`/api/admin/campaigns/${v.campaign}/master`, { userId: v.userId }),
+      onSuccess: done,
+    }),
     remove: useMutation({ mutationFn: (id: string) => api.del(`/api/users/${id}`), onSuccess: done }),
     resetPassword: useMutation({
       mutationFn: (v: { id: string; password: string }) => api.put(`/api/users/${v.id}/password`, { password: v.password }),
@@ -127,14 +162,31 @@ export function useAdminActions() {
 }
 
 // ---------- compêndio ----------
-export const useKinds = () =>
-  useQuery({ queryKey: ['compendium', 'kinds'], queryFn: () => api.get<KindCount[]>('/api/compendium/kinds'), staleTime: Infinity })
+// Tudo aqui depende da campanha (pacotes ligados e conteúdo da mesa, ADR 0040): ela entra na
+// chave do cache e no endereço. 1 min de validade: o mestre pode ligar um pacote durante o jogo.
+const CONTENT_STALE = 60_000
+
+// Mudou o conteúdo ou os pacotes: listas, entradas, opções do criador e cálculos podem mudar.
+const contentChanged = (qc: QueryClient) => {
+  for (const key of ['compendium', 'builder', 'progression', 'preview', 'characters']) qc.invalidateQueries({ queryKey: [key] })
+}
+
+export function useKinds(source = '') {
+  const campaign = useContentCampaign()
+  return useQuery({
+    queryKey: ['compendium', campaign, 'kinds', source],
+    queryFn: () => api.get<KindCount[]>(`/api/compendium/kinds?${new URLSearchParams({ campaign, source })}`),
+    placeholderData: keepPreviousData,
+    staleTime: CONTENT_STALE,
+  })
+}
 
 export function useCompendiumSearch(p: {
   kind?: string; q?: string; source?: string; limit?: number; offset?: number
   filters?: Record<string, string> // filtros por tipo (?school=&level=&cr_min=…), ver compendium/filters.go
 }) {
-  const qs = new URLSearchParams()
+  const campaign = useContentCampaign()
+  const qs = new URLSearchParams({ campaign })
   if (p.kind) qs.set('kind', p.kind)
   if (p.source) qs.set('source', p.source)
   if (p.q) qs.set('q', p.q)
@@ -142,10 +194,10 @@ export function useCompendiumSearch(p: {
   qs.set('limit', String(p.limit ?? 50))
   qs.set('offset', String(p.offset ?? 0))
   return useQuery({
-    queryKey: ['compendium', 'search', p],
+    queryKey: ['compendium', campaign, 'search', p],
     queryFn: () => api.get<SearchResult>(`/api/compendium?${qs}`),
     placeholderData: keepPreviousData, // mantém a lista anterior enquanto digita
-    staleTime: 5 * 60_000,
+    staleTime: CONTENT_STALE,
   })
 }
 
@@ -153,28 +205,61 @@ export function useCompendiumSearch(p: {
 // em selects são pequenos (< 250), então uma página grande resolve.
 // Opções dos filtros de um tipo, com contagem: {school: [{value, total}], …}
 export type FacetOption = { value: string; total: number }
-export const useFacets = (kind: string) =>
-  useQuery({
-    queryKey: ['compendium', 'facets', kind],
-    queryFn: () => api.get<Record<string, FacetOption[]>>(`/api/compendium/facets?kind=${encodeURIComponent(kind)}`),
+export function useFacets(kind: string, source = '') {
+  const campaign = useContentCampaign()
+  return useQuery({
+    queryKey: ['compendium', campaign, 'facets', kind, source],
+    queryFn: () => api.get<Record<string, FacetOption[]>>(`/api/compendium/facets?${new URLSearchParams({ campaign, kind, source })}`),
     enabled: !!kind,
-    staleTime: Infinity,
+    staleTime: CONTENT_STALE,
   })
+}
 
 export const useKindList = (kind: string) => useCompendiumSearch({ kind, limit: 200 })
 
-export const useEntry = (kind: string, slug: string, enabled = true) =>
-  useQuery({
-    queryKey: ['compendium', 'entry', kind, slug],
-    queryFn: () => api.get<Entry>(`/api/compendium/${kind}/${slug}`),
+export function useEntry(kind: string, slug: string, enabled = true) {
+  const campaign = useContentCampaign()
+  return useQuery({
+    queryKey: ['compendium', campaign, 'entry', kind, slug],
+    queryFn: () => api.get<Entry>(`/api/compendium/${kind}/${slug}?${new URLSearchParams({ campaign })}`),
     enabled: enabled && !!kind && !!slug,
-    staleTime: Infinity, // o SRD não muda durante o jogo
+    staleTime: Infinity, // o texto de uma magia não muda durante o jogo
   })
+}
 
-// Fontes do compêndio (SRD, livros do Open5e, mesa) com nome legível.
-export type Source = { source: string; title: string; entries: number }
-export const useSources = () =>
-  useQuery({ queryKey: ['compendium', 'sources'], queryFn: () => api.get<Source[]>('/api/compendium/sources'), staleTime: Infinity })
+// Todos os pacotes (SRD, Common Pack, Original, livros do Open5e, mesa); enabled = ligado nesta campanha.
+export type Source = { source: string; title: string; enabled: boolean; entries: number; kinds: KindCount[] }
+const sourcesKey = (campaign: string) => ['compendium', campaign, 'sources']
+export function useSources() {
+  const campaign = useContentCampaign()
+  return useQuery({
+    queryKey: sourcesKey(campaign),
+    queryFn: () => api.get<Source[]>(`/api/compendium/sources?${new URLSearchParams({ campaign })}`),
+    staleTime: CONTENT_STALE,
+  })
+}
+
+// Liga/desliga um pacote (mestre). Manda a lista inteira, em fila e a partir do cache já
+// mudado: dois cliques rápidos não se desfazem.
+export function usePackageActions(campaign: string) {
+  const qc = useQueryClient()
+  const key = sourcesKey(campaign)
+  const mutationKey = ['packages', campaign]
+  const refresh = () => { if (qc.isMutating({ mutationKey }) <= 1) contentChanged(qc) }
+  return useMutation({
+    mutationKey,
+    scope: { id: `packages-${campaign}` },
+    onMutate: (v: { source: string; on: boolean }) => {
+      void qc.cancelQueries({ queryKey: key }, { revert: false })
+      qc.setQueryData<Source[]>(key, (old) => old?.map((p) => (p.source === v.source ? { ...p, enabled: v.on } : p)))
+    },
+    mutationFn: () => {
+      const on = (qc.getQueryData<Source[]>(key) ?? []).filter((p) => p.enabled).map((p) => p.source)
+      return api.put(`/api/campaigns/${campaign}/packages`, { packages: on })
+    },
+    onSettled: refresh, // deu erro: volta ao que está no servidor
+  })
+}
 
 export function useSourceTitle() {
   const { data } = useSources()
@@ -221,14 +306,16 @@ export function useSessionAction(id: string) {
 
 // Pré-visualização: calcula sem salvar. A chave inclui a ficha inteira, então
 // cada mudança gera um novo cálculo (com cache para valores repetidos).
-export const usePreview = (sheet: Sheet, enabled = true) =>
-  useQuery({
-    queryKey: ['preview', sheet],
-    queryFn: () => api.post<Computed>('/api/characters/preview', sheet),
+export function usePreview(sheet: Sheet, enabled = true) {
+  const campaign = useContentCampaign()
+  return useQuery({
+    queryKey: ['preview', campaign, sheet],
+    queryFn: () => api.post<Computed>(`/api/characters/preview?${new URLSearchParams({ campaign })}`, sheet),
     enabled,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
   })
+}
 
 // POST devolve {id, computed}; PUT devolve {computed}.
 type SaveResult = { id?: string; computed: Computed }
@@ -308,9 +395,10 @@ export function useUploadPhoto(id: string) {
 export function useBuilderOptions(p: {
   race: string; subrace: string; class: string; background: string; subclass: string; level: string
 }) {
-  const qs = new URLSearchParams(p)
+  const campaign = useContentCampaign()
+  const qs = new URLSearchParams({ ...p, campaign })
   return useQuery({
-    queryKey: ['builder', p],
+    queryKey: ['builder', campaign, p],
     queryFn: () => api.get<BuilderOptions>(`/api/builder/options?${qs}`),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
@@ -319,9 +407,10 @@ export function useBuilderOptions(p: {
 
 // Tabela nível 1–20 da classe (e subclasse). Muda pouco: cache infinito.
 export function useProgression(cls: string, subclass: string) {
+  const campaign = useContentCampaign()
   return useQuery({
-    queryKey: ['progression', cls, subclass],
-    queryFn: () => api.get<Progression>(`/api/builder/progression?${new URLSearchParams({ class: cls, subclass })}`),
+    queryKey: ['progression', campaign, cls, subclass],
+    queryFn: () => api.get<Progression>(`/api/builder/progression?${new URLSearchParams({ campaign, class: cls, subclass })}`),
     enabled: !!cls,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
@@ -337,13 +426,7 @@ export function useSaveMesa(id?: string) {
   return useMutation({
     mutationFn: (b: MesaSave) =>
       id ? api.put<MesaResult>(`/api/compendium/mesa/${id}`, b) : api.post<MesaResult>('/api/compendium/mesa', b),
-    // Mudou o compêndio: listas, entradas, opções do criador e cálculos podem mudar.
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['compendium'] })
-      qc.invalidateQueries({ queryKey: ['builder'] })
-      qc.invalidateQueries({ queryKey: ['preview'] })
-      qc.invalidateQueries({ queryKey: ['characters'] })
-    },
+    onSuccess: () => contentChanged(qc),
   })
 }
 
@@ -351,11 +434,7 @@ export function useDeleteMesa() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => api.del(`/api/compendium/mesa/${id}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['compendium'] })
-      qc.invalidateQueries({ queryKey: ['builder'] })
-      qc.invalidateQueries({ queryKey: ['preview'] })
-    },
+    onSuccess: () => contentChanged(qc),
   })
 }
 
@@ -419,10 +498,25 @@ export function useTokenActions(mapId: string) {
         return { prev }
       },
       onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
-      onSuccess: setTokens,
+      onSuccess: (tokens, v) => {
+        setTokens(tokens)
+        if (v.patch.clearInitiative) qc.invalidateQueries({ queryKey: key }) // a vez pode ter passado
+      },
     }),
-    remove: useMutation({ mutationFn: (id: string) => api.del<Token[]>(`/api/tokens/${id}`), onSuccess: setTokens }),
+    remove: useMutation({
+      mutationFn: (id: string) => api.del<Token[]>(`/api/tokens/${id}`),
+      onSuccess: (tokens) => { setTokens(tokens); qc.invalidateQueries({ queryKey: key }) }, // idem
+    }),
   }
+}
+
+// Combate (ADR 0044): iniciativa, turno e rodada.
+export function useCombatActions(mapId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (op: CombatOp) => api.post<{ combatRound: number; turnTokenId: string | null; tokens: Token[] }>(`/api/maps/${mapId}/combat`, op),
+    onSuccess: (r) => qc.setQueryData<MapDetail>(['maps', mapId], (old) => (old ? { ...old, ...r } : old)),
+  })
 }
 
 // Névoa (ADR 0021): cada operação devolve o estado novo da névoa do mapa.
@@ -435,8 +529,8 @@ export function useFogActions(mapId: string) {
 }
 
 // ---------- mundo (ADR 0023) ----------
-// Toda chamada leva a campanha (ADR 0029): a tela de campanhas abre o mundo de
-// qualquer uma. campaign vazio = a ativa (o servidor decide).
+// Cada chamada leva a campanha no endereço (ADR 0029), que é a da tela aberta;
+// sem ela vale a campanha da aba (o cabeçalho que o client.ts manda).
 const worldQS = (campaign?: string, extra: Record<string, string | undefined> = {}) => {
   const qs = new URLSearchParams()
   if (campaign) qs.set('campaign', campaign)
@@ -493,30 +587,61 @@ export function useWorldActions(campaign?: string) {
   }
 }
 
-// ---------- campanhas (ADR 0028) ----------
-export const useCampaigns = () =>
-  useQuery({ queryKey: ['campaigns'], queryFn: () => api.get<Campaign[]>('/api/campaigns'), staleTime: 60_000 })
+// ---------- campanhas (ADR 0028 e 0039) ----------
+// Só as minhas. poll: na tela de escolher, a campanha aparece assim que o mestre me adiciona.
+export const useCampaigns = (poll = false) =>
+  useQuery({
+    queryKey: ['campaigns'], queryFn: () => api.get<Campaign[]>('/api/campaigns'),
+    staleTime: 60_000, refetchInterval: poll ? 10_000 : false,
+  })
 
-export const useActiveCampaign = () => {
-  const q = useCampaigns()
-  return q.data?.find((c) => c.active)
+// A campanha em que esta aba está, com o meu papel nela (undefined = nenhuma).
+export function useCampaign() {
+  const id = useCampaignId()
+  const { data } = useCampaigns()
+  return data?.find((c) => c.id === id)
 }
 
-// Trocar a campanha ativa muda o que mundo, mapas, mesa e heróis mostram:
-// descarta o cache de tudo isso.
+// Entrar numa campanha troca a mesa, os mapas e os heróis: joga fora o que era da outra.
+export function useEnterCampaign() {
+  const qc = useQueryClient()
+  return useCallback((id: string) => {
+    if (id === campaignId()) return
+    setCampaignId(id)
+    for (const key of ['characters', 'maps', 'scenes', 'table', 'game']) qc.resetQueries({ queryKey: [key] })
+  }, [qc])
+}
+
 export function useCampaignActions() {
   const qc = useQueryClient()
   const refresh = () => {
-    for (const key of ['campaigns', 'world', 'maps', 'table', 'characters']) qc.invalidateQueries({ queryKey: [key] })
+    for (const key of ['campaigns', 'characters']) qc.invalidateQueries({ queryKey: [key] })
   }
   return {
-    create: useMutation({ mutationFn: (c: { name: string; summary: string }) => api.post<Campaign>('/api/campaigns', c), onSuccess: refresh }),
+    create: useMutation({
+      mutationFn: (c: { name: string; summary: string }) => api.post<{ id: string }>('/api/campaigns', c),
+      // espera a lista nova: quem cria entra direto, e a guarda precisa achar a campanha
+      onSuccess: () => qc.invalidateQueries({ queryKey: ['campaigns'] }),
+    }),
     update: useMutation({
       mutationFn: ({ id, ...c }: { id: string; name: string; summary: string }) => api.put(`/api/campaigns/${id}`, c),
       onSuccess: refresh,
     }),
     remove: useMutation({ mutationFn: (id: string) => api.del(`/api/campaigns/${id}`), onSuccess: refresh }),
-    activate: useMutation({ mutationFn: (id: string) => api.put('/api/campaigns/active', { id }), onSuccess: refresh }),
+  }
+}
+
+export const useMembers = (campaign: string) =>
+  useQuery({ queryKey: ['members', campaign], queryFn: () => api.get<Member[]>(`/api/campaigns/${campaign}/members`) })
+
+export function useMemberActions(campaign: string) {
+  const qc = useQueryClient()
+  const refresh = () => {
+    for (const key of ['members', 'campaigns', 'characters', 'game', 'maps']) qc.invalidateQueries({ queryKey: [key] })
+  }
+  return {
+    add: useMutation({ mutationFn: (username: string) => api.post(`/api/campaigns/${campaign}/members`, { username }), onSuccess: refresh }),
+    remove: useMutation({ mutationFn: (userId: string) => api.del(`/api/campaigns/${campaign}/members/${userId}`), onSuccess: refresh }),
   }
 }
 
@@ -531,6 +656,6 @@ export function useSetCharacterCampaign(id: string) {
   })
 }
 
-// Tela de jogo do mestre: heróis da campanha ativa, cada um como ficha completa.
+// Tela de jogo do mestre: heróis da campanha, cada um como ficha completa.
 export type GameState = { campaign: { id: string; name: string }; heroes: CharacterFull[]; conditions: string[] }
 export const useGame = () => useQuery({ queryKey: ['game'], queryFn: () => api.get<GameState>('/api/game') })

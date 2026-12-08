@@ -1,6 +1,6 @@
 # 0016 — Conteúdo da mesa (homebrew / "do livro")
 
-- **Status:** Aceita
+- **Status:** Aceita (desde a ADR 0040, o conteúdo é de uma campanha, não do site inteiro)
 - **Data:** 2026-11-29
 
 ## Contexto

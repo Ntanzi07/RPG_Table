@@ -1,0 +1,41 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "beastbound",
+   "class": {
+    "index": "ranger",
+    "name": "Ranger",
+    "url": "/api/2014/classes/ranger"
+   },
+   "name": "Beastbound",
+   "subclass_flavor": "Ranger Archetype",
+   "desc": [
+    "You did not tame it. One night you shared a fire, and in the morning neither of you left."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Bonded Beast",
+     "desc": "A beast of Medium size or smaller and challenge rating 1/4 or lower joins you. Add your proficiency bonus to its AC, attack and damage rolls, and to the saves and skills it is proficient in. Its hit point maximum is the higher of its own and four times your ranger level. It acts on your initiative. It moves on its own; use your action to have it Attack, Dash, Disengage, Dodge, or Help. If it dies, you can bond with another after 8 hours."
+    },
+    {
+     "level": 7,
+     "name": "Second Nature",
+     "desc": "On a turn when your beast does not attack, you can use a bonus action to have it Dash, Disengage, Dodge, or Help. Its attacks count as magical."
+    },
+    {
+     "level": 11,
+     "name": "Twin Fangs",
+     "desc": "When you command your beast to Attack, it attacks twice."
+    },
+    {
+     "level": 15,
+     "name": "Shared Magic",
+     "desc": "When you cast a spell on yourself, it can also affect your beast if it is within 30 feet."
+    }
+   ],
+   "source": "original"
+  }
+ ]
+}

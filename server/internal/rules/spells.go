@@ -1,5 +1,10 @@
 package rules
 
+import (
+	"fmt"
+	"slices"
+)
+
 // Magias da ficha (D4d): quantas a classe permite e o que a ficha escolheu.
 // Regras do Livro do Jogador 2014. Como o resto do motor, fora da regra
 // vira AVISO (o mestre decide), nunca bloqueio.
@@ -9,6 +14,41 @@ var spellModes = map[string]string{
 	"bard": "known", "sorcerer": "known", "ranger": "known", "warlock": "known",
 	"cleric": "prepared", "druid": "prepared", "paladin": "prepared",
 	"wizard": "spellbook",
+}
+
+// Classes em que as magias da subclasse não vêm de graça: só entram na lista para aprender.
+var patronList = map[string]bool{"warlock": true}
+
+// subclassCasting: subclasse que conjura numa classe que não conjura (Spellblade, Mystic
+// Cutpurse), com um terço do nível e magias da lista de outra classe.
+type subclassCasting struct {
+	Ability string `json:"ability"`
+	List    string `json:"list"`
+}
+
+func (c *Catalog) thirdCaster(sc subclassCasting, level int) Spellcasting {
+	sp := Spellcasting{
+		Ability: sc.Ability, ClassSlug: sc.List, List: c.Name("classes", sc.List),
+		Mode: "known", CantripsKnown: 2, Slots: map[int]int{},
+	}
+	if level >= 10 {
+		sp.CantripsKnown = 3
+	}
+	// 3 magias no 3º nível e mais uma em cada um destes.
+	sp.SpellsKnown = 3
+	for _, l := range []int{4, 7, 8, 10, 11, 13, 14, 16, 19, 20} {
+		if level >= l {
+			sp.SpellsKnown++
+		}
+	}
+	var ld levelData // os espaços são os de um conjurador pleno com um terço do nível
+	c.get("levels", fmt.Sprintf("%s-%d", sc.List, (level+2)/3), &ld)
+	for n := 1; n <= 9; n++ {
+		if v := ld.Spellcasting[fmt.Sprintf("spell_slots_level_%d", n)]; v > 0 {
+			sp.Slots[n], sp.MaxLevel = v, n
+		}
+	}
+	return sp
 }
 
 // SpellOut: uma magia da ficha já resolvida no compêndio (para a aba Magias).
@@ -58,6 +98,15 @@ func spellLimits(sp *Spellcasting, class string, level, spellsKnown, abilityMod 
 	}
 }
 
+func (c *Catalog) spellOut(slug string) (SpellOut, bool) {
+	var d spellData
+	ok := c.get("spells", slug, &d)
+	return SpellOut{
+		Slug: slug, Name: d.Name, Level: d.Level, School: d.School.Name,
+		Concentration: d.Concentration, Ritual: d.Ritual, CastingTime: d.CastingTime, Range: d.Range,
+	}, ok
+}
+
 // computeSpells resolve as magias da ficha e confere os limites.
 func (c *Catalog) computeSpells(s Sheet, out *Computed, warn func(string, ...any)) {
 	var sc *Spellcasting
@@ -86,14 +135,13 @@ func (c *Catalog) computeSpells(s Sheet, out *Computed, warn func(string, ...any
 			warn("magia %q não encontrada no compêndio", ref.Slug)
 			continue
 		}
-		o := SpellOut{
-			Slug: ref.Slug, Name: d.Name, Level: d.Level, School: d.School.Name, Prepared: ref.Prepared,
-			Concentration: d.Concentration, Ritual: d.Ritual, CastingTime: d.CastingTime, Range: d.Range,
-		}
+		o, _ := c.spellOut(ref.Slug)
+		o.Prepared = ref.Prepared
 		if sc != nil && !sub[ref.Slug] {
-			o.OffList = !hasRef(d.Classes, sc.ClassSlug)
+			inPatron := slices.ContainsFunc(sc.ListSpells, func(x SpellOut) bool { return x.Slug == ref.Slug })
+			o.OffList = !inPatron && !hasRef(d.Classes, sc.ClassSlug)
 			if o.OffList {
-				warn("%s não é da lista de magias de %s", d.Name, sc.Class)
+				warn("%s não é da lista de magias de %s", d.Name, sc.List)
 			}
 			if d.Level > sc.MaxLevel {
 				warn("%s é de %dº círculo; no nível atual o máximo é %dº", d.Name, d.Level, sc.MaxLevel)
@@ -101,7 +149,9 @@ func (c *Catalog) computeSpells(s Sheet, out *Computed, warn func(string, ...any
 		}
 		if d.Level == 0 {
 			o.Prepared = true // truque está sempre disponível
-			cantrips++
+			if !sub[ref.Slug] {
+				cantrips++
+			}
 		} else if !sub[ref.Slug] {
 			leveled++
 			if ref.Prepared {

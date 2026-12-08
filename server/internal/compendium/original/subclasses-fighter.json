@@ -1,0 +1,280 @@
+{
+ "kind": "subclasses",
+ "entries": [
+  {
+   "index": "tactician",
+   "class": {
+    "index": "fighter",
+    "name": "Fighter",
+    "url": "/api/2014/classes/fighter"
+   },
+   "name": "Tactician",
+   "subclass_flavor": "Martial Archetype",
+   "desc": [
+    "Anyone can swing a sword. You read the fight, find the half second where it can be won, and use it."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Tactics",
+     "desc": "You have four tactic dice (d8), spent on the tactics you know, one tactic per attack. They return after a short or long rest. You get a fifth die at 7th level and a sixth at 15th. Save DC: 8 + proficiency bonus + Strength or Dexterity modifier. You learn two more tactics at 7th, 10th, and 15th level.",
+     "choices": [
+      {
+       "key": "tactics",
+       "type": "feature",
+       "choose": 3,
+       "options": [
+        {
+         "index": "sweeping-cut",
+         "name": "Sweeping Cut",
+         "desc": "When a melee hit lands, pick a second creature within 5 feet of the target and in your reach. If your attack roll would hit it too, it takes the die in damage."
+        },
+        {
+         "index": "knock-loose",
+         "name": "Knock Loose",
+         "desc": "On a hit, add the die to the damage. The target makes a Strength save or drops one held object of your choice."
+        },
+        {
+         "index": "opening-feint",
+         "name": "Opening Feint",
+         "desc": "As a bonus action, feint at a creature within 5 feet. You have advantage on your next attack against it this turn, and add the die to the damage if it hits."
+        },
+        {
+         "index": "footwork",
+         "name": "Footwork",
+         "desc": "When you move, roll the die and add it to your AC until you stop moving."
+        },
+        {
+         "index": "taunting-blow",
+         "name": "Taunting Blow",
+         "desc": "On a hit, add the die to the damage. The target makes a Wisdom save or has disadvantage on attacks against anyone but you until the end of your next turn."
+        },
+        {
+         "index": "long-thrust",
+         "name": "Long Thrust",
+         "desc": "Your reach grows by 5 feet for one melee attack. Add the die to the damage if it hits."
+        },
+        {
+         "index": "fearsome-blow",
+         "name": "Fearsome Blow",
+         "desc": "On a hit, add the die to the damage. The target makes a Wisdom save or is frightened of you until the end of your next turn."
+        },
+        {
+         "index": "make-an-opening",
+         "name": "Make an Opening",
+         "desc": "On a hit, add the die to the damage. The next attack against the target by someone else before your next turn has advantage."
+        },
+        {
+         "index": "reposition-ally",
+         "name": "Reposition Ally",
+         "desc": "On a hit, add the die to the damage. An ally who can see or hear you can use its reaction to move half its speed without provoking an opportunity attack from the target."
+        },
+        {
+         "index": "turn-the-blade",
+         "name": "Turn the Blade",
+         "desc": "When a melee attack damages you, use your reaction to reduce the damage by the die + your Dexterity modifier."
+        },
+        {
+         "index": "steady-aim",
+         "name": "Steady Aim",
+         "desc": "Add the die to an attack roll, before or after rolling but before you know the result."
+        },
+        {
+         "index": "shield-rush",
+         "name": "Shield Rush",
+         "desc": "On a hit, add the die to the damage. A Large or smaller target makes a Strength save or is pushed up to 15 feet."
+        },
+        {
+         "index": "heartening-shout",
+         "name": "Heartening Shout",
+         "desc": "As a bonus action, an ally who can see or hear you gains temporary hit points equal to the die + your Charisma modifier."
+        },
+        {
+         "index": "counterstrike",
+         "name": "Counterstrike",
+         "desc": "When a creature misses you with a melee attack, use your reaction to attack it back. Add the die to the damage if you hit."
+        },
+        {
+         "index": "give-the-order",
+         "name": "Give the Order",
+         "desc": "Give up one attack and your bonus action. An ally who can see or hear you can use its reaction to make one weapon attack, adding the die to the damage."
+        },
+        {
+         "index": "sweep-the-legs",
+         "name": "Sweep the Legs",
+         "desc": "On a hit, add the die to the damage. A Large or smaller target makes a Strength save or falls prone."
+        }
+       ],
+       "choose_at": {
+        "7": 5,
+        "10": 7,
+        "15": 9
+       }
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Camp Trade",
+     "desc": "You gain proficiency with one type of artisan's tools.",
+     "choices": [
+      {
+       "key": "tools",
+       "type": "proficiency",
+       "choose": 1,
+       "options": [
+        {
+         "index": "alchemists-supplies",
+         "name": "Alchemist's Supplies"
+        },
+        {
+         "index": "brewers-supplies",
+         "name": "Brewer's Supplies"
+        },
+        {
+         "index": "calligraphers-supplies",
+         "name": "Calligrapher's Supplies"
+        },
+        {
+         "index": "carpenters-tools",
+         "name": "Carpenter's Tools"
+        },
+        {
+         "index": "cartographers-tools",
+         "name": "Cartographer's Tools"
+        },
+        {
+         "index": "cobblers-tools",
+         "name": "Cobbler's Tools"
+        },
+        {
+         "index": "cooks-utensils",
+         "name": "Cook's utensils"
+        },
+        {
+         "index": "glassblowers-tools",
+         "name": "Glassblower's Tools"
+        },
+        {
+         "index": "jewelers-tools",
+         "name": "Jeweler's Tools"
+        },
+        {
+         "index": "leatherworkers-tools",
+         "name": "Leatherworker's Tools"
+        },
+        {
+         "index": "masons-tools",
+         "name": "Mason's Tools"
+        },
+        {
+         "index": "painters-supplies",
+         "name": "Painter's Supplies"
+        },
+        {
+         "index": "potters-tools",
+         "name": "Potter's Tools"
+        },
+        {
+         "index": "smiths-tools",
+         "name": "Smith's Tools"
+        },
+        {
+         "index": "tinkers-tools",
+         "name": "Tinker's Tools"
+        },
+        {
+         "index": "weavers-tools",
+         "name": "Weaver's Tools"
+        },
+        {
+         "index": "woodcarvers-tools",
+         "name": "Woodcarver's Tools"
+        },
+        {
+         "index": "disguise-kit",
+         "name": "Disguise Kit"
+        },
+        {
+         "index": "forgery-kit",
+         "name": "Forgery Kit"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Take the Measure",
+     "desc": "Watch or talk with a creature for 1 minute outside combat. The GM tells you how it compares with you in two of these: Strength, Dexterity, Constitution, AC, current hit points, total level, fighter levels."
+    },
+    {
+     "level": 10,
+     "name": "Sharper Tactics",
+     "desc": "Your tactic dice become d10s. At 18th level they become d12s."
+    },
+    {
+     "level": 15,
+     "name": "Never Without a Plan",
+     "desc": "When you roll initiative with no tactic dice left, you regain one."
+    },
+    {
+     "level": 18,
+     "name": "Master Tactician",
+     "desc": "Your tactic dice are now d12s."
+    }
+   ],
+   "source": "original"
+  },
+  {
+   "index": "spellblade",
+   "class": {
+    "index": "fighter",
+    "name": "Fighter",
+    "url": "/api/2014/classes/fighter"
+   },
+   "name": "Spellblade",
+   "subclass_flavor": "Martial Archetype",
+   "desc": [
+    "You learned magic the way you learned the sword: the useful parts first, drilled until they worked under pressure."
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Battle Magic",
+     "desc": "You learn wizard spells and cast them with Intelligence. Favor abjuration and evocation: of the spells you know, only those learned at 3rd, 8th, 14th, and 20th level may come from other schools."
+    },
+    {
+     "level": 3,
+     "name": "Sworn Weapon",
+     "desc": "In a 1-hour ritual you bond with a weapon, up to two at a time. You cannot be disarmed of it while conscious, and you can call it to your hand as a bonus action from anywhere on the same plane."
+    },
+    {
+     "level": 7,
+     "name": "Blade and Cantrip",
+     "desc": "After you use your action to cast a cantrip, you can make one weapon attack as a bonus action."
+    },
+    {
+     "level": 10,
+     "name": "Opening Wound",
+     "desc": "A creature you hit with a weapon has disadvantage on its next save against a spell you cast before the end of your next turn."
+    },
+    {
+     "level": 15,
+     "name": "Surging Step",
+     "desc": "When you use Action Surge, you can teleport up to 30 feet to a space you can see, before or after the extra action."
+    },
+    {
+     "level": 18,
+     "name": "Blade and Spell",
+     "desc": "Blade and Cantrip now works after any spell cast with your action."
+    }
+   ],
+   "source": "original",
+   "spellcasting": {
+    "ability": "int",
+    "list": "wizard"
+   }
+  }
+ ]
+}

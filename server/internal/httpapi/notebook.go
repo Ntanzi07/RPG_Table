@@ -83,7 +83,7 @@ func (s *Server) handlePatchCharacter(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !s.canEdit(currentUser(r), c.OwnerID) {
+	if !c.canEdit {
 		writeError(w, http.StatusForbidden, "só o dono da ficha ou o mestre podem editar")
 		return
 	}
@@ -116,8 +116,8 @@ func (s *Server) handlePatchCharacter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if p.Name != nil {
-		s.publishTable(r.Context()) // o nome do token na mesa acompanha
+		s.publishTable(r.Context(), c.CampaignID) // o nome do token na mesa acompanha
 	}
-	s.publishHero(c.ID)
+	s.publishHero(c.GetCharacterRow)
 	s.handleGetCharacter(w, r) // devolve a ficha atualizada
 }

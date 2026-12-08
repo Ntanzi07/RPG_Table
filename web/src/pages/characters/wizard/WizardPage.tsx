@@ -7,13 +7,14 @@ import { useBuilderOptions, useCharacter, usePreview, useProgression, useSaveCha
 import { emptySheet, isFull, type CharacterFull, type Sheet } from '../../../api/types'
 import { ErrorBox, Loading, Page } from '../../../components/common'
 import { InfoDialog } from '../../../components/InfoDialog'
+import { ContentCampaign } from '../../../lib/campaign'
 import { Combat, ComputedWarnings, CoreStats, SpellSlots, FeaturesAndProfs, SavesAndSkills } from '../ComputedView'
 import { InventoryEditor } from '../InventoryEditor'
 import { changedKeys, mergeEdits } from './edit'
 import { buildInventory, pendingEquipment, type Selections } from './equipment'
 import { draftStep, makeFlow, STEP, STEPS, stepStatus, visibleSteps, type Flow } from './flow'
 import {
-  AbilityStep, BackgroundStep, ChoicesStep, ClassLevelStep, ClassStep, DetailsStep, EquipmentStep, RaceStep, SpellsStep,
+  AbilityStep, BackgroundStep, ChoicesStep, ClassChoicesStep, ClassLevelStep, ClassStep, DetailsStep, EquipmentStep, RaceStep, SpellsStep,
 } from './steps'
 
 // Rascunho no navegador: fechar a aba no meio não perde o personagem.
@@ -45,7 +46,7 @@ export function EditCharacterPage() {
   if (isLoading) return <Loading />
   if (error || !data) return <ErrorBox error={error} />
   if (!isFull(data)) return <Page title={data.name}><p>Só o dono da ficha ou o mestre podem editar.</p></Page>
-  return <Wizard key={id} hero={data} />
+  return <ContentCampaign value={data.campaignId ?? 'none'}><Wizard key={id} hero={data} /></ContentCampaign>
 }
 
 function Wizard({ hero }: { hero?: CharacterFull }) {
@@ -53,7 +54,7 @@ function Wizard({ hero }: { hero?: CharacterFull }) {
   const [initial] = useState(() => (hero ? null : loadDraft()))
   const [base] = useState<Sheet>(() => hero?.sheet ?? emptySheet()) // como estava ao abrir
   const [s, setS] = useState<Sheet>(initial?.sheet ?? base)
-  const [wantedStep, setStep] = useState(initial?.step ?? 0)
+  const [wantedStep, setStep] = useState(() => initial?.step ?? (editing && new URLSearchParams(location.search).get('passo') === 'escolhas' ? STEP['Escolhas'] : 0))
   const [sel, setSel] = useState<Selections>(initial?.sel ?? {})
   const [selFor, setSelFor] = useState(initial?.selFor ?? '')
   // Retrato escolhido no criador: fica só na memória (arquivo não cabe no rascunho do
@@ -198,7 +199,8 @@ function Wizard({ hero }: { hero?: CharacterFull }) {
           {step === STEP['Nível e subclasse'] && <ClassLevelStep {...props} onChangeClass={() => setStep(STEP['Classe'])} />}
           {step === STEP['Atributos'] && <AbilityStep {...props} />}
           {step === STEP['Antecedente'] && <BackgroundStep {...props} />}
-          {step === STEP['Perícias e escolhas'] && <ChoicesStep {...props} />}
+          {step === STEP['Perícias'] && <ChoicesStep {...props} />}
+          {step === STEP['Escolhas'] && <ClassChoicesStep {...props} />}
           {step === STEP['Equipamento'] && editing && (
             <InventoryEditor inventory={s.inventory} currency={s.currency} carry={preview.data?.carry}
               editInv={(fn) => setS((p) => ({ ...p, inventory: fn(p.inventory) }))}

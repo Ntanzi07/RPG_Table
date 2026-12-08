@@ -16,7 +16,7 @@ import (
 	"rpgtable/internal/uploads"
 )
 
-// Mapas (ADR 0018). Só quem mestra gerencia; todos veem o mapa ATIVO (GET /api/table).
+// Mapas (ADR 0018). Só o mestre da campanha gerencia; os participantes veem o mapa ATIVO (GET /api/table).
 
 type mapOut struct {
 	sqlc.Map
@@ -26,7 +26,7 @@ type mapOut struct {
 func toMapOut(m sqlc.Map) mapOut { return mapOut{m, uploads.URL(m.Image)} }
 
 func (s *Server) handleListMaps(w http.ResponseWriter, r *http.Request) {
-	rows, err := s.queries.ListMaps(r.Context())
+	rows, err := s.queries.ListMaps(r.Context(), currentCampaign(r).ID)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -88,7 +88,7 @@ func (s *Server) handleCreateMap(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "não consegui ler o tamanho da imagem")
 		return
 	}
-	m, err := s.queries.CreateMap(r.Context(), sqlc.CreateMapParams{Name: name, Image: img, Width: int32(width), Height: int32(height), Kind: kind})
+	m, err := s.queries.CreateMap(r.Context(), sqlc.CreateMapParams{Name: name, Image: img, Width: int32(width), Height: int32(height), Kind: kind, CampaignID: currentCampaign(r).ID})
 	if err != nil {
 		s.mapUploads.Remove(img)
 		internalError(w, err)
@@ -103,10 +103,7 @@ func (s *Server) handleGetMap(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	tokens, err := s.listTokens(r.Context(), m.ID)
-	if err == nil {
-		tokens, err = s.withSpeeds(r.Context(), tokens) // limite do arraste
-	}
+	tokens, err := s.masterTokens(r.Context(), s.queries, m.ID)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -119,9 +116,8 @@ func (s *Server) handleGetMap(w http.ResponseWriter, r *http.Request) {
 
 // PUT /api/maps/{id} — configurações do grid e regras de distância.
 func (s *Server) handleUpdateMap(w http.ResponseWriter, r *http.Request) {
-	id, ok := parseUUID(r.PathValue("id"))
+	old, ok := s.loadMap(w, r)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
 	var in struct {
@@ -155,7 +151,7 @@ func (s *Server) handleUpdateMap(w http.ResponseWriter, r *http.Request) {
 	in.GridOffsetX = float32(math.Mod(float64(in.GridOffsetX), float64(in.GridSize)))
 	in.GridOffsetY = float32(math.Mod(float64(in.GridOffsetY), float64(in.GridSize)))
 	m, err := s.queries.UpdateMapSettings(r.Context(), sqlc.UpdateMapSettingsParams{
-		ID: id, Name: in.Name, GridSize: in.GridSize, GridOffsetX: in.GridOffsetX, GridOffsetY: in.GridOffsetY,
+		ID: old.ID, Name: in.Name, GridSize: in.GridSize, GridOffsetX: in.GridOffsetX, GridOffsetY: in.GridOffsetY,
 		ShowGrid: in.ShowGrid, FeetPerCell: in.FeetPerCell, Diagonal: in.Diagonal,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -166,18 +162,18 @@ func (s *Server) handleUpdateMap(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	s.publishTable(r.Context()) // se for o mapa da mesa, o grid muda lá na hora
+	s.publishTable(r.Context(), currentCampaign(r).ID) // se for o mapa da mesa, o grid muda lá na hora
 	writeJSON(w, http.StatusOK, toMapOut(m))
 }
 
 // PUT /api/maps/{id}/view {cx, cy, zoom} — câmera da mesa para este mapa.
 // zoom 0 = mostrar o mapa inteiro, seja qual for o tamanho do monitor.
 func (s *Server) handleUpdateMapView(w http.ResponseWriter, r *http.Request) {
-	id, ok := parseUUID(r.PathValue("id"))
+	m, ok := s.loadMap(w, r)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
+	id := m.ID
 	var raw json.RawMessage
 	if !readJSON(w, r, &raw) {
 		return
@@ -197,16 +193,16 @@ func (s *Server) handleUpdateMapView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.forgetLiveView(id.String())
-	s.hub.Broadcast(map[string]any{"type": "view", "mapId": id.String(), "view": b}, nil)
+	s.hub.Broadcast(map[string]any{"type": "view", "mapId": id.String(), "view": b}, inCampaign(m.CampaignID.String()))
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) handleDeleteMap(w http.ResponseWriter, r *http.Request) {
-	id, ok := parseUUID(r.PathValue("id"))
+	m, ok := s.loadMap(w, r)
 	if !ok {
-		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
+	id := m.ID
 	img, err := s.queries.DeleteMap(r.Context(), id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "mapa não encontrado")
@@ -218,7 +214,7 @@ func (s *Server) handleDeleteMap(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mapUploads.Remove(img)
 	s.forgetLiveView(id.String())
-	s.publishTable(r.Context()) // se era o da mesa, a mesa esvazia (ON DELETE SET NULL)
+	s.publishTable(r.Context(), currentCampaign(r).ID) // se era o da mesa, a mesa esvazia (ON DELETE SET NULL)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -238,11 +234,16 @@ func (s *Server) handleSetActiveMap(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "id inválido")
 			return
 		}
-		if err := s.queries.SetActiveScene(r.Context(), id); err != nil {
-			writeError(w, http.StatusNotFound, "cenário não encontrado") // FK
+		n, err := s.queries.SetActiveScene(r.Context(), sqlc.SetActiveSceneParams{ID: currentCampaign(r).ID, SceneID: id})
+		if err != nil {
+			internalError(w, err)
 			return
 		}
-		s.publishTable(r.Context())
+		if n == 0 {
+			writeError(w, http.StatusNotFound, "cenário não encontrado nesta campanha")
+			return
+		}
+		s.publishTable(r.Context(), currentCampaign(r).ID)
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
@@ -254,19 +255,23 @@ func (s *Server) handleSetActiveMap(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := s.queries.SetActiveMap(r.Context(), id); err != nil {
-		// FK: mapa inexistente
-		writeError(w, http.StatusNotFound, "mapa não encontrado")
+	n, err := s.queries.SetActiveMap(r.Context(), sqlc.SetActiveMapParams{ID: currentCampaign(r).ID, MapID: id})
+	if err != nil {
+		internalError(w, err)
 		return
 	}
-	s.publishTable(r.Context())
+	if n == 0 {
+		writeError(w, http.StatusNotFound, "mapa não encontrado nesta campanha")
+		return
+	}
+	s.publishTable(r.Context(), currentCampaign(r).ID)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 // GET /api/table/scenes — cenários para o painel do mestre: lugares da campanha
-// ativa que têm imagem (o banner). Só o mestre (inclui entradas secretas).
+// que têm imagem (o banner). Só o mestre (inclui entradas secretas).
 func (s *Server) handleListScenes(w http.ResponseWriter, r *http.Request) {
-	rows, err := s.queries.ListScenes(r.Context())
+	rows, err := s.queries.ListScenes(r.Context(), currentCampaign(r).ID)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -281,16 +286,18 @@ func (s *Server) handleListScenes(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// GET /api/table — o que a mesa mostra agora (qualquer logado).
+// GET /api/table — o que a mesa da campanha mostra agora (participantes).
 func (s *Server) handleGetTable(w http.ResponseWriter, r *http.Request) {
-	t, err := s.tableSnapshot(r.Context())
+	c := currentCampaign(r)
+	t, err := s.tableSnapshot(r.Context(), c.ID)
 	if err != nil {
 		internalError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, t.forViewer(currentUser(r).IsMaster))
+	writeJSON(w, http.StatusOK, t.forViewer(c.Master))
 }
 
+// loadMap: o mapa do caminho, se for da campanha da requisição. Mapa de outra campanha = 404.
 func (s *Server) loadMap(w http.ResponseWriter, r *http.Request) (sqlc.Map, bool) {
 	id, ok := parseUUID(r.PathValue("id"))
 	if !ok {
@@ -298,7 +305,7 @@ func (s *Server) loadMap(w http.ResponseWriter, r *http.Request) (sqlc.Map, bool
 		return sqlc.Map{}, false
 	}
 	m, err := s.queries.GetMap(r.Context(), id)
-	if errors.Is(err, pgx.ErrNoRows) {
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && m.CampaignID != currentCampaign(r).ID) {
 		writeError(w, http.StatusNotFound, "mapa não encontrado")
 		return m, false
 	}

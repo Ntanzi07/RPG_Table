@@ -1,6 +1,8 @@
 // Cliente HTTP da API. Um lugar só para: cookie, JSON, e erros no formato
 // {"error": "mensagem"} que o backend sempre usa.
 
+import { campaignId } from '../lib/campaign'
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -11,10 +13,14 @@ export class ApiError extends Error {
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const isForm = body instanceof FormData
+  const headers: Record<string, string> = {}
+  if (body && !isForm) headers['Content-Type'] = 'application/json'
+  const campaign = campaignId() // a campanha em que esta aba está (ADR 0039)
+  if (campaign) headers['X-Campaign'] = campaign
   const res = await fetch(path, {
     method,
     credentials: 'same-origin', // manda o cookie de sessão (mesma origem: Vite/nginx)
-    headers: body && !isForm ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   })
   if (res.status === 204) return undefined as T

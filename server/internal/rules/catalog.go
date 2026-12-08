@@ -10,6 +10,7 @@ package rules
 import (
 	"encoding/json"
 	"log"
+	"strings"
 	"sync"
 )
 
@@ -17,20 +18,42 @@ import (
 var Kinds = []string{
 	"races", "subraces", "backgrounds", "classes", "subclasses", "levels",
 	"traits", "proficiencies", "skills", "equipment", "magic-items", "features",
-	"equipment-categories", "languages", "spells",
+	"equipment-categories", "languages", "spells", "feats",
 }
 
 // Catalog é um cache em memória do compêndio (só leitura na prática).
 // Carregar ~1.500 entradas leva milissegundos e evita ir ao banco a cada cálculo.
+//
+// O catálogo base tem os pacotes; cada campanha tem uma camada (Layer) por cima, com o
+// conteúdo da mesa dela (ADR 0040).
 type Catalog struct {
+	base    *Catalog // nil no próprio catálogo base
 	mu      sync.RWMutex
+	layers  map[string]*Catalog
 	entries map[string]json.RawMessage // "kind/slug" -> JSON
 	skills  []string                   // ordem estável das perícias
 }
 
 func NewCatalog() *Catalog { return &Catalog{entries: map[string]json.RawMessage{}} }
 
-// Put adiciona/substitui uma entrada (a última vence — a mesa sobrescreve o SRD).
+// Layer devolve a camada de uma campanha: o que estiver nela vale no lugar do que está no
+// catálogo base, só para essa campanha. Nasce vazia na primeira vez.
+func (c *Catalog) Layer(campaign string) *Catalog {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	l, ok := c.layers[campaign]
+	if !ok {
+		if c.layers == nil {
+			c.layers = map[string]*Catalog{}
+		}
+		l = NewCatalog()
+		l.base = c
+		c.layers[campaign] = l
+	}
+	return l
+}
+
+// Put adiciona/substitui uma entrada (a última vence).
 func (c *Catalog) Put(kind, slug string, data json.RawMessage) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -40,8 +63,7 @@ func (c *Catalog) Put(kind, slug string, data json.RawMessage) {
 	c.entries[kind+"/"+slug] = data
 }
 
-// Delete remove uma entrada (conteúdo da mesa apagado). Se existir a versão
-// do SRD com o mesmo slug, quem chamou deve colocá-la de volta com Put.
+// Delete remove uma entrada. Numa camada, a versão do catálogo base volta a valer.
 func (c *Catalog) Delete(kind, slug string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -64,6 +86,33 @@ func (c *Catalog) Len() int {
 	return len(c.entries)
 }
 
+// raw procura na camada e depois no catálogo base.
+func (c *Catalog) raw(key string) (json.RawMessage, bool) {
+	c.mu.RLock()
+	raw, ok := c.entries[key]
+	c.mu.RUnlock()
+	if !ok && c.base != nil {
+		return c.base.raw(key)
+	}
+	return raw, ok
+}
+
+// slugs lista as entradas de um tipo, da camada e do catálogo base.
+func (c *Catalog) slugs(kind string) map[string]bool {
+	out := map[string]bool{}
+	if c.base != nil {
+		out = c.base.slugs(kind)
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	for k := range c.entries {
+		if slug, ok := strings.CutPrefix(k, kind+"/"); ok {
+			out[slug] = true
+		}
+	}
+	return out
+}
+
 // get decodifica a entrada em v. Devolve false se não existir.
 // Erro de decodificação é BUG (struct não bate com os dados): vai para o log
 // em vez de se passar por "não encontrado" — foi assim que um traço sumiu calado.
@@ -71,9 +120,7 @@ func (c *Catalog) get(kind, slug string, v any) bool {
 	if slug == "" {
 		return false
 	}
-	c.mu.RLock()
-	raw, ok := c.entries[kind+"/"+slug]
-	c.mu.RUnlock()
+	raw, ok := c.raw(kind + "/" + slug)
 	if !ok {
 		return false
 	}
@@ -95,19 +142,11 @@ func (c *Catalog) Name(kind, slug string) string {
 	return slug
 }
 
-// nameLocked: igual a Name, para quem JÁ segura o lock de leitura
-// (pegar RLock de novo pode travar se houver um escritor esperando).
-func (c *Catalog) nameLocked(kind, slug string) string {
-	var v struct {
-		Name string `json:"name"`
-	}
-	if raw, ok := c.entries[kind+"/"+slug]; ok && json.Unmarshal(raw, &v) == nil && v.Name != "" {
-		return v.Name
-	}
-	return slug
-}
-
+// skillSlugs: perícia não é conteúdo da mesa, então vem sempre do catálogo base.
 func (c *Catalog) skillSlugs() []string {
+	if c.base != nil {
+		return c.base.skillSlugs()
+	}
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 	return append([]string(nil), c.skills...)
@@ -177,10 +216,14 @@ type traitData struct {
 }
 
 type backgroundData struct {
-	Name                    string        `json:"name"`
-	StartingProficiencies   []ref         `json:"starting_proficiencies"`
-	ProficiencyChoices      []choice      `json:"proficiency_choices"` // ferramenta/instrumento/jogo à escolha (Pacote Nysara)
-	LanguageOptions         *choice       `json:"language_options"`
+	Name                  string   `json:"name"`
+	StartingProficiencies []ref    `json:"starting_proficiencies"`
+	ProficiencyChoices    []choice `json:"proficiency_choices"` // ferramenta/instrumento/jogo à escolha (Common Pack)
+	LanguageOptions       *choice  `json:"language_options"`
+	Feature               *struct {
+		Name string `json:"name"`
+		Desc any    `json:"desc"`
+	} `json:"feature"` // o recurso do antecedente (Shelter of the Faithful…)
 	StartingEquipment       []equipCount  `json:"starting_equipment"`
 	StartingEquipmentOption []equipChoice `json:"starting_equipment_options"`
 	StartingGold            *struct {

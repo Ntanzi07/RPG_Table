@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 
 	"rpgtable/internal/compendium"
 	"rpgtable/internal/db/sqlc"
@@ -18,6 +19,7 @@ import (
 // Conteúdo da mesa (ADR 0016): o mestre cadastra o que falta no SRD.
 // O JSON tem o MESMO formato do SRD (5e-database), então motor de regras,
 // criador guiado e telas do compêndio funcionam sem código novo.
+// É da campanha em que foi escrito: as outras não veem nem calculam com ele (ADR 0040).
 
 var mesaKinds = map[string]bool{
 	"races": true, "subraces": true, "backgrounds": true, "subclasses": true, "equipment": true,
@@ -35,12 +37,12 @@ func (s *Server) handleCreateMesa(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in) || !validMesa(w, &in) {
 		return
 	}
-	ctx := r.Context()
+	ctx, camp := r.Context(), currentCampaign(r).ID
 	// slug a partir do nome; se já existir na mesa, "-2", "-3"...
 	base := slugify(in.Name)
 	slug := base
 	for i := 2; ; i++ {
-		exists, err := s.queries.MesaSlugExists(ctx, sqlc.MesaSlugExistsParams{Kind: in.Kind, Slug: slug})
+		exists, err := s.queries.MesaSlugExists(ctx, sqlc.MesaSlugExistsParams{Kind: in.Kind, Slug: slug, Campaign: camp})
 		if err != nil {
 			internalError(w, err)
 			return
@@ -52,13 +54,13 @@ func (s *Server) handleCreateMesa(w http.ResponseWriter, r *http.Request) {
 	}
 	data := s.prepareData(in, slug)
 	e, err := s.queries.CreateMesaEntry(ctx, sqlc.CreateMesaEntryParams{
-		Kind: in.Kind, Slug: slug, Name: in.Name, Meta: compendium.Meta(in.Kind, data), Data: data,
+		Kind: in.Kind, Slug: slug, Name: in.Name, Meta: compendium.Meta(in.Kind, data), Data: data, Campaign: camp,
 	})
 	if err != nil {
 		internalError(w, err)
 		return
 	}
-	s.syncCatalog(in.Kind, slug, data)
+	s.syncCatalog(camp, in.Kind, slug, data)
 	// Mesmo slug que um item do SRD? A versão da mesa passa a valer (regra da casa).
 	overrides, _ := s.queries.SRDEntryExists(ctx, sqlc.SRDEntryExistsParams{Kind: in.Kind, Slug: slug})
 	writeJSON(w, http.StatusCreated, map[string]any{"entry": e, "overridesSrd": overrides})
@@ -70,7 +72,8 @@ func (s *Server) handleUpdateMesa(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
-	cur, err := s.queries.GetMesaEntry(r.Context(), id)
+	camp := currentCampaign(r).ID
+	cur, err := s.queries.GetMesaEntry(r.Context(), sqlc.GetMesaEntryParams{ID: id, Campaign: camp})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "entrada da mesa não encontrada")
 		return
@@ -89,13 +92,13 @@ func (s *Server) handleUpdateMesa(w http.ResponseWriter, r *http.Request) {
 	}
 	data := s.prepareData(in, cur.Slug)
 	e, err := s.queries.UpdateMesaEntry(r.Context(), sqlc.UpdateMesaEntryParams{
-		ID: id, Name: in.Name, Meta: compendium.Meta(in.Kind, data), Data: data,
+		ID: id, Name: in.Name, Meta: compendium.Meta(in.Kind, data), Data: data, Campaign: camp,
 	})
 	if err != nil {
 		internalError(w, err)
 		return
 	}
-	s.syncCatalog(cur.Kind, cur.Slug, data)
+	s.syncCatalog(camp, cur.Kind, cur.Slug, data)
 	writeJSON(w, http.StatusOK, map[string]any{"entry": e})
 }
 
@@ -105,7 +108,8 @@ func (s *Server) handleDeleteMesa(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "id inválido")
 		return
 	}
-	cur, err := s.queries.GetMesaEntry(r.Context(), id)
+	camp := currentCampaign(r).ID
+	cur, err := s.queries.GetMesaEntry(r.Context(), sqlc.GetMesaEntryParams{ID: id, Campaign: camp})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "entrada da mesa não encontrada")
 		return
@@ -114,17 +118,12 @@ func (s *Server) handleDeleteMesa(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	if _, err := s.queries.DeleteMesaEntry(r.Context(), id); err != nil {
+	if _, err := s.queries.DeleteMesaEntry(r.Context(), sqlc.DeleteMesaEntryParams{ID: id, Campaign: camp}); err != nil {
 		internalError(w, err)
 		return
 	}
 	// Tira do cache do motor; se havia versão do SRD por baixo, ela volta a valer.
-	if rules.Has(cur.Kind) {
-		s.catalog.Delete(cur.Kind, cur.Slug)
-		if e, err := s.queries.GetEntry(r.Context(), sqlc.GetEntryParams{Kind: cur.Kind, Slug: cur.Slug}); err == nil {
-			s.catalog.Put(cur.Kind, cur.Slug, e.Data)
-		}
-	}
+	s.rulesFor(camp).Delete(cur.Kind, cur.Slug)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -153,9 +152,9 @@ func (s *Server) prepareData(in mesaInput, slug string) json.RawMessage {
 	return b
 }
 
-func (s *Server) syncCatalog(kind, slug string, data json.RawMessage) {
+func (s *Server) syncCatalog(campaign pgtype.UUID, kind, slug string, data json.RawMessage) {
 	if rules.Has(kind) {
-		s.catalog.Put(kind, slug, data)
+		s.rulesFor(campaign).Put(kind, slug, data)
 	}
 }
 

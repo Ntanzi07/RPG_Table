@@ -2,7 +2,8 @@
 // Descrição de cada uma: docs/telas.md
 
 import { Navigate, createBrowserRouter } from 'react-router'
-import { GuestOnly, RequireAuth, RequireRole } from './auth/guards'
+import type { ReactNode } from 'react'
+import { GuestOnly, RequireAuth, RequireCampaign, RequireRole } from './auth/guards'
 import { AppLayout, AuthLayout } from './layouts/AppLayout'
 import { AccountPage } from './pages/AccountPage'
 import { AdminPage } from './pages/admin/AdminPage'
@@ -29,6 +30,9 @@ import { MesaEditPage, MesaListPage, MesaNewPage } from './pages/master/mesa/Mes
 import { CreditsPage, NotFoundPage } from './pages/OtherPages'
 import { TablePage } from './pages/table/TablePage'
 
+const RequireMaster = ({ children }: { children: ReactNode }) =>
+  <RequireCampaign><RequireRole role="master">{children}</RequireRole></RequireCampaign>
+
 export const router = createBrowserRouter([
   // Entrada (sem login)
   {
@@ -42,13 +46,13 @@ export const router = createBrowserRouter([
   },
 
   // Tela da mesa: sem menu, tela cheia
-  { path: '/mesa', element: <RequireAuth><TablePage /></RequireAuth> },
+  { path: '/mesa', element: <RequireAuth><RequireCampaign><TablePage /></RequireCampaign></RequireAuth> },
 
   // App (logado)
   {
     element: <RequireAuth><AppLayout /></RequireAuth>,
     children: [
-      { path: '/', element: <HomePage /> },
+      { path: '/', element: <RequireCampaign><HomePage /></RequireCampaign> },
       { path: '/fichas', element: <CharacterListPage /> },
       { path: '/fichas/nova', element: <WizardPage /> },
       { path: '/fichas/nova/livre', element: <Navigate to="/fichas/nova" replace /> }, // o modo livre saiu do criador
@@ -57,7 +61,7 @@ export const router = createBrowserRouter([
       { path: '/fichas/:id/editar', element: <EditCharacterPage /> },
       { path: '/compendio', element: <CompendiumPage /> },
       { path: '/compendio/:kind/:slug', element: <EntryPage /> },
-      // Campanhas (ADR 0029): cada uma com o mundo separado por seção
+      // Campanhas: escolher em qual entrar (ADR 0039) e a casa de cada uma, com o mundo por seção (ADR 0029)
       { path: '/campanhas', element: <CampaignListPage /> },
       {
         path: '/campanhas/:cid',
@@ -75,14 +79,14 @@ export const router = createBrowserRouter([
       { path: '/conta', element: <AccountPage /> },
       { path: '/convidar', element: <InvitePage /> },
       { path: '/creditos', element: <CreditsPage /> },
-      { path: '/mestre', element: <RequireRole role="master"><MasterPage /></RequireRole> },
-      { path: '/mestre/conteudo', element: <RequireRole role="master"><MesaListPage /></RequireRole> },
-      { path: '/mestre/conteudo/novo/:kind', element: <RequireRole role="master"><MesaNewPage /></RequireRole> },
-      { path: '/mestre/conteudo/:kind/:slug/editar', element: <RequireRole role="master"><MesaEditPage /></RequireRole> },
+      { path: '/mestre', element: <RequireMaster><MasterPage /></RequireMaster> },
+      { path: '/mestre/conteudo', element: <RequireMaster><MesaListPage /></RequireMaster> },
+      { path: '/mestre/conteudo/novo/:kind', element: <RequireMaster><MesaNewPage /></RequireMaster> },
+      { path: '/mestre/conteudo/:kind/:slug/editar', element: <RequireMaster><MesaEditPage /></RequireMaster> },
       { path: '/mestre/jogo', element: <Navigate to="/mestre" replace /> }, // a tela de jogo virou o painel da sessão
       { path: '/mestre/campanhas', element: <Navigate to="/campanhas" replace /> },
-      { path: '/mestre/mapas', element: <RequireRole role="master"><MapsPage /></RequireRole> },
-      { path: '/mestre/mapas/:id', element: <RequireRole role="master"><MapControlPage /></RequireRole> },
+      { path: '/mestre/mapas', element: <RequireMaster><MapsPage /></RequireMaster> },
+      { path: '/mestre/mapas/:id', element: <RequireMaster><MapControlPage /></RequireMaster> },
       { path: '/admin', element: <RequireRole role="admin"><AdminPage /></RequireRole> },
       { path: '*', element: <NotFoundPage /> },
     ],

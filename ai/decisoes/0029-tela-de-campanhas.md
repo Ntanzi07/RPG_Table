@@ -1,6 +1,6 @@
 # 0029 — Tela de campanhas: o mundo por seção e a lore como linha do tempo
 
-- **Status:** Aceita
+- **Status:** Aceita; a "campanha ativa" foi substituída pela ADR 0039
 - **Data:** 2026-12-02
 
 ## Contexto
